@@ -1,0 +1,83 @@
+---
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || "";
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN || "";
+const clarityId = import.meta.env.PUBLIC_CLARITY_ID || "";
+---
+{gaId && (
+  <>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+    <script is:inline define:vars={{ gaId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", gaId, { anonymize_ip: true });
+
+      window.addEventListener("amr:article-complete", function (e) {
+        var detail = (e && e.detail) || {};
+        gtag("event", "article_read_complete", {
+          article_slug: detail.slug || "",
+          article_title: detail.title || "",
+        });
+      });
+
+      window.addEventListener("amr:open-cmd", function () {
+        gtag("event", "command_palette_open");
+      });
+
+      // Lightweight native Core Web Vitals reporting (no external packages)
+      if ("PerformanceObserver" in window) {
+        try {
+          var lcpObserver = new PerformanceObserver(function (list) {
+            var entries = list.getEntries();
+            var last = entries[entries.length - 1];
+            if (last) {
+              gtag("event", "web_vitals", {
+                metric_name: "LCP",
+                metric_value: Math.round(last.startTime),
+              });
+            }
+          });
+          lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
+        } catch (err) {}
+
+        try {
+          var clsValue = 0;
+          var clsObserver = new PerformanceObserver(function (list) {
+            list.getEntries().forEach(function (entry) {
+              if (!entry.hadRecentInput) clsValue += entry.value;
+            });
+          });
+          clsObserver.observe({ type: "layout-shift", buffered: true });
+          document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "hidden" && clsValue > 0) {
+              gtag("event", "web_vitals", {
+                metric_name: "CLS",
+                metric_value: Number(clsValue.toFixed(4)),
+              });
+            }
+          });
+        } catch (err) {}
+      }
+    </script>
+  </>
+)}
+
+{cfBeaconToken && (
+  <script
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+  ></script>
+)}
+
+{clarityId && (
+  <script is:inline define:vars={{ clarityId }}>
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, "clarity", "script", clarityId);
+  </script>
+)}

@@ -104,6 +104,36 @@ const allTags = Array.from(
           setActive(btn.getAttribute("data-tag") || "all");
         });
       });
+
+      // Hydrate persisted reading progress indicators
+      try {
+        var progressMap = JSON.parse(localStorage.getItem("amr-reading-progress") || "{}");
+        document.querySelectorAll("[data-article-slug]").forEach(function (card) {
+          var slug = card.getAttribute("data-article-slug");
+          var pct = Number((slug && progressMap[slug]) || 0);
+          if (pct < 10) return;
+
+          var badge = card.querySelector("[data-read-badge]");
+          var bar = card.querySelector("[data-read-bar]");
+          var fill = card.querySelector("[data-read-bar-fill]");
+
+          if (badge) {
+            badge.classList.remove("hidden");
+            if (pct >= 90) {
+              badge.textContent = "✓ Read";
+              badge.className = "pill-accent font-mono-meta text-[10.5px]";
+            } else {
+              badge.textContent = pct + "% read";
+              badge.className = "pill-tag font-mono-meta text-[10.5px]";
+            }
+          }
+
+          if (bar && fill) {
+            bar.classList.remove("hidden");
+            fill.style.width = Math.min(100, pct) + "%";
+          }
+        });
+      } catch (e) {}
     })();
   </script>
 </BaseLayout>

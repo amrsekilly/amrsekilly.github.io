@@ -24,7 +24,11 @@ const {
 } = Astro.props;
 const href = `/writing/${slug}/`;
 ---
-<article class="group flex items-start gap-3.5 border-b py-4 first:pt-0 last:border-b-0 last:pb-0" style="border-color: var(--border);">
+<article
+  class="group flex items-start gap-3.5 border-b py-4 first:pt-0 last:border-b-0 last:pb-0"
+  style="border-color: var(--border);"
+  data-article-slug={slug}
+>
   <a
     href={href}
     tabindex="-1"
@@ -51,6 +55,17 @@ const href = `/writing/${slug}/`;
         </svg>
       </span>
     )}
+    <span
+      data-read-bar
+      class="pointer-events-none absolute right-0 bottom-0 left-0 hidden h-[3px]"
+      style="background-color: rgba(0, 0, 0, 0.35);"
+    >
+      <span
+        data-read-bar-fill
+        class="block h-full"
+        style="width: 0%; background-color: var(--brand-orange);"
+      ></span>
+    </span>
   </a>
 
   <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -78,6 +93,7 @@ const href = `/writing/${slug}/`;
           <span class="font-mono-meta whitespace-nowrap">{readingTime}</span>
         </>
       )}
+      <span data-read-badge class="hidden font-mono-meta"></span>
       {!compact && tags.slice(0, 3).map((tag) => (
         <span class="pill-tag">{tag}</span>
       ))}

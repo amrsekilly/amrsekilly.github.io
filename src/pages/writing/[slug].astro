@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection, render } from "astro:content";
-import { estimateReadingTime, formatDate } from "../../lib/utils";
+import { estimateReadingMinutes, estimateReadingTime, formatDate } from "../../lib/utils";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
@@ -21,7 +21,10 @@ export async function getStaticPaths() {
 const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const readingMinutes = estimateReadingMinutes(post.body);
 const readingTime = estimateReadingTime(post.body);
+const ringCircumference = 2 * Math.PI * 14; // r = 14 -> ~87.96
+const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
 ---
 <BaseLayout
   title={`${post.data.title} — Amr Elsekilly`}
@@ -29,7 +32,25 @@ const readingTime = estimateReadingTime(post.body);
   image={post.data.heroImage || "/images/avatar.jpg"}
   type="article"
 >
-  <article>
+  <!-- Top Sticky Reading Progress Bar -->
+  <div
+    class="pointer-events-none fixed top-16 right-0 left-0 z-30 h-[3px]"
+    style="background-color: color-mix(in srgb, var(--border) 55%, transparent);"
+    role="progressbar"
+    aria-label="Article reading progress"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+    id="readingProgressBar"
+  >
+    <div
+      id="readingProgressFill"
+      class="h-full origin-left"
+      style="width: 0%; background: linear-gradient(90deg, var(--brand-orange), var(--accent)); box-shadow: 0 0 10px var(--accent-glow); transition: width 70ms linear;"
+    ></div>
+  </div>
+
+  <article id="articleRoot" data-slug={post.id} data-title={post.data.title} data-minutes={String(readingMinutes)}>
     <div class="reveal reveal-1 mb-8 max-w-[68ch] space-y-4">
       <a href="/writing/" class="inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline" style="color: var(--text-secondary); text-underline-offset: 3px;">
         &larr; Back to Writing
@@ -74,30 +95,62 @@ const readingTime = estimateReadingTime(post.body);
     )}
 
     <div class="flex flex-col gap-12 lg:flex-row lg:items-start">
-      <div class="prose-article min-w-0 flex-1" dir="auto">
+      <div class="prose-article min-w-0 flex-1" id="articleProse" dir="auto">
         <Content />
       </div>
 
-      {tocHeadings.length > 1 && (
-        <aside class="hidden w-[220px] shrink-0 lg:sticky lg:top-24 lg:block" aria-label="Table of contents">
-          <p class="eyebrow-accent mb-3">
-            On this page
-          </p>
-          <ul class="space-y-2 border-l pl-3.5 text-[12.5px]" style="border-color: var(--border);">
-            {tocHeadings.map((heading) => (
-              <li class={heading.depth === 3 ? "pl-3" : ""}>
-                <a
-                  href={`#${heading.slug}`}
-                  class="block leading-snug transition-colors hover:underline"
-                  style="color: var(--text-secondary); text-underline-offset: 3px;"
-                >
-                  {heading.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
+      <!-- Sticky Desktop Reading Progress & TOC Sidebar -->
+      <aside class="hidden w-[236px] shrink-0 space-y-5 lg:sticky lg:top-24 lg:block" aria-label="Reading progress and table of contents">
+        <div class="card-surface flex items-center gap-3.5 p-3.5">
+          <svg class="h-9 w-9 shrink-0 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="var(--border)" stroke-width="3"></circle>
+            <circle
+              id="tocProgressRing"
+              cx="18"
+              cy="18"
+              r="14"
+              fill="none"
+              stroke="var(--brand-orange)"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-dasharray={ringCircumference.toFixed(2)}
+              stroke-dashoffset={ringCircumference.toFixed(2)}
+              style="transition: stroke-dashoffset 120ms ease;"
+            ></circle>
+          </svg>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-mono-meta text-[13.5px] font-bold" id="tocProgressPct" style="color: var(--text-primary);">0%</span>
+              <span class="font-mono-meta text-[10.5px] uppercase tracking-wider" style="color: var(--text-muted);">Read</span>
+            </div>
+            <div class="font-mono-meta mt-0.5 truncate text-[11px]" id="tocTimeLeft" style="color: var(--text-secondary);">
+              ~{readingMinutes} min left
+            </div>
+          </div>
+        </div>
+
+        {tocHeadings.length > 1 && (
+          <div>
+            <p class="eyebrow-accent mb-3">
+              On this page
+            </p>
+            <ul class="space-y-2 border-l text-[12.5px]" style="border-color: var(--border);" id="tocList">
+              {tocHeadings.map((heading, idx) => (
+                <li class={heading.depth === 3 ? "pl-3" : ""}>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-slug={heading.slug}
+                    data-active={idx === 0 ? "true" : "false"}
+                    class="toc-link"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
     </div>
 
     <nav class="mt-14 grid max-w-[68ch] grid-cols-1 gap-3.5 border-t pt-8 sm:grid-cols-2" style="border-color: var(--border);" aria-label="Article navigation">
@@ -117,26 +170,180 @@ const readingTime = estimateReadingTime(post.body);
     </nav>
   </article>
 
-  <script is:inline>
+  <!-- Floating Mobile Progress & Back-to-Top Pill -->
+  <button
+    type="button"
+    id="mobileProgressPill"
+    aria-label="Scroll back to top"
+    class="fixed right-4 bottom-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 backdrop-blur-md transition-all duration-200 lg:hidden"
+    style="background-color: var(--header-bg); border-color: var(--border-strong); box-shadow: var(--card-shadow-hover); opacity: 0; transform: translateY(10px); pointer-events: none;"
+  >
+    <svg class="h-5 w-5 -rotate-90" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" fill="none" stroke="var(--border)" stroke-width="2.2"></circle>
+      <circle
+        id="mobileProgressRing"
+        cx="10"
+        cy="10"
+        r="8"
+        fill="none"
+        stroke="var(--brand-orange)"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-dasharray={miniCircumference.toFixed(2)}
+        stroke-dashoffset={miniCircumference.toFixed(2)}
+      ></circle>
+    </svg>
+    <span class="font-mono-meta text-[11.5px] font-semibold" id="mobileProgressPct" style="color: var(--text-primary);">0%</span>
+    <span class="text-[12px]" style="color: var(--accent);" aria-hidden="true">&uarr;</span>
+  </button>
+
+  <script is:inline define:vars={{ ringCircumference, miniCircumference }}>
     (function () {
       var btn = document.getElementById("copyLinkBtn");
-      if (!btn) return;
-      btn.addEventListener("click", function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(window.location.href).then(function () {
-            btn.textContent = "Copied!";
-            btn.style.color = "var(--accent)";
-            btn.style.borderColor = "var(--accent)";
-            btn.style.backgroundColor = "var(--accent-soft)";
-            setTimeout(function () {
-              btn.textContent = "Copy link";
-              btn.style.color = "var(--text-secondary)";
-              btn.style.borderColor = "var(--border)";
-              btn.style.backgroundColor = "var(--surface)";
-            }, 1800);
-          });
+      if (btn) {
+        btn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(window.location.href).then(function () {
+              btn.textContent = "Copied!";
+              btn.style.color = "var(--accent)";
+              btn.style.borderColor = "var(--accent)";
+              btn.style.backgroundColor = "var(--accent-soft)";
+              setTimeout(function () {
+                btn.textContent = "Copy link";
+                btn.style.color = "var(--text-secondary)";
+                btn.style.borderColor = "var(--border)";
+                btn.style.backgroundColor = "var(--surface)";
+              }, 1800);
+            });
+          }
+        });
+      }
+
+      var article = document.getElementById("articleRoot");
+      var prose = document.getElementById("articleProse");
+      var bar = document.getElementById("readingProgressBar");
+      var fill = document.getElementById("readingProgressFill");
+      var tocRing = document.getElementById("tocProgressRing");
+      var tocPct = document.getElementById("tocProgressPct");
+      var tocTime = document.getElementById("tocTimeLeft");
+      var mobilePill = document.getElementById("mobileProgressPill");
+      var mobileRing = document.getElementById("mobileProgressRing");
+      var mobilePct = document.getElementById("mobileProgressPct");
+      var tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      var headings = prose ? Array.from(prose.querySelectorAll("h2[id], h3[id]")) : [];
+
+      if (!article || !prose || !fill) return;
+
+      var slug = article.getAttribute("data-slug") || "";
+      var title = article.getAttribute("data-title") || "";
+      var totalMinutes = Number(article.getAttribute("data-minutes") || "1");
+      var completedDispatched = false;
+      var ticking = false;
+      var STORAGE_KEY = "amr-reading-progress";
+
+      function saveProgress(pct) {
+        if (!slug) return;
+        try {
+          var map = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          var prev = Number(map[slug] || 0);
+          if (pct > prev) {
+            map[slug] = pct;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+          }
+        } catch (e) {}
+      }
+
+      function computeProgress() {
+        var rect = prose.getBoundingClientRect();
+        var proseTop = window.scrollY + rect.top;
+        var proseHeight = prose.offsetHeight;
+        var viewportH = window.innerHeight;
+        var maxScroll = proseTop + proseHeight - viewportH * 0.72;
+        var startScroll = proseTop - 120;
+        var span = Math.max(1, maxScroll - startScroll);
+        var raw = ((window.scrollY - startScroll) / span) * 100;
+        return Math.max(0, Math.min(100, Math.round(raw)));
+      }
+
+      function updateActiveHeading() {
+        if (!tocLinks.length || !headings.length) return;
+        var currentSlug = headings[0].id;
+        var threshold = 140;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].getBoundingClientRect().top <= threshold) {
+            currentSlug = headings[i].id;
+          }
         }
-      });
+        tocLinks.forEach(function (link) {
+          var isActive = link.getAttribute("data-toc-slug") === currentSlug;
+          link.setAttribute("data-active", String(isActive));
+        });
+      }
+
+      function update() {
+        ticking = false;
+        var pct = computeProgress();
+
+        fill.style.width = pct + "%";
+        if (bar) bar.setAttribute("aria-valuenow", String(pct));
+
+        if (tocRing) {
+          tocRing.style.strokeDashoffset = (ringCircumference * (1 - pct / 100)).toFixed(2);
+        }
+        if (tocPct) tocPct.textContent = pct + "%";
+        if (tocTime) {
+          if (pct >= 92) {
+            tocTime.textContent = "✓ Finished";
+            tocTime.style.color = "var(--accent)";
+            tocTime.style.fontWeight = "600";
+          } else {
+            var remaining = Math.max(1, Math.ceil(totalMinutes * (1 - pct / 100)));
+            tocTime.textContent = "~" + remaining + " min left";
+            tocTime.style.color = "var(--text-secondary)";
+            tocTime.style.fontWeight = "400";
+          }
+        }
+
+        if (mobileRing) {
+          mobileRing.style.strokeDashoffset = (miniCircumference * (1 - pct / 100)).toFixed(2);
+        }
+        if (mobilePct) mobilePct.textContent = pct + "%";
+        if (mobilePill) {
+          var showPill = window.scrollY > 180;
+          mobilePill.style.opacity = showPill ? "1" : "0";
+          mobilePill.style.transform = showPill ? "translateY(0)" : "translateY(10px)";
+          mobilePill.style.pointerEvents = showPill ? "auto" : "none";
+        }
+
+        updateActiveHeading();
+        if (pct >= 10) saveProgress(pct);
+
+        if (pct >= 90 && !completedDispatched) {
+          completedDispatched = true;
+          window.dispatchEvent(
+            new CustomEvent("amr:article-complete", {
+              detail: { slug: slug, title: title },
+            })
+          );
+        }
+      }
+
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }
+
+      if (mobilePill) {
+        mobilePill.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      update();
     })();
   </script>
 </BaseLayout>

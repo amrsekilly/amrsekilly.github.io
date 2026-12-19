@@ -19,14 +19,17 @@ export function formatNumber(n: number): string {
   return Number(n || 0).toLocaleString("en-US");
 }
 
-export function estimateReadingTime(body: string | undefined): string {
-  if (!body) return "1 min read";
+export function estimateReadingMinutes(body: string | undefined): number {
+  if (!body) return 1;
   const words = body
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/<[^>]+>/g, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean).length;
-  const minutes = Math.max(1, Math.ceil(words / 220));
-  return `${minutes} min read`;
+  return Math.max(1, Math.ceil(words / 220));
+}
+
+export function estimateReadingTime(body: string | undefined): string {
+  return `${estimateReadingMinutes(body)} min read`;
 }

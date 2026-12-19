@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CommandPalette from "../components/CommandPalette.astro";
+import Analytics from "../components/Analytics.astro";
 
 interface Props {
   title?: string;
@@ -58,6 +59,7 @@ const ogImageURL = new URL(image, Astro.site ?? "https://amrsekilly.com");
         } catch (e) {}
       })();
     </script>
+    <Analytics />
   </head>
   <body class="hero-backdrop flex min-h-screen flex-col">
     <Header />

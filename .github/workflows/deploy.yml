@@ -36,6 +36,10 @@ jobs:
         run: node scripts/sync-data.mjs
 
       - name: Build Astro site
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
+          PUBLIC_CF_BEACON_TOKEN: ${{ vars.PUBLIC_CF_BEACON_TOKEN }}
+          PUBLIC_CLARITY_ID: ${{ vars.PUBLIC_CLARITY_ID }}
         run: npm run build
 
       - name: Upload Pages artifact

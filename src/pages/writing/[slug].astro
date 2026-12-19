@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection, render } from "astro:content";
+import { estimateReadingTime, formatDate } from "../../lib/utils";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: idx > 0 ? posts[idx - 1] : null,
+      olderPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const readingTime = estimateReadingTime(post.body);
+---
+<BaseLayout
+  title={`${post.data.title} — Amr Elsekilly`}
+  description={post.data.description}
+  image={post.data.heroImage || "/images/avatar.jpg"}
+  type="article"
+>
+  <article>
+    <div class="mb-8 max-w-[68ch] space-y-4">
+      <a href="/writing/" class="inline-flex items-center gap-1.5 text-[13px] font-medium" style="color: var(--text-secondary);">
+        &larr; Back to Writing
+      </a>
+
+      <h1 dir="auto" class="text-[1.95rem] font-bold leading-[1.18] tracking-[-0.03em] sm:text-[2.45rem]" style="color: var(--text-primary);">
+        {post.data.title}
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px]" style="color: var(--text-muted);">
+        <span class="font-mono-meta">{formatDate(post.data.pubDate)}</span>
+        <span>&middot;</span>
+        <span class="font-mono-meta">{readingTime}</span>
+        {post.data.tags.map((tag) => (
+          <span class="pill-tag">{tag}</span>
+        ))}
+        <button
+          type="button"
+          id="copyLinkBtn"
+          class="ml-auto cursor-pointer rounded-md border px-2.5 py-1 font-mono-meta text-[11px] transition-colors"
+          style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+        >
+          Copy link
+        </button>
+      </div>
+    </div>
+
+    {post.data.heroImage && (
+      <div class="mb-10 max-w-[820px] overflow-hidden rounded-xl border" style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle);">
+        <img
+          src={post.data.heroImage}
+          alt={post.data.title}
+          class="h-full w-full object-cover"
+        />
+      </div>
+    )}
+
+    <div class="flex flex-col gap-12 lg:flex-row lg:items-start">
+      <div class="prose-article min-w-0 flex-1" dir="auto">
+        <Content />
+      </div>
+
+      {tocHeadings.length > 1 && (
+        <aside class="hidden w-[220px] shrink-0 lg:sticky lg:top-24 lg:block" aria-label="Table of contents">
+          <p class="font-mono-meta mb-3 text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
+            On this page
+          </p>
+          <ul class="space-y-2 border-l pl-3.5 text-[12.5px]" style="border-color: var(--border);">
+            {tocHeadings.map((heading) => (
+              <li class={heading.depth === 3 ? "pl-3" : ""}>
+                <a
+                  href={`#${heading.slug}`}
+                  class="block leading-snug transition-colors hover:underline"
+                  style="color: var(--text-secondary); text-underline-offset: 3px;"
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    <nav class="mt-14 grid max-w-[68ch] grid-cols-1 gap-3.5 border-t pt-8 sm:grid-cols-2" style="border-color: var(--border);" aria-label="Article navigation">
+      {olderPost ? (
+        <a href={`/writing/${olderPost.id}/`} class="card-surface card-surface-hover flex flex-col gap-1 p-4" style="text-decoration: none;">
+          <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">&larr; Previous</span>
+          <span class="text-[13.5px] font-semibold leading-snug" style="color: var(--text-primary);">{olderPost.data.title}</span>
+        </a>
+      ) : <div></div>}
+
+      {newerPost && (
+        <a href={`/writing/${newerPost.id}/`} class="card-surface card-surface-hover flex flex-col gap-1 p-4 sm:text-right" style="text-decoration: none;">
+          <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">Next &rarr;</span>
+          <span class="text-[13.5px] font-semibold leading-snug" style="color: var(--text-primary);">{newerPost.data.title}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById("copyLinkBtn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(function () {
+            btn.textContent = "Copied!";
+            setTimeout(function () {
+              btn.textContent = "Copy link";
+            }, 1800);
+          });
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

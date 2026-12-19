@@ -1,0 +1,107 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
+---
+<BaseLayout
+  title="Off-Screen — Amr Elsekilly"
+  description="Life away from the keyboard in Dahab, South Sinai—Red Sea diving, PADI Divemaster training, and underwater videography."
+>
+  <section class="mb-10 max-w-2xl space-y-3">
+    <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--accent);">
+      Dahab, South Sinai &middot; Red Sea
+    </span>
+    <h1 class="text-[2rem] font-bold tracking-[-0.03em] sm:text-[2.35rem]" style="color: var(--text-primary);">
+      Off-Screen &amp; Underwater
+    </h1>
+    <p class="text-[15.5px] leading-relaxed" style="color: var(--text-secondary);">
+      Away from engineering pods and terminals, I'm based in Dahab—diving the Red Sea, working toward my <strong>PADI Divemaster</strong> certification, and filming underwater moments.
+    </p>
+  </section>
+
+  <!-- Milestone Highlight -->
+  <section class="card-surface mb-10 grid grid-cols-1 gap-6 p-6 sm:grid-cols-3 sm:p-7">
+    <div>
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.08em]" style="color: var(--text-muted);">
+        Current Milestone
+      </div>
+      <div class="mt-1.5 text-[18px] font-bold" style="color: var(--text-primary);">
+        PADI Divemaster
+      </div>
+      <p class="mt-1 text-[13px]" style="color: var(--text-secondary);">
+        In training along the Dahab reefs.
+      </p>
+    </div>
+
+    <div class="sm:border-l sm:pl-6" style="border-color: var(--border);">
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.08em]" style="color: var(--text-muted);">
+        Focus
+      </div>
+      <div class="mt-1.5 text-[18px] font-bold" style="color: var(--text-primary);">
+        Underwater Videography
+      </div>
+      <p class="mt-1 text-[13px]" style="color: var(--text-secondary);">
+        Natural light, buoyancy, and reef storytelling.
+      </p>
+    </div>
+
+    <div class="sm:border-l sm:pl-6" style="border-color: var(--border);">
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.08em]" style="color: var(--text-muted);">
+        Follow Along
+      </div>
+      <div class="mt-2 flex flex-wrap gap-3 text-[13.5px] font-medium">
+        <a href={SITE_META.instagram} target="_blank" rel="noopener noreferrer" class="link-accent">
+          Instagram &#8599;
+        </a>
+        <a href={SITE_META.youtube} target="_blank" rel="noopener noreferrer" class="link-accent">
+          YouTube &#8599;
+        </a>
+      </div>
+      <p class="mt-1 text-[13px]" style="color: var(--text-secondary);">
+        Reels, dive logs, and clips.
+      </p>
+    </div>
+  </section>
+
+  <!-- Ready-to-fill 16:9 Gallery Slots -->
+  <section>
+    <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="text-[1.2rem] font-semibold" style="color: var(--text-primary);">
+        Dive Log &amp; Media Gallery
+      </h2>
+      <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
+        Ready for your photos &amp; reel embeds
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {DIVING_GALLERY_SLOTS.map((slot) => (
+        <article class="card-surface overflow-hidden">
+          <div
+            class="relative flex flex-col items-center justify-center border-b px-4 text-center"
+            style="aspect-ratio: 16 / 9; border-color: var(--border); background: linear-gradient(135deg, var(--accent-soft), var(--surface-subtle));"
+          >
+            <svg class="mb-2 h-6 w-6" style="color: var(--accent); opacity: 0.7;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+              <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
+              <circle cx="12" cy="6.5" r="2.5"></circle>
+            </svg>
+            <span class="font-mono-meta text-[10.5px] font-medium uppercase tracking-[0.06em]" style="color: var(--text-muted);">
+              {slot.badge}
+            </span>
+          </div>
+          <div class="space-y-1.5 p-4">
+            <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
+              {slot.title}
+            </h3>
+            <p class="font-mono-meta text-[11px]" style="color: var(--accent);">
+              {slot.location}
+            </p>
+            <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+              {slot.caption}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

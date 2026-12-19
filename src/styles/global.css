@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-subtle: #f4f6f8;
+  --border: #e2e7ec;
+  --border-strong: #cdd5de;
+  --text-primary: #14181f;
+  --text-secondary: #57606a;
+  --text-muted: #848d97;
+  --accent: #0969da;
+  --accent-soft: rgba(9, 105, 218, 0.09);
+  --header-bg: rgba(250, 250, 250, 0.85);
+}
+
+:root[data-theme="dark"] {
+  --bg: #090b10;
+  --surface: #0f131a;
+  --surface-subtle: #161b22;
+  --border: #262c36;
+  --border-strong: #363f4c;
+  --text-primary: #eef2f6;
+  --text-secondary: #8b949e;
+  --text-muted: #6e7681;
+  --accent: #58a6ff;
+  --accent-soft: rgba(88, 166, 255, 0.14);
+  --header-bg: rgba(9, 11, 16, 0.82);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #090b10;
+    --surface: #0f131a;
+    --surface-subtle: #161b22;
+    --border: #262c36;
+    --border-strong: #363f4c;
+    --text-primary: #eef2f6;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    --accent: #58a6ff;
+    --accent-soft: rgba(88, 166, 255, 0.14);
+    --header-bg: rgba(9, 11, 16, 0.82);
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: "Inter", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+}
+
+.font-mono-meta {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.card-surface-hover:hover {
+  border-color: var(--border-strong);
+}
+
+.link-accent {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link-accent:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Shiki Dual Theme Code Blocks */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+
+/* Editorial Prose Styling */
+.prose-article {
+  max-width: 68ch;
+  color: var(--text-primary);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.prose-article > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-article h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-article h3 {
+  margin-top: 1.9rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-article p,
+.prose-article li {
+  color: var(--text-primary);
+}
+
+.prose-article a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(9, 105, 218, 0.35);
+  text-underline-offset: 3px;
+}
+
+.prose-article a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose-article ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.prose-article ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.prose-article li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-article blockquote {
+  border-left: 3px solid var(--accent);
+  background-color: var(--surface-subtle);
+  padding: 0.9rem 1.15rem;
+  border-radius: 0 8px 8px 0;
+  color: var(--text-secondary);
+  font-style: normal;
+}
+
+.prose-article blockquote p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.prose-article pre {
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.prose-article :not(pre) > code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 0.12rem 0.38rem;
+  border-radius: 5px;
+}
+
+.prose-article img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin: 1.5rem 0;
+}
+
+.prose-article .video-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  margin: 1.5rem 0;
+}
+
+.prose-article .video-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

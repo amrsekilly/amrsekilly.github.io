@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("writing");
+  return posts
+    .filter((post) => Boolean(post.data.legacySlug))
+    .map((post) => ({
+      params: { legacy: post.data.legacySlug! },
+      props: {
+        slug: post.id,
+        title: post.data.title,
+      },
+    }));
+}
+
+interface Props {
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+const targetUrl = `https://amrsekilly.com/writing/${slug}/`;
+const relativeTarget = `/writing/${slug}/`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting to {title}…</title>
+    <link rel="canonical" href={targetUrl} />
+    <meta http-equiv="refresh" content={`0;url=${relativeTarget}`} />
+    <meta name="robots" content="noindex" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        color: #57606a;
+        background: #fafafa;
+      }
+      a { color: #0969da; }
+    </style>
+  </head>
+  <body>
+    <p>Redirecting to <a href={relativeTarget}>{title}</a>…</p>
+  </body>
+</html>

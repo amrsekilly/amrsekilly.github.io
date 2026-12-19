@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_META } from "../data/curated";
+---
+<BaseLayout
+  title="Now — Amr Elsekilly"
+  description="What Amr Elsekilly is focused on right now—engineering leadership, AI workflows, content, and diving in Dahab."
+>
+  <section class="mb-8 max-w-2xl space-y-3">
+    <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+      Now
+    </h1>
+    <p class="text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+      A concise snapshot of what I'm currently focused on. Inspired by Derek Sivers' <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer" class="link-accent">now page</a> movement.
+    </p>
+    <p class="font-mono-meta text-[12px]" style="color: var(--text-muted);">
+      Last updated: December 2026 &middot; From {SITE_META.location}
+    </p>
+  </section>
+
+  <div class="grid max-w-3xl grid-cols-1 gap-4">
+    <section class="card-surface p-6">
+      <h2 class="text-[15px] font-semibold" style="color: var(--text-primary);">
+        Engineering Leadership
+      </h2>
+      <p class="mt-2 text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        Leading multiple engineering pods at <strong>Procore Technologies</strong> focused on enterprise data, reporting, and analytics products—bridging frontend architecture, product execution, and growth-oriented team culture.
+      </p>
+    </section>
+
+    <section class="card-surface p-6">
+      <h2 class="text-[15px] font-semibold" style="color: var(--text-primary);">
+        AI-Assisted Engineering Workflows
+      </h2>
+      <p class="mt-2 text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        Building and refining reusable agent skills in <a href="https://github.com/amrsekilly/skills" class="link-accent">amrsekilly/skills</a>, experimenting with practical developer tooling, and improving my reproducible macOS <a href="https://github.com/amrsekilly/dotfiles" class="link-accent">dotfiles</a> setup.
+      </p>
+    </section>
+
+    <section class="card-surface p-6">
+      <h2 class="text-[15px] font-semibold" style="color: var(--text-primary);">
+        Writing, Mentorship &amp; Personal Site
+      </h2>
+      <p class="mt-2 text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        Rebuilding <code class="font-mono-meta text-[13px]">amrsekilly.com</code> on Astro, automating my GitHub footprint dashboard, and keeping my <a href={SITE_META.ama} class="link-accent">AMA repo</a> open for engineering and career questions.
+      </p>
+    </section>
+
+    <section class="card-surface p-6">
+      <h2 class="text-[15px] font-semibold" style="color: var(--text-primary);">
+        Off-Screen in Dahab
+      </h2>
+      <p class="mt-2 text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        Spending time underwater in the Red Sea—working toward my <strong>PADI Divemaster</strong> certification and practicing underwater videography.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

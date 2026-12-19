@@ -1,0 +1,86 @@
+---
+import { formatMonthYear } from "../lib/utils";
+
+interface Props {
+  slug: string;
+  title: string;
+  pubDate: Date;
+  description?: string;
+  heroImage?: string;
+  tags?: string[];
+  readingTime?: string;
+  compact?: boolean;
+}
+
+const {
+  slug,
+  title,
+  pubDate,
+  description,
+  heroImage,
+  tags = [],
+  readingTime,
+  compact = false,
+} = Astro.props;
+const href = `/writing/${slug}/`;
+---
+<article class="group flex items-start gap-3.5 border-b py-4 first:pt-0 last:border-b-0 last:pb-0" style="border-color: var(--border);">
+  <a
+    href={href}
+    tabindex="-1"
+    aria-hidden="true"
+    class:list={[
+      "relative block shrink-0 overflow-hidden rounded-lg border",
+      compact ? "w-[104px] sm:w-[112px]" : "w-[112px] sm:w-[164px]",
+    ]}
+    style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle);"
+  >
+    {heroImage ? (
+      <img
+        src={heroImage}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+      />
+    ) : (
+      <span class="flex h-full w-full items-center justify-center" style="color: var(--text-muted);">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+      </span>
+    )}
+  </a>
+
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <a
+      href={href}
+      dir="auto"
+      class:list={[
+        "text-left font-medium leading-snug transition-colors group-hover:underline",
+        compact ? "text-[13.5px]" : "text-[15.5px] font-semibold",
+      ]}
+      style="color: var(--text-primary); text-underline-offset: 3px;"
+    >
+      {title}
+    </a>
+    {!compact && description && (
+      <p class="line-clamp-2 text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+        {description}
+      </p>
+    )}
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-[11.5px]" style="color: var(--text-muted);">
+      <span class="font-mono-meta whitespace-nowrap">{formatMonthYear(pubDate)}</span>
+      {readingTime && (
+        <>
+          <span>&middot;</span>
+          <span class="font-mono-meta whitespace-nowrap">{readingTime}</span>
+        </>
+      )}
+      {!compact && tags.slice(0, 3).map((tag) => (
+        <span class="pill-tag">{tag}</span>
+      ))}
+    </div>
+  </div>
+</article>

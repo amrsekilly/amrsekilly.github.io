@@ -1,0 +1,172 @@
+---
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { href: "/writing/", label: "Writing" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/videos/", label: "Videos" },
+  { href: "/uses/", label: "Uses" },
+  { href: "/ama/", label: "AMA" },
+];
+
+function isActive(href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(href);
+}
+---
+<header
+  class="sticky top-0 z-40 border-b backdrop-blur-md"
+  style="background-color: var(--header-bg); border-color: var(--border);"
+>
+  <div class="mx-auto flex h-16 max-w-[1040px] items-center justify-between gap-4 px-5 sm:px-6">
+    <a
+      href="/"
+      class="flex items-center gap-2.5 font-semibold tracking-tight transition-opacity hover:opacity-80"
+      style="color: var(--text-primary); text-decoration: none;"
+    >
+      <span
+        class="inline-flex h-7 w-7 items-center justify-center rounded-md border text-[11px] font-bold tracking-tight"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--accent);"
+        aria-hidden="true"
+      >
+        AE
+      </span>
+      <span class="text-[14.5px]">Amr Elsekilly</span>
+    </a>
+
+    <div class="flex items-center gap-1 sm:gap-2">
+      <nav aria-label="Primary navigation" class="hidden items-center gap-1 md:flex">
+        {navLinks.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors"
+              style={
+                active
+                  ? "background-color: var(--surface-subtle); color: var(--text-primary); text-decoration: none;"
+                  : "color: var(--text-secondary); text-decoration: none;"
+              }
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <button
+        type="button"
+        id="themeToggle"
+        aria-label="Toggle color theme"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+      >
+        <svg class="icon-sun hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="mobileMenuToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobileNav"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border md:hidden"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobileNav"
+    aria-label="Mobile navigation"
+    class="hidden border-t px-5 py-3 md:hidden"
+    style="background-color: var(--surface); border-color: var(--border);"
+  >
+    <div class="flex flex-col gap-1">
+      {navLinks.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            class="rounded-lg px-3 py-2 text-[14px] font-medium"
+            style={
+              active
+                ? "background-color: var(--surface-subtle); color: var(--text-primary); text-decoration: none;"
+                : "color: var(--text-secondary); text-decoration: none;"
+            }
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      <div class="my-1.5 h-px" style="background-color: var(--border);"></div>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 px-3 py-1 text-[13px]" style="color: var(--text-muted);">
+        <a href="/now/">Now</a>
+        <a href="/resources/">Resources</a>
+        <a href="/off-screen/">Off-screen</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    var sun = btn && btn.querySelector(".icon-sun");
+    var moon = btn && btn.querySelector(".icon-moon");
+
+    function getActive() {
+      var explicit = root.getAttribute("data-theme");
+      if (explicit === "light" || explicit === "dark") return explicit;
+      return window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    function syncIcons() {
+      if (!sun || !moon) return;
+      if (getActive() === "dark") {
+        sun.classList.remove("hidden");
+        moon.classList.add("hidden");
+      } else {
+        moon.classList.remove("hidden");
+        sun.classList.add("hidden");
+      }
+    }
+
+    syncIcons();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = getActive() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("amr-theme", next);
+        } catch (e) {}
+        syncIcons();
+      });
+    }
+
+    var menuBtn = document.getElementById("mobileMenuToggle");
+    var mobileNav = document.getElementById("mobileNav");
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener("click", function () {
+        var isHidden = mobileNav.classList.toggle("hidden");
+        menuBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+    }
+  })();
+</script>

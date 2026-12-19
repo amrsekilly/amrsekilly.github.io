@@ -1,0 +1,31 @@
+---
+import { SITE_META } from "../data/curated";
+const year = new Date().getUTCFullYear();
+---
+<footer
+  class="mt-16 border-t"
+  style="border-color: var(--border); background-color: var(--bg);"
+>
+  <div class="mx-auto flex max-w-[1040px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <div class="flex flex-col gap-1.5">
+      <p class="text-[13.5px] font-medium" style="color: var(--text-primary);">
+        {SITE_META.name}
+      </p>
+      <p class="text-[12.5px]" style="color: var(--text-muted);">
+        Built with Astro &amp; Tailwind CSS &middot; Based in {SITE_META.location} &middot; &copy; {year}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]" style="color: var(--text-secondary);">
+      <a href="/now/" class="hover:underline">Now</a>
+      <a href="/resources/" class="hover:underline">Resources</a>
+      <a href="/off-screen/" class="hover:underline">Off-screen</a>
+      <a href={SITE_META.footprintUrl} class="hover:underline">Footprint &#8599;</a>
+      <a href="/rss.xml" class="hover:underline">RSS</a>
+      <span class="hidden h-3 w-px sm:inline-block" style="background-color: var(--border);"></span>
+      <a href={SITE_META.github} class="hover:underline">GitHub</a>
+      <a href={SITE_META.linkedin} class="hover:underline">LinkedIn</a>
+      <a href={SITE_META.youtube} class="hover:underline">YouTube</a>
+    </div>
+  </div>
+</footer>

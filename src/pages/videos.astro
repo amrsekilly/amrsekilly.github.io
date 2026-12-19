@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import VideoCard from "../components/VideoCard.astro";
+import siteData from "../data/site-data.json";
+import { SITE_META } from "../data/curated";
+
+const videos = siteData.videos || [];
+---
+<BaseLayout
+  title="Videos — Amr Elsekilly"
+  description="YouTube videos covering frontend engineering, career advice, AWS certifications, and developer growth."
+>
+  <section class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div class="space-y-2.5">
+      <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+        Videos
+      </h1>
+      <p class="max-w-2xl text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+        Automatically synced from <a href={SITE_META.youtube} class="link-accent">@AmrSekilly</a> on YouTube—covering frontend architecture, engineering growth, and practical career advice.
+      </p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2.5">
+      <a
+        href={SITE_META.amaVideoRequests}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-lg border px-3.5 py-2 text-[13px] font-medium"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--text-primary); text-decoration: none;"
+      >
+        Request a video
+      </a>
+      <a
+        href={SITE_META.youtube}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-lg px-3.5 py-2 text-[13px] font-semibold"
+        style="background-color: var(--text-primary); color: var(--bg); text-decoration: none;"
+      >
+        Visit Channel &#8599;
+      </a>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {videos.map((video) => (
+      <VideoCard
+        title={video.title}
+        link={video.link}
+        dateLabel={video.dateLabel}
+        thumbnail={video.thumbnail}
+        layout="card"
+      />
+    ))}
+  </section>
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { RESOURCES } from "../data/curated";
+---
+<BaseLayout
+  title="Resources — Amr Elsekilly"
+  description="Free developer resources: LaTeX resume template, 33 JS Concepts in Arabic, Unix & Bash course, dotfiles, and AI agent skills."
+>
+  <section class="mb-8 space-y-3">
+    <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+      Developer Resources
+    </h1>
+    <p class="max-w-2xl text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+      Free templates, guides, courses, and tooling built for the developer community.
+    </p>
+  </section>
+
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {RESOURCES.map((item) => (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="card-surface card-surface-hover group flex flex-col justify-between gap-4 p-6"
+        style="text-decoration: none;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="pill-tag" style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;">
+              {item.tag}
+            </span>
+            <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
+              {item.meta}
+            </span>
+          </div>
+          <h2 class="text-[1.08rem] font-semibold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+            {item.title}
+          </h2>
+          <p class="text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+            {item.description}
+          </p>
+        </div>
+        <span class="link-accent text-[13px] font-medium">Open resource &#8599;</span>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

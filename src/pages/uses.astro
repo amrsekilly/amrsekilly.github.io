@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { USES_CATEGORIES } from "../data/curated";
+---
+<BaseLayout
+  title="Uses — Amr Elsekilly"
+  description="My terminal, shell, AI engineering workflows, workstation hardware, and Dahab diving gear."
+>
+  <section class="mb-10 space-y-3">
+    <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+      Uses
+    </h1>
+    <p class="max-w-2xl text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+      A living snapshot of the tools, hardware, and AI workflows I rely on—seeded from my <a href="https://github.com/amrsekilly/dotfiles" class="link-accent">dotfiles</a> repository and <a href="/writing/my-desk-setup/" class="link-accent">My Desk Setup</a> article.
+    </p>
+  </section>
+
+  <div class="space-y-8">
+    {USES_CATEGORIES.map((category) => (
+      <section class="card-surface p-6 sm:p-7">
+        <div class="mb-5 border-b pb-4" style="border-color: var(--border);">
+          <h2 class="text-[1.15rem] font-semibold" style="color: var(--text-primary);">
+            {category.title}
+          </h2>
+          <p class="mt-1 text-[13px]" style="color: var(--text-muted);">
+            {category.subtitle}
+          </p>
+        </div>
+
+        <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {category.items.map((item) => (
+            <li class="flex flex-col gap-1.5 rounded-lg border p-4" style="background-color: var(--surface-subtle); border-color: var(--border);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                {item.url ? (
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" class="link-accent text-[14.5px] font-semibold">
+                    {item.name} &#8599;
+                  </a>
+                ) : (
+                  <span class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
+                    {item.name}
+                  </span>
+                )}
+                {item.badge && (
+                  <span class="pill-tag font-mono-meta text-[10.5px]">{item.badge}</span>
+                )}
+              </div>
+              <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+                {item.detail}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

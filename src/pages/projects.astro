@@ -1,0 +1,150 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import siteData from "../data/site-data.json";
+import { FEATURED_PROJECTS, SITE_META } from "../data/curated";
+import { formatNumber } from "../lib/utils";
+
+const repoMap = new Map(
+  (siteData.github.topRepos || []).map((r) => [r.name.toLowerCase(), r])
+);
+
+const curated = FEATURED_PROJECTS.map((p) => {
+  const live = repoMap.get(p.repo.toLowerCase());
+  return {
+    ...p,
+    stars: live?.stars ?? null,
+    forks: live?.forks ?? null,
+  };
+});
+
+const curatedNames = new Set(FEATURED_PROJECTS.map((p) => p.repo.toLowerCase()));
+const otherTopRepos = (siteData.github.topRepos || []).filter(
+  (r) =>
+    !curatedNames.has(r.name.toLowerCase()) &&
+    r.name.toLowerCase() !== SITE_META.handle.toLowerCase()
+);
+
+const { summary } = siteData.github;
+---
+<BaseLayout
+  title="Projects — Amr Elsekilly"
+  description="Open-source repositories, AI agent workflows, developer tooling, and interactive engineering footprint."
+>
+  <section class="mb-8 space-y-3">
+    <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+      Projects &amp; AI Workflows
+    </h1>
+    <p class="max-w-2xl text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+      Selected open-source repositories, developer tooling, and reusable AI agent workflows. Stars and forks sync automatically from GitHub.
+    </p>
+  </section>
+
+  <!-- Interactive Footprint Banner -->
+  <a
+    href={SITE_META.footprintUrl}
+    class="card-surface card-surface-hover group mb-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center"
+    style="text-decoration: none;"
+  >
+    <div class="space-y-1.5">
+      <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--accent);">
+        Interactive Dashboard
+      </span>
+      <h2 class="text-[1.15rem] font-bold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+        GitHub Engineering Footprint ({siteData.github.sinceYear}–{siteData.github.currentYear})
+      </h2>
+      <p class="text-[13.5px]" style="color: var(--text-secondary);">
+        {formatNumber(summary.totalContributions)} contributions &middot; {formatNumber(summary.totalStars)} stars &middot; {formatNumber(summary.publicRepos)} public repositories &middot; Peak {formatNumber(summary.peak.count)} ({summary.peak.year})
+      </p>
+    </div>
+    <span class="link-accent shrink-0 text-[13.5px] font-semibold">
+      Open dashboard &#8599;
+    </span>
+  </a>
+
+  <!-- Curated Projects -->
+  <section class="mb-12">
+    <h2 class="mb-4 text-[1.15rem] font-semibold" style="color: var(--text-primary);">
+      Featured Repositories
+    </h2>
+    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      {curated.map((project) => (
+        <a
+          href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card-surface card-surface-hover group flex min-w-0 flex-col justify-between gap-4 p-5"
+          style="text-decoration: none;"
+        >
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-[15px] font-semibold group-hover:underline" style="color: var(--accent); text-underline-offset: 3px;">
+                  {project.name}
+                </h3>
+                {project.highlight && (
+                  <span class="pill-tag" style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;">
+                    {project.highlight}
+                  </span>
+                )}
+              </div>
+              <span class="pill-tag">{project.category}</span>
+            </div>
+            <p class="text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+              {project.tagline}
+            </p>
+          </div>
+          <div class="flex items-center gap-4 text-[12px]" style="color: var(--text-muted);">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${project.languageColor};`}></span>
+              {project.language}
+            </span>
+            {project.stars !== null && project.stars > 0 && (
+              <span class="font-mono-meta">&#9733; {formatNumber(project.stars)}</span>
+            )}
+            {project.forks !== null && project.forks > 0 && (
+              <span class="font-mono-meta">&#9095; {formatNumber(project.forks)}</span>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {otherTopRepos.length > 0 && (
+    <section>
+      <h2 class="mb-4 text-[1.15rem] font-semibold" style="color: var(--text-primary);">
+        More Starred Repositories
+      </h2>
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        {otherTopRepos.map((repo) => (
+          <a
+            href={repo.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="card-surface card-surface-hover group flex min-w-0 flex-col justify-between gap-3 p-5"
+            style="text-decoration: none;"
+          >
+            <div class="min-w-0 space-y-1.5">
+              <h3 class="text-[14.5px] font-semibold group-hover:underline" style="color: var(--accent); overflow-wrap: anywhere; text-underline-offset: 3px;">
+                {repo.name}
+              </h3>
+              <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+                {repo.description || "Open-source repository on GitHub."}
+              </p>
+            </div>
+            <div class="flex items-center gap-4 text-[12px]" style="color: var(--text-muted);">
+              {repo.language && (
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${repo.languageColor || "#848d97"};`}></span>
+                  {repo.language}
+                </span>
+              )}
+              <span class="font-mono-meta">&#9733; {formatNumber(repo.stars)}</span>
+              <span class="font-mono-meta">&#9095; {formatNumber(repo.forks)}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

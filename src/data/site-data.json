@@ -1,0 +1,308 @@
+{
+  "syncedAt": "2026-12-19T13:58:40.625Z",
+  "github": {
+    "username": "amrsekilly",
+    "sinceYear": 2013,
+    "currentYear": 2026,
+    "updatedAt": "Dec 19, 2026",
+    "summary": {
+      "totalContributions": 6978,
+      "totalStars": 219,
+      "totalForks": 69,
+      "followers": 279,
+      "publicRepos": 229,
+      "peak": {
+        "year": 2019,
+        "count": 1240
+      }
+    },
+    "years": [
+      {
+        "year": 2013,
+        "total": 1,
+        "commits": 0,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 0
+      },
+      {
+        "year": 2014,
+        "total": 1,
+        "commits": 0,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 0
+      },
+      {
+        "year": 2015,
+        "total": 852,
+        "commits": 765,
+        "prs": 1,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 5
+      },
+      {
+        "year": 2016,
+        "total": 798,
+        "commits": 468,
+        "prs": 5,
+        "reviews": 0,
+        "issues": 4,
+        "restricted": 283
+      },
+      {
+        "year": 2017,
+        "total": 946,
+        "commits": 293,
+        "prs": 6,
+        "reviews": 0,
+        "issues": 1,
+        "restricted": 606
+      },
+      {
+        "year": 2018,
+        "total": 840,
+        "commits": 281,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 545
+      },
+      {
+        "year": 2019,
+        "total": 1240,
+        "commits": 177,
+        "prs": 18,
+        "reviews": 1,
+        "issues": 35,
+        "restricted": 1000
+      },
+      {
+        "year": 2020,
+        "total": 110,
+        "commits": 8,
+        "prs": 2,
+        "reviews": 0,
+        "issues": 11,
+        "restricted": 60
+      },
+      {
+        "year": 2021,
+        "total": 221,
+        "commits": 32,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 181
+      },
+      {
+        "year": 2022,
+        "total": 680,
+        "commits": 39,
+        "prs": 1,
+        "reviews": 1,
+        "issues": 0,
+        "restricted": 633
+      },
+      {
+        "year": 2023,
+        "total": 435,
+        "commits": 1,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 432
+      },
+      {
+        "year": 2024,
+        "total": 445,
+        "commits": 0,
+        "prs": 0,
+        "reviews": 1,
+        "issues": 0,
+        "restricted": 444
+      },
+      {
+        "year": 2025,
+        "total": 295,
+        "commits": 7,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 287
+      },
+      {
+        "year": 2026,
+        "total": 114,
+        "commits": 8,
+        "prs": 0,
+        "reviews": 0,
+        "issues": 0,
+        "restricted": 105
+      }
+    ],
+    "topRepos": [
+      {
+        "name": "33-js-concepts",
+        "url": "https://github.com/amrsekilly/33-js-concepts",
+        "description": "JavaScript ٣٣ مفهوم يجب أن يعرفهم كل مطور 📜",
+        "stars": 139,
+        "forks": 41,
+        "language": "JavaScript",
+        "languageColor": "#f1e05a",
+        "isFork": true
+      },
+      {
+        "name": "amr-elsekilly-resume-template",
+        "url": "https://github.com/amrsekilly/amr-elsekilly-resume-template",
+        "description": "A free LaTeX resume template for developers, created as a giveaway for my YouTube channel 🎁",
+        "stars": 8,
+        "forks": 2,
+        "language": "TeX",
+        "languageColor": "#3D6117",
+        "isFork": false
+      },
+      {
+        "name": "amrsekilly",
+        "url": "https://github.com/amrsekilly/amrsekilly",
+        "description": "My personal Bio 👋",
+        "stars": 3,
+        "forks": 2,
+        "language": "JavaScript",
+        "languageColor": "#f1e05a",
+        "isFork": false
+      },
+      {
+        "name": "procontroll",
+        "url": "https://github.com/amrsekilly/procontroll",
+        "description": "procontroll library, I had a copy of it and it's no longer available online on it's original website http://creativecomputing.cc/p5libs/procontroll",
+        "stars": 3,
+        "forks": 1,
+        "language": "Java",
+        "languageColor": "#b07219",
+        "isFork": false
+      },
+      {
+        "name": "restaurant-table-resercation-app",
+        "url": "https://github.com/amrsekilly/restaurant-table-resercation-app",
+        "description": "React Native app for restaurant table reservation",
+        "stars": 3,
+        "forks": 1,
+        "language": "JavaScript",
+        "languageColor": "#f1e05a",
+        "isFork": false
+      },
+      {
+        "name": "FundamentalsOfDigitalImageAndVideoProcessing",
+        "url": "https://github.com/amrsekilly/FundamentalsOfDigitalImageAndVideoProcessing",
+        "description": "My work for the MOOC Fundamentals of Digital Image and Video Processing",
+        "stars": 3,
+        "forks": 0,
+        "language": "MATLAB",
+        "languageColor": "#e16737",
+        "isFork": false
+      }
+    ]
+  },
+  "videos": [
+    {
+      "videoId": "DfuKwMjTcgQ",
+      "title": "ازاي تعدي امتحان AWS Associate Developer Certificate",
+      "link": "https://www.youtube.com/watch?v=DfuKwMjTcgQ",
+      "date": "2023-03-07T17:52:08.000Z",
+      "dateLabel": "Mar 2023",
+      "thumbnail": "https://i.ytimg.com/vi/DfuKwMjTcgQ/mqdefault.jpg"
+    },
+    {
+      "videoId": "ZWd1Q0w5TGY",
+      "title": "Recursive Components in React",
+      "link": "https://www.youtube.com/watch?v=ZWd1Q0w5TGY",
+      "date": "2022-11-21T22:43:57.000Z",
+      "dateLabel": "Nov 2022",
+      "thumbnail": "https://i.ytimg.com/vi/ZWd1Q0w5TGY/mqdefault.jpg"
+    },
+    {
+      "videoId": "7oxz0mOYceE",
+      "title": "إزاي تكسب ثقة الناس فشركتك As a software engineer",
+      "link": "https://www.youtube.com/shorts/7oxz0mOYceE",
+      "date": "2022-11-19T18:54:17.000Z",
+      "dateLabel": "Nov 2022",
+      "thumbnail": "https://i.ytimg.com/vi/7oxz0mOYceE/mqdefault.jpg"
+    },
+    {
+      "videoId": "FBSBK32QsoI",
+      "title": "ال Desk Setup بتاعي",
+      "link": "https://www.youtube.com/watch?v=FBSBK32QsoI",
+      "date": "2022-03-08T13:00:15.000Z",
+      "dateLabel": "Mar 2022",
+      "thumbnail": "https://i.ytimg.com/vi/FBSBK32QsoI/mqdefault.jpg"
+    },
+    {
+      "videoId": "Bneu_rYgoFQ",
+      "title": "اتعلمت Frontend Development منين؟",
+      "link": "https://www.youtube.com/watch?v=Bneu_rYgoFQ",
+      "date": "2022-03-04T13:00:06.000Z",
+      "dateLabel": "Mar 2022",
+      "thumbnail": "https://i.ytimg.com/vi/Bneu_rYgoFQ/mqdefault.jpg"
+    },
+    {
+      "videoId": "VdKx7TRhpKk",
+      "title": "Frontend محتاج تتعلم ايه علشان تشتغل؟ هنا دليلك الشامل لتعلم مسار الـ I Frontend Roadmap 2022",
+      "link": "https://www.youtube.com/watch?v=VdKx7TRhpKk",
+      "date": "2022-03-03T13:00:40.000Z",
+      "dateLabel": "Mar 2022",
+      "thumbnail": "https://i.ytimg.com/vi/VdKx7TRhpKk/mqdefault.jpg"
+    },
+    {
+      "videoId": "UuFyQfw7A40",
+      "title": "إزاي تتقبل في أول وظيفة ليك في مجال البرمجة",
+      "link": "https://www.youtube.com/watch?v=UuFyQfw7A40",
+      "date": "2022-02-21T22:59:24.000Z",
+      "dateLabel": "Feb 2022",
+      "thumbnail": "https://i.ytimg.com/vi/UuFyQfw7A40/mqdefault.jpg"
+    },
+    {
+      "videoId": "Wz1St0tB9dw",
+      "title": "Field data-driven performance testing | EgyptJS Meetup, Dec 2021",
+      "link": "https://www.youtube.com/watch?v=Wz1St0tB9dw",
+      "date": "2021-12-16T01:59:06.000Z",
+      "dateLabel": "Dec 2021",
+      "thumbnail": "https://i.ytimg.com/vi/Wz1St0tB9dw/mqdefault.jpg"
+    },
+    {
+      "videoId": "gwoiQRE7SD4",
+      "title": "A quick introduction to Web Performance Testing and an invitation to meet!",
+      "link": "https://www.youtube.com/watch?v=gwoiQRE7SD4",
+      "date": "2021-12-08T20:21:34.000Z",
+      "dateLabel": "Dec 2021",
+      "thumbnail": "https://i.ytimg.com/vi/gwoiQRE7SD4/mqdefault.jpg"
+    },
+    {
+      "videoId": "3O-OUiH8MUA",
+      "title": "الدليل الشامل لمجالات البرمجة - هتلاقي في الفيديو إجابة كل الأسئلة",
+      "link": "https://www.youtube.com/watch?v=3O-OUiH8MUA",
+      "date": "2021-05-08T16:18:37.000Z",
+      "dateLabel": "May 2021",
+      "thumbnail": "https://i.ytimg.com/vi/3O-OUiH8MUA/mqdefault.jpg"
+    },
+    {
+      "videoId": "M2Beqa93MZw",
+      "title": "Remote ازاي تعمل سيرة ذاتية تشغلك في أنجح الشركات برا مصر",
+      "link": "https://www.youtube.com/watch?v=M2Beqa93MZw",
+      "date": "2021-04-30T11:57:55.000Z",
+      "dateLabel": "Apr 2021",
+      "thumbnail": "https://i.ytimg.com/vi/M2Beqa93MZw/mqdefault.jpg"
+    },
+    {
+      "videoId": "1V-08ZaGGuI",
+      "title": "Optimizing your JavaScript bundle size using Tree Shaking and ESM (Arabic Video)",
+      "link": "https://www.youtube.com/watch?v=1V-08ZaGGuI",
+      "date": "2020-08-18T00:21:26.000Z",
+      "dateLabel": "Aug 2020",
+      "thumbnail": "https://i.ytimg.com/vi/1V-08ZaGGuI/mqdefault.jpg"
+    }
+  ]
+}

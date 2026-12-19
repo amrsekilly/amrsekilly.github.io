@@ -1,0 +1,111 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import VoiceMemoCard from "../components/VoiceMemoCard.astro";
+import { SITE_META } from "../data/curated";
+---
+<BaseLayout
+  title="AMA & Contact — Amr Elsekilly"
+  description="Ask a question, request a YouTube video topic, submit a portfolio for review, or reach out to Amr Elsekilly."
+>
+  <section class="mb-10 max-w-2xl space-y-3">
+    <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+      AMA &amp; Contact
+    </h1>
+    <p class="text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+      Got a question about frontend architecture, transitioning into engineering management, remote work, or your portfolio? Pick the best channel below.
+    </p>
+  </section>
+
+  <!-- Primary Async Channels -->
+  <section class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <a
+      href={SITE_META.amaNewIssue}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="card-surface card-surface-hover group flex flex-col justify-between gap-4 p-6"
+      style="text-decoration: none;"
+    >
+      <div class="space-y-2">
+        <span class="pill-tag">Async Q&amp;A</span>
+        <h2 class="text-[16px] font-semibold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+          Ask on GitHub AMA
+        </h2>
+        <p class="text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+          Public Q&amp;A covering web development, leadership, and career growth so others can learn from the answers too.
+        </p>
+      </div>
+      <span class="link-accent text-[13px] font-medium">Open an issue &#8599;</span>
+    </a>
+
+    <a
+      href={SITE_META.amaVideoRequests}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="card-surface card-surface-hover group flex flex-col justify-between gap-4 p-6"
+      style="text-decoration: none;"
+    >
+      <div class="space-y-2">
+        <span class="pill-tag">YouTube</span>
+        <h2 class="text-[16px] font-semibold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+          Video Requests &amp; Votes
+        </h2>
+        <p class="text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+          Suggest a topic for an upcoming video or upvote ideas from the community to help prioritize what I film next.
+        </p>
+      </div>
+      <span class="link-accent text-[13px] font-medium">Vote on topics &#8599;</span>
+    </a>
+
+    <a
+      href={SITE_META.amaPortfolioReviews}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="card-surface card-surface-hover group flex flex-col justify-between gap-4 p-6"
+      style="text-decoration: none;"
+    >
+      <div class="space-y-2">
+        <span class="pill-tag">Review</span>
+        <h2 class="text-[16px] font-semibold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+          Portfolio Review
+        </h2>
+        <p class="text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+          Share a link to your portfolio site to receive practical feedback in comments or a future YouTube video.
+        </p>
+      </div>
+      <span class="link-accent text-[13px] font-medium">Submit portfolio &#8599;</span>
+    </a>
+  </section>
+
+  <!-- Direct Contact -->
+  <section class="card-surface mb-8 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+    <div class="space-y-1">
+      <h2 class="text-[15.5px] font-semibold" style="color: var(--text-primary);">
+        Direct Inquiries &amp; Speaking
+      </h2>
+      <p class="text-[13.5px]" style="color: var(--text-secondary);">
+        For speaking, advisory, or collaborations, reach out directly by email or LinkedIn.
+      </p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2.5">
+      <a
+        href={`mailto:${SITE_META.email}`}
+        class="rounded-lg border px-4 py-2 text-[13px] font-medium"
+        style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-primary); text-decoration: none;"
+      >
+        {SITE_META.email}
+      </a>
+      <a
+        href={SITE_META.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-lg px-4 py-2 text-[13px] font-semibold"
+        style="background-color: var(--text-primary); color: var(--bg); text-decoration: none;"
+      >
+        LinkedIn &#8599;
+      </a>
+    </div>
+  </section>
+
+  <!-- Future Voice Memo Recorder Slot -->
+  <VoiceMemoCard />
+</BaseLayout>

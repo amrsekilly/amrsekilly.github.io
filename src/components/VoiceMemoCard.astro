@@ -1,0 +1,55 @@
+---
+const bars = [28, 46, 72, 54, 92, 62, 40, 84, 96, 58, 38, 76, 64, 48, 88, 52, 34, 68, 44, 30];
+---
+<section class="card-surface overflow-hidden p-6 sm:p-7" aria-label="Voice Memo feature preview">
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="max-w-lg space-y-2">
+      <div class="flex items-center gap-2.5">
+        <span
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border"
+          style="background-color: var(--accent-soft); border-color: var(--border); color: var(--accent);"
+          aria-hidden="true"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" x2="12" y1="19" y2="22"></line>
+          </svg>
+        </span>
+        <h2 class="text-[16px] font-semibold tracking-tight" style="color: var(--text-primary);">
+          Send a Voice Memo
+        </h2>
+        <span class="pill-tag font-mono-meta" style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;">
+          Coming Soon
+        </span>
+      </div>
+      <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        Soon you'll be able to record a quick audio question or feedback note right in your browser (inspired by Kent C. Dodds)—backed by a lightweight Cloudflare Worker + R2 bucket while keeping this site 100% static and fast.
+      </p>
+    </div>
+
+    <div class="flex flex-col items-start gap-3 sm:items-end">
+      <div
+        class="flex h-11 items-center gap-[3px] rounded-lg border px-3"
+        style="background-color: var(--surface-subtle); border-color: var(--border);"
+        aria-hidden="true"
+      >
+        {bars.map((height) => (
+          <span
+            class="w-[3px] rounded-full"
+            style={`height: ${Math.max(18, Math.round(height * 0.28))}px; background-color: var(--accent); opacity: ${height > 65 ? "0.7" : "0.3"};`}
+          ></span>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled
+        class="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border px-4 py-2 text-[13px] font-medium opacity-70"
+        style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-secondary);"
+      >
+        <span class="h-2 w-2 rounded-full" style="background-color: var(--text-muted);" aria-hidden="true"></span>
+        Recorder launching soon
+      </button>
+    </div>
+  </div>
+</section>

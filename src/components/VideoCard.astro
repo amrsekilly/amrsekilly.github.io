@@ -1,0 +1,100 @@
+---
+interface Props {
+  title: string;
+  link: string;
+  dateLabel: string;
+  thumbnail: string;
+  layout?: "row" | "card";
+}
+
+const { title, link, dateLabel, thumbnail, layout = "row" } = Astro.props;
+---
+{layout === "row" ? (
+  <article class="group flex items-start gap-3.5 border-b py-4 first:pt-0 last:border-b-0 last:pb-0" style="border-color: var(--border);">
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabindex="-1"
+      aria-hidden="true"
+      class="relative block w-[104px] shrink-0 overflow-hidden rounded-lg border sm:w-[112px]"
+      style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle);"
+    >
+      {thumbnail && (
+        <img
+          src={thumbnail}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
+        />
+      )}
+      <span
+        class="pointer-events-none absolute right-1.5 bottom-1.5 flex h-[16px] w-[22px] items-center justify-center rounded-[4px]"
+        style="background: rgba(9, 11, 16, 0.8); color: #fff;"
+      >
+        <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 3 20 12 6 21 6 3"></polygon>
+        </svg>
+      </span>
+    </a>
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        dir="auto"
+        class="text-left text-[13.5px] font-medium leading-snug group-hover:underline"
+        style="color: var(--text-primary); text-underline-offset: 3px;"
+      >
+        {title}
+      </a>
+      <span class="font-mono-meta whitespace-nowrap text-[11.5px]" style="color: var(--text-muted);">
+        {dateLabel}
+      </span>
+    </div>
+  </article>
+) : (
+  <article class="card-surface card-surface-hover group flex flex-col overflow-hidden">
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="relative block w-full overflow-hidden border-b"
+      style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle);"
+    >
+      {thumbnail && (
+        <img
+          src={thumbnail}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+        />
+      )}
+      <span
+        class="pointer-events-none absolute right-2.5 bottom-2.5 flex h-7 w-9 items-center justify-center rounded-md"
+        style="background: rgba(9, 11, 16, 0.82); color: #fff;"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 3 20 12 6 21 6 3"></polygon>
+        </svg>
+      </span>
+    </a>
+    <div class="flex flex-1 flex-col justify-between gap-2 p-4">
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        dir="auto"
+        class="text-left text-[14.5px] font-semibold leading-snug group-hover:underline"
+        style="color: var(--text-primary); text-underline-offset: 3px;"
+      >
+        {title}
+      </a>
+      <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
+        {dateLabel}
+      </span>
+    </div>
+  </article>
+)}

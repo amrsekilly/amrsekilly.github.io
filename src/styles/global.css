@@ -181,7 +181,7 @@
   opacity: 1;
 }
 
-.spotlight-card > * {
+.spotlight-card > :not(.absolute):not([aria-hidden="true"]) {
   position: relative;
   z-index: 1;
 }

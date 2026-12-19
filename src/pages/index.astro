@@ -180,40 +180,44 @@ const summary = siteData.github.summary;
     <!-- Row 2 Right: Off-Screen Dahab Card -->
     <a
       href="/off-screen/"
-      class="card-surface spotlight-card group relative flex flex-col justify-between gap-5 overflow-hidden p-6 lg:col-span-7"
-      style="text-decoration: none; background: linear-gradient(135deg, var(--surface) 40%, var(--ocean-soft) 100%);"
+      class="card-surface group relative flex flex-col justify-between gap-5 overflow-hidden p-6 lg:col-span-7"
+      style="text-decoration: none; background-color: #0b1118; border-color: color-mix(in srgb, var(--ocean) 28%, var(--border));"
     >
-      <svg
-        class="pointer-events-none absolute -right-4 -bottom-4 h-36 w-56 opacity-25 transition-transform duration-300 group-hover:scale-105"
-        viewBox="0 0 240 140"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+      <img
+        src="/images/off-screen/02-reef-dive.jpg"
+        alt="Scuba diver gliding over a Red Sea coral reef in Dahab"
+        loading="lazy"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        style="object-position: 50% 82%;"
+      />
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: linear-gradient(120deg, rgba(10, 14, 20, 0.9) 0%, rgba(10, 24, 38, 0.72) 55%, rgba(10, 14, 20, 0.36) 100%);"
         aria-hidden="true"
-      >
-        <path d="M0 95 C40 70, 80 115, 120 88 C160 62, 200 105, 240 80 L240 140 L0 140 Z" fill="var(--ocean)" />
-        <path d="M0 112 C50 92, 95 128, 145 104 C190 84, 215 118, 240 98 L240 140 L0 140 Z" fill="var(--ocean)" fill-opacity="0.6" />
-        <circle cx="178" cy="36" r="14" stroke="var(--ocean)" stroke-width="2" />
-        <circle cx="198" cy="56" r="7" stroke="var(--ocean)" stroke-width="1.8" />
-        <circle cx="158" cy="60" r="4" fill="var(--ocean)" />
-      </svg>
+      ></div>
 
       <div class="relative z-10 flex items-center justify-between gap-2">
-        <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--ocean);">
+        <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: #7cc0ff;">
           Off-Screen · Red Sea, Egypt
         </span>
-        <span class="pill-tag font-mono-meta text-[10.5px]">PADI Divemaster Track</span>
+        <span
+          class="font-mono-meta rounded-full border border-white/20 px-2.5 py-0.5 text-[10.5px] font-medium text-white/95 backdrop-blur-md"
+          style="background-color: rgba(13, 15, 18, 0.45);"
+        >
+          PADI Divemaster Track
+        </span>
       </div>
 
       <div class="relative z-10 max-w-md space-y-2">
-        <h2 class="text-[1.4rem] font-bold tracking-tight group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+        <h2 class="text-[1.45rem] font-bold tracking-tight text-white group-hover:underline" style="text-underline-offset: 3px;">
           Life underwater in Dahab
         </h2>
-        <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        <p class="text-[14px] leading-relaxed text-white/80">
           When I step away from enterprise data pods and code, I'm diving the Red Sea, filming natural-light underwater stories, and training toward my PADI Divemaster certification.
         </p>
       </div>
 
-      <span class="relative z-10 text-[13px] font-semibold" style="color: var(--ocean);">
+      <span class="relative z-10 text-[13px] font-semibold" style="color: #7cc0ff;">
         Explore off-screen &amp; dive gallery &rarr;
       </span>
     </a>

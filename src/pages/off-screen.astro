@@ -14,7 +14,7 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
       Off-Screen &amp; Underwater
     </h1>
     <p class="text-[15.5px] leading-relaxed" style="color: var(--text-secondary);">
-      Away from engineering pods and terminals, I'm based in Dahab—diving the Red Sea, working toward my <strong>PADI Divemaster</strong> certification, and filming underwater moments.
+      Away from engineering pods and terminals, I'm based in Dahab—diving the Red Sea, working toward my <strong>PADI Divemaster</strong> certification, and filming natural-light underwater stories.
     </p>
   </section>
 
@@ -67,46 +67,215 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
     </div>
   </section>
 
-  <!-- Ready-to-fill 16:9 Gallery Slots -->
-  <section>
+  <!-- Curated Editorial Bento Gallery -->
+  <section class="reveal reveal-3">
     <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 class="text-[1.2rem] font-semibold" style="color: var(--text-primary);">
-        Dive Log &amp; Media Gallery
+      <h2 class="text-[1.25rem] font-semibold tracking-tight" style="color: var(--text-primary);">
+        Dive Log &amp; Field Notes
       </h2>
       <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
-        Ready for your photos &amp; reel embeds
+        {DIVING_GALLERY_SLOTS.length} curated frames &middot; Dahab &amp; South Sinai
       </span>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-      {DIVING_GALLERY_SLOTS.map((slot) => (
-        <article class="card-surface spotlight-card overflow-hidden">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12" id="offscreen-gallery">
+      {DIVING_GALLERY_SLOTS.map((slot, index) => (
+        <button
+          type="button"
+          data-gallery-index={index}
+          class={`group relative h-[280px] w-full cursor-zoom-in overflow-hidden rounded-[16px] border p-0 text-left sm:h-[320px] ${slot.spanClass}`}
+          style="border-color: var(--border); box-shadow: var(--card-shadow); background-color: #0b0f14;"
+          aria-label={`Open ${slot.title} in full view`}
+        >
+          <img
+            src={slot.image}
+            alt={slot.alt}
+            loading={index < 2 ? "eager" : "lazy"}
+            class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            style={`object-position: ${slot.objectPosition};`}
+          />
+
+          <!-- Soft editorial bottom scrim -->
           <div
-            class="relative flex flex-col items-center justify-center border-b px-4 text-center"
-            style="aspect-ratio: 16 / 9; border-color: var(--border); background: linear-gradient(135deg, var(--ocean-soft), var(--surface-subtle));"
-          >
-            <svg class="mb-2 h-6 w-6" style="color: var(--ocean); opacity: 0.8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
-              <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
-              <circle cx="12" cy="6.5" r="2.5"></circle>
-            </svg>
-            <span class="font-mono-meta text-[10.5px] font-medium uppercase tracking-[0.06em]" style="color: var(--text-muted);">
-              {slot.badge}
+            class="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            style="background: linear-gradient(to top, rgba(9, 12, 17, 0.88) 0%, rgba(9, 12, 17, 0.36) 44%, rgba(9, 12, 17, 0.08) 100%);"
+            aria-hidden="true"
+          ></div>
+
+          <!-- Top-left category pill & top-right expand affordance -->
+          <div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4">
+            <span
+              class="font-mono-meta rounded-full border border-white/20 px-2.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.06em] text-white/95 backdrop-blur-md"
+              style="background-color: rgba(13, 15, 18, 0.48);"
+            >
+              {slot.category}
+            </span>
+            <span
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/90 opacity-0 backdrop-blur-md transition-all duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+              style="background-color: rgba(13, 15, 18, 0.55);"
+              aria-hidden="true"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" x2="14" y1="3" y2="10"></line>
+                <line x1="3" x2="10" y1="21" y2="14"></line>
+              </svg>
             </span>
           </div>
-          <div class="space-y-1.5 p-4">
-            <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
+
+          <!-- Caption overlay -->
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 space-y-1 p-5">
+            <h3 class="text-[16.5px] font-semibold tracking-tight text-white">
               {slot.title}
             </h3>
-            <p class="font-mono-meta text-[11px]" style="color: var(--ocean);">
+            <p class="font-mono-meta text-[11px]" style="color: #7cc0ff;">
               {slot.location}
             </p>
-            <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+            <p class="line-clamp-2 max-w-[52ch] text-[13px] leading-snug text-white/80">
               {slot.caption}
             </p>
           </div>
-        </article>
+        </button>
       ))}
     </div>
   </section>
+
+  <!-- Zero-dependency Lightbox Dialog -->
+  <dialog
+    id="offscreen-lightbox"
+    aria-label="Photo viewer"
+    class="m-auto w-full max-w-5xl border-0 bg-transparent p-4 text-white backdrop:bg-black/85 backdrop:backdrop-blur-md"
+  >
+    <div class="relative flex flex-col items-center gap-4">
+      <div class="flex w-full items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span
+            data-lb-category
+            class="font-mono-meta rounded-full border border-white/20 px-2.5 py-0.5 text-[10.5px] uppercase tracking-[0.06em] text-white/90"
+            style="background-color: rgba(255, 255, 255, 0.08);"
+          ></span>
+          <span data-lb-counter class="font-mono-meta text-[12px] text-white/70"></span>
+        </div>
+
+        <button
+          type="button"
+          data-lb-close
+          aria-label="Close photo viewer"
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/15"
+          style="background-color: rgba(255, 255, 255, 0.08);"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" x2="6" y1="6" y2="18"></line>
+            <line x1="6" x2="18" y1="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="relative flex w-full items-center justify-center">
+        <button
+          type="button"
+          data-lb-prev
+          aria-label="Previous photo"
+          class="absolute left-0 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/20 sm:-left-2"
+          style="background-color: rgba(13, 15, 18, 0.72);"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <img
+          data-lb-img
+          src=""
+          alt=""
+          class="max-h-[72vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+        />
+
+        <button
+          type="button"
+          data-lb-next
+          aria-label="Next photo"
+          class="absolute right-0 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/20 sm:-right-2"
+          style="background-color: rgba(13, 15, 18, 0.72);"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="max-w-xl space-y-1 text-center">
+        <h3 data-lb-title class="text-[17px] font-semibold text-white"></h3>
+        <p data-lb-location class="font-mono-meta text-[11.5px]" style="color: #7cc0ff;"></p>
+        <p data-lb-caption class="text-[13.5px] leading-relaxed text-white/80"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script is:inline define:vars={{ items: DIVING_GALLERY_SLOTS }}>
+    (function () {
+      const dialog = document.getElementById("offscreen-lightbox");
+      const gallery = document.getElementById("offscreen-gallery");
+      if (!dialog || !gallery || !Array.isArray(items) || items.length === 0) return;
+
+      const imgEl = dialog.querySelector("[data-lb-img]");
+      const catEl = dialog.querySelector("[data-lb-category]");
+      const counterEl = dialog.querySelector("[data-lb-counter]");
+      const titleEl = dialog.querySelector("[data-lb-title]");
+      const locEl = dialog.querySelector("[data-lb-location]");
+      const capEl = dialog.querySelector("[data-lb-caption]");
+      const closeBtn = dialog.querySelector("[data-lb-close]");
+      const prevBtn = dialog.querySelector("[data-lb-prev]");
+      const nextBtn = dialog.querySelector("[data-lb-next]");
+
+      let currentIndex = 0;
+
+      function render(index) {
+        currentIndex = (index + items.length) % items.length;
+        const item = items[currentIndex];
+        if (imgEl) {
+          imgEl.src = item.image;
+          imgEl.alt = item.alt;
+        }
+        if (catEl) catEl.textContent = item.category;
+        if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${items.length}`;
+        if (titleEl) titleEl.textContent = item.title;
+        if (locEl) locEl.textContent = item.location;
+        if (capEl) capEl.textContent = item.caption;
+      }
+
+      function openAt(index) {
+        render(index);
+        if (typeof dialog.showModal === "function") {
+          dialog.showModal();
+        }
+      }
+
+      gallery.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-gallery-index]");
+        if (!trigger) return;
+        const idx = Number(trigger.getAttribute("data-gallery-index"));
+        if (Number.isFinite(idx)) openAt(idx);
+      });
+
+      closeBtn?.addEventListener("click", () => dialog.close());
+      prevBtn?.addEventListener("click", () => render(currentIndex - 1));
+      nextBtn?.addEventListener("click", () => render(currentIndex + 1));
+
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      dialog.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          render(currentIndex - 1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          render(currentIndex + 1);
+        }
+      });
+    })();
+  </script>
 </BaseLayout>

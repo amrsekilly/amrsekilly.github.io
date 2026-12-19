@@ -258,29 +258,82 @@ export const USES_CATEGORIES: UsesCategory[] = [
 ];
 
 export interface DivingGallerySlot {
+  id: string;
+  image: string;
+  alt: string;
+  category: string;
   title: string;
   location: string;
   caption: string;
-  badge: string;
+  spanClass: string;
+  objectPosition: string;
 }
 
 export const DIVING_GALLERY_SLOTS: DivingGallerySlot[] = [
   {
-    title: "Blue Hole & Arch",
+    id: "red-sea-moonrise",
+    image: "/images/off-screen/06-red-sea-moonrise.jpg",
+    alt: "Full moon rising over dark Red Sea waves beneath a starry night sky in Dahab",
+    category: "Night Sky",
+    title: "Moonrise Over the Red Sea",
     location: "Dahab, South Sinai",
-    caption: "Drop a 16:9 underwater still or YouTube reel embed here anytime.",
-    badge: "Media Slot 01",
+    caption: "A quiet night along the shoreline as the moon broke over the Gulf of Aqaba. Photo by @ahmedkapooo.",
+    spanClass: "lg:col-span-7",
+    objectPosition: "50% 52%",
   },
   {
-    title: "The Canyon",
-    location: "Dahab, South Sinai",
-    caption: "Light shafts filtering through coral fissures along the Red Sea wall.",
-    badge: "Media Slot 02",
+    id: "blue-lagoon",
+    image: "/images/off-screen/03-blue-lagoon.jpg",
+    alt: "Crystal emerald-turquoise shallows reflecting dramatic sunrise clouds at Dahab Blue Lagoon",
+    category: "Red Sea",
+    title: "Blue Lagoon at First Light",
+    location: "Blue Lagoon, Dahab",
+    caption: "Glassy emerald shallows and morning cloud bands before the wind picks up.",
+    spanClass: "lg:col-span-5",
+    objectPosition: "50% 50%",
   },
   {
-    title: "Eel Garden & Reef Drift",
+    id: "cave-dive",
+    image: "/images/off-screen/01-cave-dive.jpg",
+    alt: "Scuba diver emerging near a coral-covered cave overhang underwater in Dahab",
+    category: "Underwater",
+    title: "Under the Overhang",
+    location: "Dahab Reefs, Red Sea",
+    caption: "Exploring overhangs and practicing controlled buoyancy during training dives.",
+    spanClass: "lg:col-span-5",
+    objectPosition: "50% 38%",
+  },
+  {
+    id: "reef-dive",
+    image: "/images/off-screen/02-reef-dive.jpg",
+    alt: "Scuba diver swimming over a vibrant Red Sea coral reef with rising bubbles and sunlight",
+    category: "Underwater",
+    title: "Natural Breath",
+    location: "Dahab, Red Sea",
+    caption: "Hanging weightless above the coral shelf—nothing else on the schedule.",
+    spanClass: "lg:col-span-7",
+    objectPosition: "50% 82%",
+  },
+  {
+    id: "dahab-cliff",
+    image: "/images/off-screen/04-dahab-cliff.jpg",
+    alt: "Amr standing on a rocky coastal cliff overlooking the Red Sea shoreline in Dahab",
+    category: "Coastline",
+    title: "Above the Shoreline",
     location: "Dahab, South Sinai",
-    caption: "Calm morning dives and wide-angle reef videography practice.",
-    badge: "Media Slot 03",
+    caption: "Late afternoon ridge walk where the desert cliffs drop straight into the reef.",
+    spanClass: "lg:col-span-6",
+    objectPosition: "50% 50%",
+  },
+  {
+    id: "sinai-camp",
+    image: "/images/off-screen/07-sinai-camp.jpg",
+    alt: "Desert camping setup with a blue tent, camp chairs, and car in front of South Sinai mountains",
+    category: "Sinai",
+    title: "Basecamp in the Mountains",
+    location: "South Sinai, Egypt",
+    caption: "Stepping completely offline—just granite peaks, camp coffee, and zero notifications.",
+    spanClass: "lg:col-span-6",
+    objectPosition: "50% 46%",
   },
 ];

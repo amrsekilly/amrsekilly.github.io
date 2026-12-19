@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import DiveLogDashboard from "../components/DiveLogDashboard.astro";
 import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
 ---
 <BaseLayout
@@ -66,6 +67,9 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
       </p>
     </div>
   </section>
+
+  <!-- Oceanic+ Live Dive Log & Telemetry -->
+  <DiveLogDashboard />
 
   <!-- Curated Editorial Bento Gallery -->
   <section class="reveal reveal-3">

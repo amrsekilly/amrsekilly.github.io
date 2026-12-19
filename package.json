@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "sync": "node scripts/sync-data.mjs",
+    "import:dives": "node scripts/import-dives.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

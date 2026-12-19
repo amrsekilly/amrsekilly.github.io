@@ -1,0 +1,554 @@
+---
+import divelog from "../data/divelog.json";
+
+const endpoint =
+  import.meta.env.PUBLIC_DIVELOG_ENDPOINT ||
+  "https://amr-divelog.amrsekilly.workers.dev";
+
+const { summary, monthlyActivity, depthBuckets, defaults } = divelog;
+
+const longestMin = Math.floor((summary.longestScubaSec || 0) / 60);
+const years = Array.from(new Set(divelog.dives.map((d) => d.date.slice(0, 4)))).sort((a, b) =>
+  b.localeCompare(a)
+);
+
+const monthMax = Math.max(1, ...monthlyActivity.map((m) => m.total));
+const bucketMax = Math.max(1, ...depthBuckets.map((b) => b.count));
+
+const bucketColors = ["#3b9eff", "#1f84e6", "#0060b9", "#ff6a26", "#ff5100"];
+
+function fmtShortDate(iso) {
+  if (!iso) return "";
+  const [y, m] = iso.split("-");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${months[Number(m) - 1]} ${y}`;
+}
+---
+<section
+  id="oceanic-divelog"
+  data-endpoint={endpoint}
+  class="reveal reveal-3 mb-12 space-y-5"
+  aria-label="Oceanic+ Dive Log and Telemetry"
+>
+  <!-- Section Header -->
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--ocean);">
+          Oceanic+ Logbook Telemetry
+        </span>
+        <span
+          class="pill-tag font-mono-meta inline-flex items-center gap-1.5"
+          style="color: var(--ocean); background-color: var(--ocean-soft); border-color: transparent;"
+        >
+          <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--ocean);" aria-hidden="true"></span>
+          <span data-dl-sync-label>{divelog.computer} &middot; Synced</span>
+        </span>
+      </div>
+      <h2 class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
+        Dive Log &amp; Depth Profile
+      </h2>
+    </div>
+
+    <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);" data-dl-date-range>
+      {fmtShortDate(summary.dateRange.first)} &ndash; {fmtShortDate(summary.dateRange.last)}
+    </span>
+  </div>
+
+  <!-- 4 Telemetry KPI Cards -->
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+    <div class="card-surface p-4 sm:p-5">
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.07em]" style="color: var(--text-muted);">
+        Scuba Dives
+      </div>
+      <div class="font-mono-meta mt-1.5 text-[1.75rem] font-bold leading-none" style="color: var(--text-primary);" data-dl-scuba>
+        {summary.scubaDives}
+      </div>
+      <div class="mt-2 text-[12px]" style="color: var(--text-secondary);" data-dl-total-sub>
+        {summary.totalSessions} total w/ snorkel
+      </div>
+    </div>
+
+    <div class="card-surface p-4 sm:p-5">
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.07em]" style="color: var(--text-muted);">
+        Underwater
+      </div>
+      <div class="font-mono-meta mt-1.5 text-[1.75rem] font-bold leading-none" style="color: var(--text-primary);" data-dl-hours>
+        {summary.totalHoursUnderwater} h
+      </div>
+      <div class="mt-2 text-[12px]" style="color: var(--text-secondary);" data-dl-avg-sub>
+        avg {summary.avgScubaMin} min / dive
+      </div>
+    </div>
+
+    <div class="card-surface p-4 sm:p-5">
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.07em]" style="color: var(--text-muted);">
+        Max Scuba Depth
+      </div>
+      <div class="font-mono-meta mt-1.5 text-[1.75rem] font-bold leading-none" style="color: var(--accent);" data-dl-max-depth>
+        {summary.maxScubaDepthM} m
+      </div>
+      <div class="mt-2 text-[12px]" style="color: var(--text-secondary);" data-dl-longest-sub>
+        longest {longestMin} min
+      </div>
+    </div>
+
+    <div class="card-surface p-4 sm:p-5">
+      <div class="font-mono-meta text-[10.5px] uppercase tracking-[0.07em]" style="color: var(--text-muted);">
+        Water Temp
+      </div>
+      <div class="font-mono-meta mt-1.5 text-[1.75rem] font-bold leading-none" style="color: var(--ocean);" data-dl-temp>
+        {summary.minScubaTempC}&ndash;{summary.maxScubaTempC}&deg;C
+      </div>
+      <div class="mt-2 text-[12px]" style="color: var(--text-secondary);">
+        Red Sea &middot; {defaults.gas}
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column Analytics Row -->
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <!-- Left: Monthly Activity Chart -->
+    <div class="card-surface flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-7">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
+            Monthly Activity
+          </h3>
+          <p class="text-[12.5px]" style="color: var(--text-muted);">
+            Click any month bar to filter the logbook below
+          </p>
+        </div>
+        <div
+          data-dl-tooltip
+          class="font-mono-meta min-h-[22px] rounded-md border px-2.5 py-0.5 text-[11px]"
+          style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-secondary);"
+        >
+          Hover or tap a month
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-1">
+        <div
+          data-dl-months
+          class="flex h-40 min-w-[420px] items-end justify-between gap-2 border-b px-1 pb-2 pt-3"
+          style="border-color: var(--border);"
+        >
+          {monthlyActivity.map((m) => {
+            const pct = Math.max(8, Math.round((m.total / monthMax) * 100));
+            const scubaPct = m.total > 0 ? Math.round((m.scuba / m.total) * 100) : 0;
+            return (
+              <button
+                type="button"
+                data-dl-month-btn={m.month}
+                data-month-label={m.label}
+                data-scuba={m.scuba}
+                data-snorkel={m.snorkeling}
+                data-max-depth={m.maxDepthM}
+                data-minutes={m.minutes}
+                aria-label={`${m.label}: ${m.scuba} scuba, ${m.snorkeling} snorkeling, max ${m.maxDepthM}m`}
+                class="dl-month-bar group flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-1.5"
+              >
+                <span class="font-mono-meta text-[10px] opacity-0 transition-opacity group-hover:opacity-100" style="color: var(--text-muted);">
+                  {m.total}
+                </span>
+                <div class="relative flex w-full max-w-[26px] flex-col justify-end overflow-hidden rounded-t-md" style={`height: ${pct}%; background-color: color-mix(in srgb, var(--ocean) 28%, var(--surface-subtle));`}>
+                  <div
+                    class="w-full rounded-t-md transition-all duration-200 group-hover:brightness-110"
+                    style={`height: ${scubaPct}%; background: linear-gradient(180deg, var(--accent) 0%, var(--ocean) 100%);`}
+                  ></div>
+                </div>
+                <span class="font-mono-meta whitespace-nowrap text-[9.5px]" style="color: var(--text-muted);">
+                  {m.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-[11.5px]" style="color: var(--text-muted);">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-sm" style="background: linear-gradient(180deg, var(--accent), var(--ocean));"></span>
+          Scuba
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-sm" style="background-color: color-mix(in srgb, var(--ocean) 28%, var(--surface-subtle));"></span>
+          Snorkeling
+        </span>
+      </div>
+    </div>
+
+    <!-- Right: Depth Distribution & Setup -->
+    <div class="card-surface flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-5">
+      <div>
+        <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
+          Depth Distribution
+        </h3>
+        <p class="text-[12.5px]" style="color: var(--text-muted);">
+          Breakdown of {summary.scubaDives} scuba dives by max depth
+        </p>
+      </div>
+
+      <div class="space-y-3" data-dl-buckets>
+        {depthBuckets.map((b, idx) => {
+          const pct = Math.max(4, Math.round((b.count / bucketMax) * 100));
+          const color = bucketColors[idx % bucketColors.length];
+          return (
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="font-mono-meta font-medium" style="color: var(--text-primary);">{b.label}</span>
+                <span class="font-mono-meta" style="color: var(--text-muted);">{b.count} dives</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full" style="background-color: var(--surface-subtle);">
+                <div class="h-full rounded-full transition-all duration-300" style={`width: ${pct}%; background-color: ${color};`}></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 font-mono-meta text-[11px]" style="border-color: var(--border); color: var(--text-muted);">
+        <span>{divelog.computer}</span>
+        <span>&middot;</span>
+        <span>{defaults.gas}</span>
+        <span>&middot;</span>
+        <span>GF {defaults.gradientFactors}</span>
+        <span>&middot;</span>
+        <span>{defaults.units}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filterable Logbook Table -->
+  <div class="card-surface overflow-hidden">
+    <div class="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" style="border-color: var(--border);">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter dives">
+        <button type="button" data-dl-filter="all" aria-pressed="true" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+          All
+        </button>
+        <button type="button" data-dl-filter="scuba" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+          Scuba
+        </button>
+        <button type="button" data-dl-filter="deep" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+          Deep 30m+
+        </button>
+        <button type="button" data-dl-filter="snorkeling" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+          Snorkeling
+        </button>
+
+        <button
+          type="button"
+          data-dl-month-chip
+          hidden
+          class="font-mono-meta cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium"
+          style="background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent);"
+        ></button>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span data-dl-count class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);"></span>
+        <select
+          data-dl-year
+          aria-label="Filter by year"
+          class="font-mono-meta cursor-pointer rounded-lg border px-2.5 py-1.5 text-[12px] outline-none"
+          style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-primary);"
+        >
+          <option value="all">All years</option>
+          {years.map((y) => (
+            <option value={y}>{y}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left text-[13px]">
+        <thead>
+          <tr class="border-b font-mono-meta text-[10.5px] uppercase tracking-[0.06em]" style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);">
+            <th class="px-4 py-2.5 font-medium sm:px-5">Date &amp; Time</th>
+            <th class="px-4 py-2.5 font-medium">Mode</th>
+            <th class="px-4 py-2.5 font-medium text-right">Max Depth</th>
+            <th class="px-4 py-2.5 font-medium text-right">Duration</th>
+            <th class="hidden px-4 py-2.5 font-medium text-right sm:table-cell">Min Temp</th>
+            <th class="hidden px-4 py-2.5 font-medium md:table-cell">Details</th>
+          </tr>
+        </thead>
+        <tbody data-dl-rows></tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-center border-t p-3.5" style="border-color: var(--border);" data-dl-more-wrap>
+      <button type="button" data-dl-more class="btn-secondary cursor-pointer text-[12.5px]">
+        Show 10 more
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dl-filter-pill {
+    background-color: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text-secondary);
+  }
+  .dl-filter-pill[aria-pressed="true"] {
+    background-color: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    color: var(--accent);
+  }
+  .dl-month-bar.is-active .rounded-t-md {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+</style>
+
+<script is:inline define:vars={{ initialData: divelog, endpoint }}>
+  (function () {
+    const root = document.getElementById("oceanic-divelog");
+    if (!root) return;
+
+    let dataset = initialData;
+    let activeFilter = "all";
+    let activeYear = "all";
+    let activeMonth = null;
+    let visibleCount = 10;
+    let expandedId = null;
+
+    const rowsEl = root.querySelector("[data-dl-rows]");
+    const countEl = root.querySelector("[data-dl-count]");
+    const moreWrap = root.querySelector("[data-dl-more-wrap]");
+    const moreBtn = root.querySelector("[data-dl-more]");
+    const yearSelect = root.querySelector("[data-dl-year]");
+    const tooltipEl = root.querySelector("[data-dl-tooltip]");
+    const monthChip = root.querySelector("[data-dl-month-chip]");
+    const filterButtons = Array.from(root.querySelectorAll("[data-dl-filter]"));
+    const monthButtons = Array.from(root.querySelectorAll("[data-dl-month-btn]"));
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtDate(d) {
+      const [y, m, day] = String(d || "").split("-");
+      if (!y || !m || !day) return d || "";
+      return `${MONTHS[Number(m) - 1]} ${Number(day)}, ${y}`;
+    }
+
+    function fmtTime(t) {
+      const [hh, mm] = String(t || "").split(":");
+      if (hh === undefined || mm === undefined) return t || "";
+      const h = Number(hh);
+      const ampm = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 || 12;
+      return `${h12}:${mm} ${ampm}`;
+    }
+
+    function buildProfileSvg(dive) {
+      const pts = dive.profile || [];
+      if (pts.length < 2) return "";
+      const w = 640, h = 150, padL = 36, padR = 14, padT = 14, padB = 26;
+      const maxT = Math.max(1, pts[pts.length - 1].t);
+      const maxD = Math.max(6, Math.ceil(dive.maxDepthM / 5) * 5);
+      const x = (t) => padL + (t / maxT) * (w - padL - padR);
+      const y = (d) => padT + (d / maxD) * (h - padT - padB);
+      const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.d).toFixed(1)}`).join(" ");
+      const area = `${line} L${x(pts[pts.length - 1].t).toFixed(1)},${padT} L${x(pts[0].t).toFixed(1)},${padT} Z`;
+      const stopY = y(5).toFixed(1);
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[680px]" role="img" aria-label="Depth profile chart">
+          <line x1="${padL}" y1="${stopY}" x2="${w - padR}" y2="${stopY}" stroke="#ff6a26" stroke-dasharray="4 4" stroke-opacity="0.65" />
+          <text x="${w - padR}" y="${Number(stopY) - 4}" text-anchor="end" fill="#ff6a26" font-size="9" font-family="JetBrains Mono, monospace">5m safety stop</text>
+          <path d="${area}" fill="rgba(59,158,255,0.18)" />
+          <path d="${line}" fill="none" stroke="#3b9eff" stroke-width="2" stroke-linejoin="round" />
+          <text x="6" y="${padT + 4}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">0m</text>
+          <text x="6" y="${h - padB}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">${maxD}m</text>
+          <text x="${padL}" y="${h - 6}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">0:00</text>
+          <text x="${w - padR}" y="${h - 6}" text-anchor="end" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">${esc(dive.durationLabel)}</text>
+        </svg>
+      `;
+    }
+
+    function getFiltered() {
+      return (dataset.dives || []).filter((d) => {
+        if (activeYear !== "all" && !String(d.date).startsWith(activeYear)) return false;
+        if (activeMonth && !String(d.date).startsWith(activeMonth)) return false;
+        if (activeFilter === "scuba") return d.mode === "Scuba";
+        if (activeFilter === "snorkeling") return d.mode !== "Scuba";
+        if (activeFilter === "deep") return d.mode === "Scuba" && Number(d.maxDepthM) >= 30;
+        return true;
+      });
+    }
+
+    function renderRows() {
+      if (!rowsEl) return;
+      const list = getFiltered();
+      const slice = list.slice(0, visibleCount);
+      if (countEl) countEl.textContent = `${list.length} session${list.length === 1 ? "" : "s"}`;
+
+      if (slice.length === 0) {
+        rowsEl.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-[13px]" style="color: var(--text-muted);">No dives match this filter.</td></tr>`;
+      } else {
+        rowsEl.innerHTML = slice
+          .map((d) => {
+            const isScuba = d.mode === "Scuba";
+            const hasProfile = Array.isArray(d.profile) && d.profile.length >= 2;
+            const isOpen = expandedId === d.id;
+            const detailText = d.site
+              ? `${esc(d.site)}${d.avgDepthM ? ` · avg ${d.avgDepthM}m` : ""}`
+              : d.avgDepthM
+              ? `avg ${d.avgDepthM}m`
+              : hasProfile
+              ? "Profile curve available"
+              : d.gas || "Surface session";
+            const badgeStyle = isScuba
+              ? "color: var(--ocean); background-color: var(--ocean-soft);"
+              : "color: var(--text-secondary); background-color: var(--surface-subtle);";
+            const depthColor = d.maxDepthM >= 30 ? "var(--accent)" : "var(--text-primary)";
+
+            let html = `
+              <tr class="border-b transition-colors hover:bg-[var(--surface-subtle)] ${hasProfile ? "cursor-pointer" : ""}" style="border-color: var(--border);" ${hasProfile ? `data-dl-toggle="${esc(d.id)}"` : ""}>
+                <td class="px-4 py-3 sm:px-5">
+                  <div class="font-medium" style="color: var(--text-primary);">${esc(fmtDate(d.date))}</div>
+                  <div class="font-mono-meta text-[11px]" style="color: var(--text-muted);">${esc(fmtTime(d.time))}</div>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-mono-meta rounded-full px-2 py-0.5 text-[10.5px] font-medium" style="${badgeStyle}">${esc(d.mode)}</span>
+                </td>
+                <td class="font-mono-meta px-4 py-3 text-right font-semibold" style="color: ${depthColor};">${d.maxDepthM} m</td>
+                <td class="font-mono-meta px-4 py-3 text-right" style="color: var(--text-primary);">${esc(d.durationLabel)}</td>
+                <td class="font-mono-meta hidden px-4 py-3 text-right sm:table-cell" style="color: var(--text-secondary);">${d.minTempC !== null ? `${d.minTempC}&deg;C` : "&mdash;"}</td>
+                <td class="hidden px-4 py-3 md:table-cell text-[12px]" style="color: var(--text-secondary);">${detailText}${hasProfile ? ` <span style="color: var(--ocean);">${isOpen ? "&#9652;" : "&#9662;"}</span>` : ""}</td>
+              </tr>
+            `;
+            if (hasProfile && isOpen) {
+              html += `<tr class="border-b" style="border-color: var(--border); background-color: var(--surface-subtle);"><td colspan="6" class="px-5 py-4">${buildProfileSvg(d)}</td></tr>`;
+            }
+            return html;
+          })
+          .join("");
+      }
+
+      if (moreWrap && moreBtn) {
+        const remaining = list.length - slice.length;
+        moreWrap.hidden = remaining <= 0;
+        if (remaining > 0) {
+          moreBtn.textContent = `Show ${Math.min(10, remaining)} more (${remaining} left)`;
+        }
+      }
+    }
+
+    function updateSummaryDom(data) {
+      const s = data.summary || {};
+      const set = (sel, txt) => {
+        const el = root.querySelector(sel);
+        if (el) el.textContent = txt;
+      };
+      set("[data-dl-scuba]", String(s.scubaDives ?? 0));
+      set("[data-dl-total-sub]", `${s.totalSessions ?? 0} total w/ snorkel`);
+      set("[data-dl-hours]", `${s.totalHoursUnderwater ?? 0} h`);
+      set("[data-dl-avg-sub]", `avg ${s.avgScubaMin ?? 0} min / dive`);
+      set("[data-dl-max-depth]", `${s.maxScubaDepthM ?? 0} m`);
+      set("[data-dl-longest-sub]", `longest ${Math.floor((s.longestScubaSec || 0) / 60)} min`);
+      if (s.minScubaTempC !== null && s.maxScubaTempC !== null) {
+        const el = root.querySelector("[data-dl-temp]");
+        if (el) el.innerHTML = `${s.minScubaTempC}&ndash;${s.maxScubaTempC}&deg;C`;
+      }
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-dl-filter") || "all";
+        visibleCount = 10;
+        filterButtons.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        renderRows();
+      });
+    });
+
+    yearSelect?.addEventListener("change", () => {
+      activeYear = yearSelect.value || "all";
+      activeMonth = null;
+      if (monthChip) monthChip.hidden = true;
+      monthButtons.forEach((b) => b.classList.remove("is-active"));
+      visibleCount = 10;
+      renderRows();
+    });
+
+    monthButtons.forEach((btn) => {
+      const label = btn.getAttribute("data-month-label");
+      const scuba = btn.getAttribute("data-scuba");
+      const snorkel = btn.getAttribute("data-snorkel");
+      const maxD = btn.getAttribute("data-max-depth");
+      const hrs = (Number(btn.getAttribute("data-minutes") || 0) / 60).toFixed(1);
+      const text = `${label}: ${scuba} scuba${Number(snorkel) > 0 ? ` + ${snorkel} snk` : ""} · ${hrs}h · max ${maxD}m`;
+
+      btn.addEventListener("mouseenter", () => {
+        if (tooltipEl) tooltipEl.textContent = text;
+      });
+      btn.addEventListener("focus", () => {
+        if (tooltipEl) tooltipEl.textContent = text;
+      });
+      btn.addEventListener("click", () => {
+        const m = btn.getAttribute("data-dl-month-btn");
+        if (activeMonth === m) {
+          activeMonth = null;
+          if (monthChip) monthChip.hidden = true;
+          btn.classList.remove("is-active");
+        } else {
+          activeMonth = m;
+          activeYear = "all";
+          if (yearSelect) yearSelect.value = "all";
+          monthButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+          if (monthChip) {
+            monthChip.hidden = false;
+            monthChip.textContent = `${label} ×`;
+          }
+        }
+        visibleCount = 10;
+        renderRows();
+      });
+    });
+
+    monthChip?.addEventListener("click", () => {
+      activeMonth = null;
+      monthChip.hidden = true;
+      monthButtons.forEach((b) => b.classList.remove("is-active"));
+      visibleCount = 10;
+      renderRows();
+    });
+
+    moreBtn?.addEventListener("click", () => {
+      visibleCount += 10;
+      renderRows();
+    });
+
+    rowsEl?.addEventListener("click", (e) => {
+      const tr = e.target.closest("[data-dl-toggle]");
+      if (!tr) return;
+      const id = tr.getAttribute("data-dl-toggle");
+      expandedId = expandedId === id ? null : id;
+      renderRows();
+    });
+
+    renderRows();
+
+    // Live sync check against Cloudflare Worker + R2
+    if (endpoint) {
+      fetch(`${endpoint.replace(/\/+$/, "")}/dives`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((live) => {
+          if (live && Array.isArray(live.dives) && live.updatedAt && live.updatedAt !== dataset.updatedAt) {
+            dataset = live;
+            updateSummaryDom(live);
+            renderRows();
+          }
+        })
+        .catch(() => {});
+    }
+  })();
+</script>

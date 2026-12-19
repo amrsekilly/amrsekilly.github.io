@@ -1,32 +1,29 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import BrandLogo from "../components/BrandLogo.astro";
 ---
 <BaseLayout title="Page Not Found — Amr Elsekilly">
-  <section class="mx-auto flex max-w-md flex-col items-center py-20 text-center">
-    <span class="font-mono-meta text-[13px] font-semibold" style="color: var(--accent);">
-      404
-    </span>
-    <h1 class="mt-2 text-[1.85rem] font-bold tracking-tight" style="color: var(--text-primary);">
-      Page not found
-    </h1>
-    <p class="mt-3 text-[14.5px] leading-relaxed" style="color: var(--text-secondary);">
-      The page you're looking for may have moved or doesn't exist.
-    </p>
-    <div class="mt-6 flex flex-wrap justify-center gap-3">
-      <a
-        href="/"
-        class="rounded-lg px-4 py-2 text-[13.5px] font-semibold"
-        style="background-color: var(--text-primary); color: var(--bg); text-decoration: none;"
-      >
-        Back home
-      </a>
-      <a
-        href="/writing/"
-        class="rounded-lg border px-4 py-2 text-[13.5px] font-medium"
-        style="background-color: var(--surface); border-color: var(--border); color: var(--text-primary); text-decoration: none;"
-      >
-        Browse writing
-      </a>
+  <section class="reveal reveal-1 mx-auto my-12 max-w-lg">
+    <div class="card-surface spotlight-card flex flex-col items-center p-10 text-center">
+      <div
+        class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+        style="background: linear-gradient(90deg, var(--accent), transparent);"
+        aria-hidden="true"
+      ></div>
+      <span style="color: var(--accent);" class="mb-4 flex items-center">
+        <BrandLogo class="h-10 w-auto" />
+      </span>
+      <span class="eyebrow-accent">Error 404</span>
+      <h1 class="mt-2 text-[2rem] font-bold tracking-tight" style="color: var(--text-primary);">
+        Page not found
+      </h1>
+      <p class="mt-3 max-w-sm text-[14.5px] leading-relaxed" style="color: var(--text-secondary);">
+        The page you're looking for may have moved or doesn't exist. Try searching with <kbd class="font-mono-meta rounded border px-1.5 py-0.5 text-[11px]" style="border-color: var(--border); background-color: var(--surface-subtle);">⌘K</kbd>.
+      </p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn-primary">Back home &rarr;</a>
+        <a href="/writing/" class="btn-secondary">Browse writing</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

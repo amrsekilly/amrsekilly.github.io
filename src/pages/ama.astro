@@ -78,7 +78,7 @@ import { SITE_META } from "../data/curated";
   </section>
 
   <!-- Direct Contact -->
-  <section class="card-surface mb-8 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+  <section class="card-surface spotlight-card mb-8 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
     <div class="space-y-1">
       <h2 class="text-[15.5px] font-semibold" style="color: var(--text-primary);">
         Direct Inquiries &amp; Speaking
@@ -90,8 +90,7 @@ import { SITE_META } from "../data/curated";
     <div class="flex shrink-0 flex-wrap gap-2.5">
       <a
         href={`mailto:${SITE_META.email}`}
-        class="rounded-lg border px-4 py-2 text-[13px] font-medium"
-        style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-primary); text-decoration: none;"
+        class="btn-secondary"
       >
         {SITE_META.email}
       </a>

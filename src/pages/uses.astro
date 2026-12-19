@@ -17,8 +17,13 @@ import { USES_CATEGORIES } from "../data/curated";
   </section>
 
   <div class="space-y-8">
-    {USES_CATEGORIES.map((category) => (
-      <section class="card-surface p-6 sm:p-7">
+    {USES_CATEGORIES.map((category, idx) => (
+      <section class={`reveal reveal-${Math.min(idx + 2, 4)} card-surface spotlight-card p-6 sm:p-7`}>
+        <div
+          class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+          style="background: linear-gradient(90deg, var(--accent), transparent);"
+          aria-hidden="true"
+        ></div>
         <div class="mb-5 border-b pb-4" style="border-color: var(--border);">
           <h2 class="text-[1.15rem] font-semibold" style="color: var(--text-primary);">
             {category.title}

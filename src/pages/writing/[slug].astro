@@ -30,12 +30,18 @@ const readingTime = estimateReadingTime(post.body);
   type="article"
 >
   <article>
-    <div class="mb-8 max-w-[68ch] space-y-4">
-      <a href="/writing/" class="inline-flex items-center gap-1.5 text-[13px] font-medium" style="color: var(--text-secondary);">
+    <div class="reveal reveal-1 mb-8 max-w-[68ch] space-y-4">
+      <a href="/writing/" class="inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline" style="color: var(--text-secondary); text-underline-offset: 3px;">
         &larr; Back to Writing
       </a>
 
-      <h1 dir="auto" class="text-[1.95rem] font-bold leading-[1.18] tracking-[-0.03em] sm:text-[2.45rem]" style="color: var(--text-primary);">
+      <div class="pt-1">
+        <span class="eyebrow-accent">
+          Article{post.data.tags[0] ? ` · ${post.data.tags[0]}` : ""}
+        </span>
+      </div>
+
+      <h1 dir="auto" class="text-[2rem] font-bold leading-[1.15] tracking-[-0.03em] sm:text-[2.55rem]" style="color: var(--text-primary);">
         {post.data.title}
       </h1>
 
@@ -58,7 +64,7 @@ const readingTime = estimateReadingTime(post.body);
     </div>
 
     {post.data.heroImage && (
-      <div class="mb-10 max-w-[820px] overflow-hidden rounded-xl border" style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle);">
+      <div class="reveal reveal-2 mb-10 max-w-[840px] overflow-hidden rounded-2xl border" style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle); box-shadow: var(--card-shadow);">
         <img
           src={post.data.heroImage}
           alt={post.data.title}
@@ -74,7 +80,7 @@ const readingTime = estimateReadingTime(post.body);
 
       {tocHeadings.length > 1 && (
         <aside class="hidden w-[220px] shrink-0 lg:sticky lg:top-24 lg:block" aria-label="Table of contents">
-          <p class="font-mono-meta mb-3 text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
+          <p class="eyebrow-accent mb-3">
             On this page
           </p>
           <ul class="space-y-2 border-l pl-3.5 text-[12.5px]" style="border-color: var(--border);">
@@ -96,15 +102,15 @@ const readingTime = estimateReadingTime(post.body);
 
     <nav class="mt-14 grid max-w-[68ch] grid-cols-1 gap-3.5 border-t pt-8 sm:grid-cols-2" style="border-color: var(--border);" aria-label="Article navigation">
       {olderPost ? (
-        <a href={`/writing/${olderPost.id}/`} class="card-surface card-surface-hover flex flex-col gap-1 p-4" style="text-decoration: none;">
-          <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">&larr; Previous</span>
+        <a href={`/writing/${olderPost.id}/`} class="card-surface spotlight-card flex flex-col gap-1 p-4" style="text-decoration: none;">
+          <span class="font-mono-meta text-[11px]" style="color: var(--accent);">&larr; Previous</span>
           <span class="text-[13.5px] font-semibold leading-snug" style="color: var(--text-primary);">{olderPost.data.title}</span>
         </a>
       ) : <div></div>}
 
       {newerPost && (
-        <a href={`/writing/${newerPost.id}/`} class="card-surface card-surface-hover flex flex-col gap-1 p-4 sm:text-right" style="text-decoration: none;">
-          <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">Next &rarr;</span>
+        <a href={`/writing/${newerPost.id}/`} class="card-surface spotlight-card flex flex-col gap-1 p-4 sm:text-right" style="text-decoration: none;">
+          <span class="font-mono-meta text-[11px]" style="color: var(--accent);">Next &rarr;</span>
           <span class="text-[13.5px] font-semibold leading-snug" style="color: var(--text-primary);">{newerPost.data.title}</span>
         </a>
       )}
@@ -119,8 +125,14 @@ const readingTime = estimateReadingTime(post.body);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(window.location.href).then(function () {
             btn.textContent = "Copied!";
+            btn.style.color = "var(--accent)";
+            btn.style.borderColor = "var(--accent)";
+            btn.style.backgroundColor = "var(--accent-soft)";
             setTimeout(function () {
               btn.textContent = "Copy link";
+              btn.style.color = "var(--text-secondary)";
+              btn.style.borderColor = "var(--border)";
+              btn.style.backgroundColor = "var(--surface)";
             }, 1800);
           });
         }

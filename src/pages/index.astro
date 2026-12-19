@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeSparklineCard from "../components/HomeSparklineCard.astro";
 import ArticleRow from "../components/ArticleRow.astro";
 import VideoCard from "../components/VideoCard.astro";
+import BrandLogo from "../components/BrandLogo.astro";
 import { getCollection } from "astro:content";
 import siteData from "../data/site-data.json";
 import { FEATURED_PROJECTS, SITE_META } from "../data/curated";
@@ -29,154 +31,222 @@ const homeProjects = FEATURED_PROJECTS.slice(0, 4).map((p) => {
 const summary = siteData.github.summary;
 ---
 <BaseLayout>
-  <!-- Editorial Hero -->
-  <section class="pb-12 sm:pb-14">
-    <div class="flex flex-col-reverse items-start justify-between gap-8 sm:flex-row sm:items-center">
-      <div class="max-w-[640px] space-y-5">
-        <div class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] font-medium" style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);">
-          <span class="h-2 w-2 rounded-full" style="background-color: var(--accent);"></span>
-          <span>Engineering Manager &middot; Procore Technologies</span>
+  <!-- Atmospheric Hero -->
+  <section class="reveal reveal-1 pb-12 sm:pb-16">
+    <div class="flex flex-col-reverse items-start justify-between gap-10 md:flex-row md:items-center">
+      <div class="max-w-[660px] space-y-6">
+        <div class="pill-accent">
+          <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);"></span>
+          <span>Engineering Manager · Procore Technologies</span>
         </div>
 
-        <h1 class="text-[2rem] font-bold leading-[1.15] tracking-[-0.03em] sm:text-[2.65rem]" style="color: var(--text-primary);">
-          Building teams, enterprise analytics &amp; practical AI workflows.
+        <h1 class="text-[2.25rem] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[3.1rem]" style="color: var(--text-primary);">
+          Building teams, enterprise analytics &amp;
+          <span style="color: var(--accent);">practical AI workflows.</span>
         </h1>
 
-        <p class="text-[1.03rem] leading-[1.7]" style="color: var(--text-secondary);">
-          I'm Amr Elsekilly—an Engineering Manager with 10+ years of experience bridging frontend architecture, product execution, and engineering culture. Off-screen, I live in Dahab, Egypt, diving the Red Sea and working toward my PADI Divemaster certification.
+        <p class="max-w-[58ch] text-[1.06rem] leading-[1.7]" style="color: var(--text-secondary);">
+          I'm Amr Elsekilly — an Engineering Manager with 10+ years of experience bridging frontend architecture, product execution, and engineering culture. Off-screen, I live in Dahab, Egypt, diving the Red Sea and working toward my PADI Divemaster certification.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href="/writing/"
-            class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[13.5px] font-semibold transition-opacity hover:opacity-90"
-            style="background-color: var(--text-primary); color: var(--bg); text-decoration: none;"
-          >
+          <a href="/writing/" class="btn-primary">
             Read Writing
             <span aria-hidden="true">&rarr;</span>
           </a>
-          <a
-            href="/ama/"
-            class="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-[13.5px] font-semibold transition-colors"
-            style="background-color: var(--surface); border-color: var(--border); color: var(--text-primary); text-decoration: none;"
-          >
+          <a href="/ama/" class="btn-secondary">
             Ask Me Anything
           </a>
-          <a
-            href={SITE_META.footprintUrl}
-            class="link-accent px-2 py-2 text-[13px] font-medium"
+          <button
+            type="button"
+            onclick="window.dispatchEvent(new CustomEvent('amr:open-cmd'))"
+            class="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium transition-opacity hover:opacity-80"
+            style="color: var(--text-muted);"
           >
-            Interactive Footprint &#8599;
-          </a>
+            <span>Quick jump</span>
+            <kbd class="font-mono-meta rounded border px-1.5 py-0.5 text-[10.5px]" style="border-color: var(--border); background-color: var(--surface);">⌘K</kbd>
+          </button>
         </div>
       </div>
 
-      <div class="shrink-0">
+      <!-- Framed Portrait with Ambient Crimson Halo -->
+      <div class="relative shrink-0">
         <div
-          class="h-24 w-24 overflow-hidden rounded-2xl border sm:h-32 sm:w-32"
-          style="border-color: var(--border); background-color: var(--surface-subtle);"
+          class="pointer-events-none absolute -inset-4 rounded-[32px] opacity-60 blur-2xl"
+          style="background: radial-gradient(circle, var(--accent-glow), transparent 70%);"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="card-surface relative h-32 w-32 overflow-hidden rounded-[22px] p-1 sm:h-44 sm:w-44"
+          style="border-color: color-mix(in srgb, var(--accent) 28%, var(--border));"
         >
           <img
             src="/images/avatar.jpg"
             alt="Amr Elsekilly"
-            width="128"
-            height="128"
-            class="h-full w-full object-cover"
+            width="176"
+            height="176"
+            class="h-full w-full rounded-[17px] object-cover"
           />
+        </div>
+        <div
+          class="card-surface absolute -right-2 -bottom-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold"
+          style="color: var(--text-primary);"
+        >
+          <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--ocean);"></span>
+          Dahab, EG
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Live Pulse Strip -->
-  <section
-    class="card-surface mb-14 grid grid-cols-2 overflow-hidden sm:grid-cols-4"
-    aria-label="Live engineering footprint snapshot"
-  >
-    <a href={SITE_META.footprintUrl} class="group relative p-5 text-center transition-colors hover:opacity-90" style="text-decoration: none;">
-      <div class="font-mono-meta text-[10.5px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
-        Contributions
-      </div>
-      <div class="font-mono-meta mt-1.5 text-[24px] font-bold tracking-tight" style="color: var(--text-primary);">
-        {formatNumber(summary.totalContributions)}
-      </div>
-      <div class="mt-0.5 text-[11.5px]" style="color: var(--text-muted);">
-        Since {siteData.github.sinceYear} &nearr;
-      </div>
-    </a>
+  <!-- Interactive 12-Column Bento Showcase -->
+  <section class="reveal reveal-2 mb-16 grid grid-cols-1 gap-4 lg:grid-cols-12" aria-label="Highlights bento grid">
+    <!-- Row 1 Left: Live Hoverable Crimson Sparkline -->
+    <div class="lg:col-span-7">
+      <HomeSparklineCard />
+    </div>
 
-    <div class="relative border-l p-5 text-center" style="border-color: var(--border);">
-      <div class="font-mono-meta text-[10.5px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
-        OSS Stars
+    <!-- Row 1 Right: Leadership & Impact -->
+    <div class="card-surface spotlight-card flex flex-col justify-between gap-5 p-6 lg:col-span-5">
+      <div
+        class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+        style="background: linear-gradient(90deg, var(--accent), transparent);"
+        aria-hidden="true"
+      ></div>
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="eyebrow-accent">Leadership &amp; Impact</span>
+          <span style="color: var(--accent);" aria-hidden="true">
+            <BrandLogo class="h-5 w-auto opacity-85" />
+          </span>
+        </div>
+        <h2 class="text-[1.18rem] font-bold tracking-tight" style="color: var(--text-primary);">
+          Procore Technologies
+        </h2>
+        <p class="text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+          Leading multiple engineering pods across enterprise data, reporting, and analytics—uniting technical architecture with team growth.
+        </p>
       </div>
-      <div class="font-mono-meta mt-1.5 text-[24px] font-bold tracking-tight" style="color: var(--text-primary);">
-        {formatNumber(summary.totalStars)}
-      </div>
-      <div class="mt-0.5 text-[11.5px]" style="color: var(--text-muted);">
-        {formatNumber(summary.totalForks)} forks
+
+      <div class="grid grid-cols-3 gap-2.5 border-t pt-4" style="border-color: var(--border);">
+        <div>
+          <div class="font-mono-meta text-[19px] font-bold" style="color: var(--text-primary);">10+</div>
+          <div class="text-[11px]" style="color: var(--text-muted);">Years eng</div>
+        </div>
+        <div>
+          <div class="font-mono-meta text-[19px] font-bold" style="color: var(--text-primary);">{formatNumber(summary.totalStars)}</div>
+          <div class="text-[11px]" style="color: var(--text-muted);">OSS stars</div>
+        </div>
+        <div>
+          <div class="font-mono-meta text-[19px] font-bold" style="color: var(--text-primary);">{formatNumber(summary.followers)}</div>
+          <div class="text-[11px]" style="color: var(--text-muted);">Followers</div>
+        </div>
       </div>
     </div>
 
-    <div class="relative border-t p-5 text-center sm:border-t-0 sm:border-l" style="border-color: var(--border);">
-      <div class="font-mono-meta text-[10.5px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
-        Experience
+    <!-- Row 2 Left: AI Workflows & Terminal Craft -->
+    <div class="card-surface spotlight-card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
+      <div class="space-y-1.5">
+        <span class="eyebrow-accent">AI &amp; Terminal Craft</span>
+        <h2 class="text-[1.15rem] font-bold tracking-tight" style="color: var(--text-primary);">
+          Reusable skills &amp; dotfiles
+        </h2>
       </div>
-      <div class="font-mono-meta mt-1.5 text-[24px] font-bold tracking-tight" style="color: var(--text-primary);">
-        10+ yrs
+
+      <div
+        class="rounded-xl border p-3.5 font-mono-meta text-[11.5px] leading-[1.65]"
+        style="background-color: #0b0f17; border-color: #202836; color: #c9d1d9;"
+      >
+        <div class="mb-2 flex items-center gap-1.5" aria-hidden="true">
+          <span class="h-2.5 w-2.5 rounded-full" style="background: #ff5f56;"></span>
+          <span class="h-2.5 w-2.5 rounded-full" style="background: #ffbd2e;"></span>
+          <span class="h-2.5 w-2.5 rounded-full" style="background: #27c93f;"></span>
+          <span class="ml-2 text-[10px]" style="color: #6e7681;">ghostty · starship</span>
+        </div>
+        <div><span style="color: #e53945;">❯</span> git clone amrsekilly/skills</div>
+        <div><span style="color: #e53945;">❯</span> ~/dotfiles/install.sh <span style="color: #58a6ff;">--with-extras</span></div>
+        <div style="color: #6e7681;"># claude-code · gemini-cli · zsh · nvm</div>
       </div>
-      <div class="mt-0.5 text-[11.5px]" style="color: var(--text-muted);">
-        Frontend &amp; Leadership
+
+      <div class="flex items-center gap-4 text-[13px] font-medium">
+        <a href="https://github.com/amrsekilly/skills" target="_blank" rel="noopener noreferrer" class="link-accent">Explore skills &#8599;</a>
+        <a href="/uses/" class="link-accent">See /uses &rarr;</a>
       </div>
     </div>
 
-    <a href="/off-screen/" class="relative border-t border-l p-5 text-center transition-colors hover:opacity-90 sm:border-t-0" style="border-color: var(--border); text-decoration: none;">
-      <div class="font-mono-meta text-[10.5px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
-        Based In
+    <!-- Row 2 Right: Off-Screen Dahab Card -->
+    <a
+      href="/off-screen/"
+      class="card-surface spotlight-card group relative flex flex-col justify-between gap-5 overflow-hidden p-6 lg:col-span-7"
+      style="text-decoration: none; background: linear-gradient(135deg, var(--surface) 40%, var(--ocean-soft) 100%);"
+    >
+      <svg
+        class="pointer-events-none absolute -right-4 -bottom-4 h-36 w-56 opacity-25 transition-transform duration-300 group-hover:scale-105"
+        viewBox="0 0 240 140"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path d="M0 95 C40 70, 80 115, 120 88 C160 62, 200 105, 240 80 L240 140 L0 140 Z" fill="var(--ocean)" />
+        <path d="M0 112 C50 92, 95 128, 145 104 C190 84, 215 118, 240 98 L240 140 L0 140 Z" fill="var(--ocean)" fill-opacity="0.6" />
+        <circle cx="178" cy="36" r="14" stroke="var(--ocean)" stroke-width="2" />
+        <circle cx="198" cy="56" r="7" stroke="var(--ocean)" stroke-width="1.8" />
+        <circle cx="158" cy="60" r="4" fill="var(--ocean)" />
+      </svg>
+
+      <div class="relative z-10 flex items-center justify-between gap-2">
+        <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--ocean);">
+          Off-Screen · Red Sea, Egypt
+        </span>
+        <span class="pill-tag font-mono-meta text-[10.5px]">PADI Divemaster Track</span>
       </div>
-      <div class="mt-1.5 text-[20px] font-bold tracking-tight leading-[1.35]" style="color: var(--text-primary);">
-        Dahab, EG
+
+      <div class="relative z-10 max-w-md space-y-2">
+        <h2 class="text-[1.4rem] font-bold tracking-tight group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+          Life underwater in Dahab
+        </h2>
+        <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+          When I step away from enterprise data pods and code, I'm diving the Red Sea, filming natural-light underwater stories, and training toward my PADI Divemaster certification.
+        </p>
       </div>
-      <div class="mt-0.5 text-[11.5px]" style="color: var(--text-muted);">
-        Red Sea &middot; Diving
-      </div>
+
+      <span class="relative z-10 text-[13px] font-semibold" style="color: var(--ocean);">
+        Explore off-screen &amp; dive gallery &rarr;
+      </span>
     </a>
   </section>
 
   <!-- Featured Work & AI Workflows -->
-  <section class="mb-14">
-    <div class="mb-5 flex items-baseline justify-between gap-4">
-      <div>
-        <h2 class="text-[1.25rem] font-bold tracking-tight" style="color: var(--text-primary);">
-          Featured Work &amp; AI Workflows
+  <section class="reveal reveal-3 mb-16">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <span class="eyebrow-accent">Open Source &amp; Tooling</span>
+        <h2 class="text-[1.45rem] font-bold tracking-tight" style="color: var(--text-primary);">
+          Featured Work
         </h2>
-        <p class="mt-1 text-[13.5px]" style="color: var(--text-secondary);">
-          Open-source resources, developer tooling, and reusable agent workflows.
-        </p>
       </div>
-      <a href="/projects/" class="link-accent shrink-0 text-[13px] font-medium">
+      <a href="/projects/" class="link-accent shrink-0 text-[13px] font-semibold">
         All projects &rarr;
       </a>
     </div>
 
-    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {homeProjects.map((project) => (
         <a
           href={project.url}
           target="_blank"
           rel="noopener noreferrer"
-          class="card-surface card-surface-hover group flex flex-col justify-between gap-4 p-5"
+          class="card-surface spotlight-card group flex flex-col justify-between gap-4 p-6"
           style="text-decoration: none;"
         >
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <h3 class="text-[15px] font-semibold group-hover:underline" style="color: var(--accent); text-underline-offset: 3px;">
+                <h3 class="text-[15.5px] font-semibold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
                   {project.name}
                 </h3>
                 {project.highlight && (
-                  <span class="pill-tag" style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;">
-                    {project.highlight}
-                  </span>
+                  <span class="pill-accent text-[10.5px]">{project.highlight}</span>
                 )}
               </div>
               <span class="pill-tag">{project.category}</span>
@@ -185,17 +255,20 @@ const summary = siteData.github.summary;
               {project.tagline}
             </p>
           </div>
-          <div class="flex items-center gap-4 text-[12px]" style="color: var(--text-muted);">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${project.languageColor};`}></span>
-              {project.language}
-            </span>
-            {project.stars !== null && project.stars > 0 && (
-              <span class="font-mono-meta">&#9733; {formatNumber(project.stars)}</span>
-            )}
-            {project.forks !== null && project.forks > 0 && (
-              <span class="font-mono-meta">&#9095; {formatNumber(project.forks)}</span>
-            )}
+          <div class="flex items-center justify-between border-t pt-3 text-[12px]" style="border-color: var(--border); color: var(--text-muted);">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${project.languageColor};`}></span>
+                {project.language}
+              </span>
+              {project.stars !== null && project.stars > 0 && (
+                <span class="font-mono-meta">&#9733; {formatNumber(project.stars)}</span>
+              )}
+              {project.forks !== null && project.forks > 0 && (
+                <span class="font-mono-meta">&#9095; {formatNumber(project.forks)}</span>
+              )}
+            </div>
+            <span class="font-mono-meta text-[11px] opacity-60 transition-opacity group-hover:opacity-100" style="color: var(--accent);">&#8599;</span>
           </div>
         </a>
       ))}
@@ -203,13 +276,16 @@ const summary = siteData.github.summary;
   </section>
 
   <!-- Latest Writing & Videos -->
-  <section class="mb-14">
-    <h2 class="mb-5 text-[1.25rem] font-bold tracking-tight" style="color: var(--text-primary);">
-      Latest Writing &amp; Videos
-    </h2>
+  <section class="reveal reveal-4 mb-16">
+    <div class="mb-6 space-y-1">
+      <span class="eyebrow-accent">Knowledge Sharing</span>
+      <h2 class="text-[1.45rem] font-bold tracking-tight" style="color: var(--text-primary);">
+        Latest Writing &amp; Videos
+      </h2>
+    </div>
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div class="card-surface p-5 sm:p-6">
-        <div class="mb-4 flex items-center justify-between gap-2">
+        <div class="mb-5 flex items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border);">
           <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
             Latest Articles
           </h3>
@@ -232,7 +308,7 @@ const summary = siteData.github.summary;
       </div>
 
       <div class="card-surface p-5 sm:p-6">
-        <div class="mb-4 flex items-center justify-between gap-2">
+        <div class="mb-5 flex items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border);">
           <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
             Latest Videos
           </h3>
@@ -255,44 +331,23 @@ const summary = siteData.github.summary;
     </div>
   </section>
 
-  <!-- Off-Screen Dahab Card & Quick Links -->
-  <section class="grid grid-cols-1 gap-4 md:grid-cols-5">
-    <a
-      href="/off-screen/"
-      class="card-surface card-surface-hover group flex flex-col justify-between gap-4 p-6 md:col-span-3"
-      style="text-decoration: none;"
-    >
-      <div class="space-y-2">
-        <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--accent);">
-          Off-Screen &middot; Dahab, Egypt
-        </span>
-        <h2 class="text-[1.2rem] font-bold tracking-tight group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
-          Red Sea diving &amp; underwater videography
-        </h2>
-        <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
-          When I'm away from the keyboard, I'm usually in the water—exploring reefs around Dahab, filming underwater scenes, and working toward my PADI Divemaster certification.
-        </p>
-      </div>
-      <span class="link-accent text-[13px] font-medium">Explore off-screen &rarr;</span>
-    </a>
-
-    <div class="card-surface flex flex-col justify-between gap-4 p-6 md:col-span-2">
-      <div class="space-y-2">
-        <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">
-          Community &amp; Connect
-        </span>
-        <h2 class="text-[1.2rem] font-bold tracking-tight" style="color: var(--text-primary);">
-          Let's talk engineering or careers
-        </h2>
-        <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
-          Submit a question, request a YouTube topic, or explore my free developer resources.
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-3 text-[13px] font-medium">
-        <a href="/ama/" class="link-accent">AMA &amp; Contact &rarr;</a>
-        <a href="/resources/" class="link-accent">Resources &rarr;</a>
-        <a href="/now/" class="link-accent">Now &rarr;</a>
-      </div>
+  <!-- Elevated AMA & Connect Banner -->
+  <section
+    class="card-surface spotlight-card flex flex-col justify-between gap-6 p-7 sm:flex-row sm:items-center sm:p-8"
+    style="background: linear-gradient(120deg, var(--surface) 55%, var(--accent-soft) 100%);"
+  >
+    <div class="max-w-lg space-y-2">
+      <span class="eyebrow-accent">Mentorship &amp; Community</span>
+      <h2 class="text-[1.35rem] font-bold tracking-tight" style="color: var(--text-primary);">
+        Have a question about engineering, leadership, or careers?
+      </h2>
+      <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+        Open a public AMA issue, vote on upcoming YouTube videos, submit your portfolio for review, or check out the upcoming voice memo recorder.
+      </p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-3">
+      <a href="/ama/" class="btn-primary">Ask Me Anything &rarr;</a>
+      <a href="/resources/" class="btn-secondary">Free Resources</a>
     </div>
   </section>
 </BaseLayout>

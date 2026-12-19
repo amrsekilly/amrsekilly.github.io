@@ -1,0 +1,234 @@
+---
+import siteData from "../data/site-data.json";
+import { SITE_META } from "../data/curated";
+import { formatNumber } from "../lib/utils";
+
+const allYears = siteData.github.years || [];
+const startYear = Math.max(siteData.github.sinceYear, siteData.github.currentYear - 10);
+const series = allYears.filter((y) => y.year >= startYear);
+const peak = series.reduce((best, curr) => (curr.total >= best.total ? curr : best), series[0] || { year: 2019, total: 1240 });
+
+function niceCeiling(maxValue: number) {
+  if (maxValue <= 0) return 100;
+  const half = maxValue / 2;
+  const mag = Math.pow(10, Math.floor(Math.log10(half)));
+  const norm = half / mag;
+  const step = norm <= 1 ? mag : norm <= 2 ? 2 * mag : norm <= 2.5 ? 2.5 * mag : norm <= 5 ? 5 * mag : norm <= 7.5 ? 7.5 * mag : 10 * mag;
+  return Math.ceil(step * 2);
+}
+
+const W = 540;
+const H = 164;
+const plotLeft = 10;
+const plotRight = 530;
+const plotTop = 18;
+const plotBottom = 132;
+const plotWidth = plotRight - plotLeft;
+const plotHeight = plotBottom - plotTop;
+const yMax = niceCeiling(Math.max(...series.map((d) => d.total), 0));
+
+const points = series.map((entry, idx) => {
+  const x = series.length === 1 ? plotLeft + plotWidth / 2 : plotLeft + (idx / (series.length - 1)) * plotWidth;
+  const y = plotBottom - (entry.total / yMax) * plotHeight;
+  return { x, y, year: entry.year, total: entry.total };
+});
+
+function buildSpline(pts: typeof points) {
+  const n = pts.length;
+  if (n < 2) return "";
+  const dx: number[] = [];
+  const dy: number[] = [];
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(pts[i + 1].x - pts[i].x);
+    dy.push(pts[i + 1].y - pts[i].y);
+    m.push(dy[i] / dx[i]);
+  }
+  const t = new Array<number>(n);
+  t[0] = m[0];
+  t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    if (Math.abs(m[i]) < 1e-6) {
+      t[i] = 0;
+      t[i + 1] = 0;
+    } else {
+      const a = t[i] / m[i];
+      const b = t[i + 1] / m[i];
+      const h = Math.hypot(a, b);
+      if (h > 3) {
+        const s = 3 / h;
+        t[i] = s * a * m[i];
+        t[i + 1] = s * b * m[i];
+      }
+    }
+  }
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const seg = dx[i] / 3;
+    const cp1y = Math.min(plotBottom, pts[i].y + t[i] * seg);
+    const cp2y = Math.min(plotBottom, pts[i + 1].y - t[i + 1] * seg);
+    d += ` C ${(pts[i].x + seg).toFixed(1)} ${cp1y.toFixed(1)}, ${(pts[i + 1].x - seg).toFixed(1)} ${cp2y.toFixed(1)}, ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
+  }
+  return d;
+}
+
+const linePath = buildSpline(points);
+const areaPath = points.length
+  ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${plotBottom.toFixed(1)} L ${points[0].x.toFixed(1)} ${plotBottom.toFixed(1)} Z`
+  : "";
+
+const defaultReadout = `${formatNumber(siteData.github.summary.totalContributions)} total · Since ${siteData.github.sinceYear}`;
+---
+<div class="card-surface spotlight-card flex h-full flex-col justify-between gap-4 p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <span class="eyebrow-accent">GitHub Footprint · {startYear}–{siteData.github.currentYear}</span>
+      <div
+        id="sparkReadout"
+        data-default={defaultReadout}
+        class="font-mono-meta mt-1.5 text-[20px] font-bold tracking-tight sm:text-[22px]"
+        style="color: var(--text-primary);"
+      >
+        {defaultReadout}
+      </div>
+    </div>
+    <a
+      href={SITE_META.footprintUrl}
+      class="pill-accent shrink-0 transition-opacity hover:opacity-85"
+      style="text-decoration: none;"
+    >
+      Full dashboard &#8599;
+    </a>
+  </div>
+
+  <div class="relative w-full">
+    <svg
+      id="homeSparkSvg"
+      viewBox={`0 0 ${W} ${H}`}
+      class="block h-auto w-full select-none"
+      role="img"
+      aria-label="Annual GitHub contributions sparkline chart"
+      data-points={JSON.stringify(points)}
+      data-peak={String(peak.year)}
+    >
+      <defs>
+        <linearGradient id="homeSparkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.26" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <line x1={plotLeft} y1={plotTop} x2={plotRight} y2={plotTop} stroke="var(--border)" stroke-dasharray="3,4" stroke-width="1" />
+      <line x1={plotLeft} y1={(plotTop + plotBottom) / 2} x2={plotRight} y2={(plotTop + plotBottom) / 2} stroke="var(--border)" stroke-dasharray="3,4" stroke-width="1" />
+      <line x1={plotLeft} y1={plotBottom} x2={plotRight} y2={plotBottom} stroke="var(--border-strong)" stroke-width="1" />
+
+      <path d={areaPath} fill="url(#homeSparkGrad)" />
+      <path d={linePath} fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+
+      <line
+        id="sparkGuide"
+        x1="0"
+        y1={plotTop}
+        x2="0"
+        y2={plotBottom}
+        stroke="var(--accent)"
+        stroke-opacity="0.45"
+        stroke-dasharray="3,3"
+        stroke-width="1.2"
+        style="opacity:0; pointer-events:none;"
+      />
+
+      {points.map((pt) => {
+        const isPeak = pt.year === peak.year;
+        return (
+          <g>
+            {isPeak && (
+              <circle cx={pt.x.toFixed(1)} cy={pt.y.toFixed(1)} r="8" fill="var(--accent)" fill-opacity="0.2" />
+            )}
+            <circle
+              cx={pt.x.toFixed(1)}
+              cy={pt.y.toFixed(1)}
+              r={isPeak ? "4.2" : "3"}
+              fill={isPeak ? "var(--accent)" : "var(--surface)"}
+              stroke="var(--accent)"
+              stroke-width="1.8"
+            />
+            <text
+              x={pt.x.toFixed(1)}
+              y="154"
+              text-anchor="middle"
+              font-family="JetBrains Mono, monospace"
+              font-size="10.5"
+              font-weight={isPeak ? "600" : "400"}
+              fill={isPeak ? "var(--accent)" : "var(--text-muted)"}
+            >
+              {pt.year}
+            </text>
+          </g>
+        );
+      })}
+
+      <circle id="sparkActiveHalo" cx="0" cy="0" r="10" fill="var(--accent)" fill-opacity="0.22" style="opacity:0; pointer-events:none;" />
+      <circle id="sparkActiveDot" cx="0" cy="0" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2" style="opacity:0; pointer-events:none;" />
+      <rect id="sparkHit" x="0" y="0" width={W} height={H} fill="transparent" style="cursor:crosshair;" />
+    </svg>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var svg = document.getElementById("homeSparkSvg");
+    var hit = document.getElementById("sparkHit");
+    var readout = document.getElementById("sparkReadout");
+    var guide = document.getElementById("sparkGuide");
+    var halo = document.getElementById("sparkActiveHalo");
+    var dot = document.getElementById("sparkActiveDot");
+    if (!svg || !hit || !readout || !guide || !halo || !dot) return;
+
+    var pts = [];
+    try {
+      pts = JSON.parse(svg.getAttribute("data-points") || "[]");
+    } catch (e) {}
+    var peakYear = Number(svg.getAttribute("data-peak") || "0");
+    var fallback = readout.getAttribute("data-default") || "";
+    var W = 540;
+
+    function reset() {
+      readout.textContent = fallback;
+      guide.style.opacity = "0";
+      halo.style.opacity = "0";
+      dot.style.opacity = "0";
+    }
+
+    hit.addEventListener("pointermove", function (evt) {
+      if (!pts.length) return;
+      var rect = svg.getBoundingClientRect();
+      var svgX = ((evt.clientX - rect.left) / rect.width) * W;
+      var best = pts[0];
+      var bestDist = Infinity;
+      for (var i = 0; i < pts.length; i++) {
+        var d = Math.abs(pts[i].x - svgX);
+        if (d < bestDist) {
+          bestDist = d;
+          best = pts[i];
+        }
+      }
+      var tag = best.year === peakYear ? " · Peak" : "";
+      readout.textContent = best.year + " · " + Number(best.total).toLocaleString("en-US") + " contributions" + tag;
+      guide.setAttribute("x1", best.x.toFixed(1));
+      guide.setAttribute("x2", best.x.toFixed(1));
+      guide.style.opacity = "1";
+      halo.setAttribute("cx", best.x.toFixed(1));
+      halo.setAttribute("cy", best.y.toFixed(1));
+      halo.style.opacity = "1";
+      dot.setAttribute("cx", best.x.toFixed(1));
+      dot.setAttribute("cy", best.y.toFixed(1));
+      dot.style.opacity = "1";
+    });
+
+    hit.addEventListener("pointerleave", reset);
+  })();
+</script>

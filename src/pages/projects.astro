@@ -17,6 +17,8 @@ const curated = FEATURED_PROJECTS.map((p) => {
   };
 });
 
+const categories = Array.from(new Set(curated.map((p) => p.category)));
+
 const curatedNames = new Set(FEATURED_PROJECTS.map((p) => p.repo.toLowerCase()));
 const otherTopRepos = (siteData.github.topRepos || []).filter(
   (r) =>
@@ -30,8 +32,9 @@ const { summary } = siteData.github;
   title="Projects — Amr Elsekilly"
   description="Open-source repositories, AI agent workflows, developer tooling, and interactive engineering footprint."
 >
-  <section class="mb-8 space-y-3">
-    <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+  <section class="reveal reveal-1 mb-8 space-y-3">
+    <span class="eyebrow-accent">Open Source &amp; Tooling</span>
+    <h1 class="text-[2.15rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
       Projects &amp; AI Workflows
     </h1>
     <p class="max-w-2xl text-[15px] leading-relaxed" style="color: var(--text-secondary);">
@@ -42,49 +45,68 @@ const { summary } = siteData.github;
   <!-- Interactive Footprint Banner -->
   <a
     href={SITE_META.footprintUrl}
-    class="card-surface card-surface-hover group mb-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center"
-    style="text-decoration: none;"
+    class="reveal reveal-2 card-surface spotlight-card group mb-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center"
+    style="text-decoration: none; background: linear-gradient(120deg, var(--surface) 50%, var(--accent-soft) 100%);"
   >
     <div class="space-y-1.5">
-      <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--accent);">
-        Interactive Dashboard
-      </span>
-      <h2 class="text-[1.15rem] font-bold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
+      <span class="eyebrow-accent">Interactive Dashboard</span>
+      <h2 class="text-[1.2rem] font-bold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
         GitHub Engineering Footprint ({siteData.github.sinceYear}–{siteData.github.currentYear})
       </h2>
       <p class="text-[13.5px]" style="color: var(--text-secondary);">
         {formatNumber(summary.totalContributions)} contributions &middot; {formatNumber(summary.totalStars)} stars &middot; {formatNumber(summary.publicRepos)} public repositories &middot; Peak {formatNumber(summary.peak.count)} ({summary.peak.year})
       </p>
     </div>
-    <span class="link-accent shrink-0 text-[13.5px] font-semibold">
-      Open dashboard &#8599;
-    </span>
+    <span class="btn-primary shrink-0">Open dashboard &#8599;</span>
   </a>
 
   <!-- Curated Projects -->
-  <section class="mb-12">
-    <h2 class="mb-4 text-[1.15rem] font-semibold" style="color: var(--text-primary);">
-      Featured Repositories
-    </h2>
-    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+  <section class="reveal reveal-3 mb-12">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-[1.2rem] font-semibold" style="color: var(--text-primary);">
+        Featured Repositories
+      </h2>
+
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
+        <button
+          type="button"
+          data-cat="all"
+          class="cat-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
+          style="background-color: var(--accent); border-color: var(--accent); color: #ffffff;"
+        >
+          All ({curated.length})
+        </button>
+        {categories.map((cat) => (
+          <button
+            type="button"
+            data-cat={cat}
+            class="cat-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
+            style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="projectsGrid">
       {curated.map((project) => (
         <a
           href={project.url}
           target="_blank"
           rel="noopener noreferrer"
-          class="card-surface card-surface-hover group flex min-w-0 flex-col justify-between gap-4 p-5"
+          data-category={project.category}
+          class="project-entry card-surface spotlight-card group flex min-w-0 flex-col justify-between gap-4 p-6"
           style="text-decoration: none;"
         >
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-[15px] font-semibold group-hover:underline" style="color: var(--accent); text-underline-offset: 3px;">
+                <h3 class="text-[15.5px] font-semibold group-hover:underline" style="color: var(--text-primary); text-underline-offset: 3px;">
                   {project.name}
                 </h3>
                 {project.highlight && (
-                  <span class="pill-tag" style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;">
-                    {project.highlight}
-                  </span>
+                  <span class="pill-accent text-[10.5px]">{project.highlight}</span>
                 )}
               </div>
               <span class="pill-tag">{project.category}</span>
@@ -93,17 +115,20 @@ const { summary } = siteData.github;
               {project.tagline}
             </p>
           </div>
-          <div class="flex items-center gap-4 text-[12px]" style="color: var(--text-muted);">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${project.languageColor};`}></span>
-              {project.language}
-            </span>
-            {project.stars !== null && project.stars > 0 && (
-              <span class="font-mono-meta">&#9733; {formatNumber(project.stars)}</span>
-            )}
-            {project.forks !== null && project.forks > 0 && (
-              <span class="font-mono-meta">&#9095; {formatNumber(project.forks)}</span>
-            )}
+          <div class="flex items-center justify-between border-t pt-3 text-[12px]" style="border-color: var(--border); color: var(--text-muted);">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${project.languageColor};`}></span>
+                {project.language}
+              </span>
+              {project.stars !== null && project.stars > 0 && (
+                <span class="font-mono-meta">&#9733; {formatNumber(project.stars)}</span>
+              )}
+              {project.forks !== null && project.forks > 0 && (
+                <span class="font-mono-meta">&#9095; {formatNumber(project.forks)}</span>
+              )}
+            </div>
+            <span class="font-mono-meta text-[11px] opacity-60 transition-opacity group-hover:opacity-100" style="color: var(--accent);">&#8599;</span>
           </div>
         </a>
       ))}
@@ -121,11 +146,11 @@ const { summary } = siteData.github;
             href={repo.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="card-surface card-surface-hover group flex min-w-0 flex-col justify-between gap-3 p-5"
+            class="card-surface spotlight-card group flex min-w-0 flex-col justify-between gap-3 p-5"
             style="text-decoration: none;"
           >
             <div class="min-w-0 space-y-1.5">
-              <h3 class="text-[14.5px] font-semibold group-hover:underline" style="color: var(--accent); overflow-wrap: anywhere; text-underline-offset: 3px;">
+              <h3 class="text-[14.5px] font-semibold group-hover:underline" style="color: var(--text-primary); overflow-wrap: anywhere; text-underline-offset: 3px;">
                 {repo.name}
               </h3>
               <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">
@@ -147,4 +172,33 @@ const { summary } = siteData.github;
       </div>
     </section>
   )}
+
+  <script is:inline>
+    (function () {
+      var buttons = Array.from(document.querySelectorAll(".cat-filter"));
+      var entries = Array.from(document.querySelectorAll(".project-entry"));
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var selected = btn.getAttribute("data-cat") || "all";
+          buttons.forEach(function (b) {
+            var match = b.getAttribute("data-cat") === selected;
+            if (match) {
+              b.style.backgroundColor = "var(--accent)";
+              b.style.borderColor = "var(--accent)";
+              b.style.color = "#ffffff";
+            } else {
+              b.style.backgroundColor = "var(--surface)";
+              b.style.borderColor = "var(--border)";
+              b.style.color = "var(--text-secondary)";
+            }
+          });
+          entries.forEach(function (entry) {
+            var cat = entry.getAttribute("data-category");
+            entry.style.display = selected === "all" || cat === selected ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

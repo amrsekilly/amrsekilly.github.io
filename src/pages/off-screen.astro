@@ -7,7 +7,7 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
   description="Life away from the keyboard in Dahab, South Sinai—Red Sea diving, PADI Divemaster training, and underwater videography."
 >
   <section class="mb-10 max-w-2xl space-y-3">
-    <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--accent);">
+    <span class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]" style="color: var(--ocean);">
       Dahab, South Sinai &middot; Red Sea
     </span>
     <h1 class="text-[2rem] font-bold tracking-[-0.03em] sm:text-[2.35rem]" style="color: var(--text-primary);">
@@ -75,12 +75,12 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
       {DIVING_GALLERY_SLOTS.map((slot) => (
-        <article class="card-surface overflow-hidden">
+        <article class="card-surface spotlight-card overflow-hidden">
           <div
             class="relative flex flex-col items-center justify-center border-b px-4 text-center"
-            style="aspect-ratio: 16 / 9; border-color: var(--border); background: linear-gradient(135deg, var(--accent-soft), var(--surface-subtle));"
+            style="aspect-ratio: 16 / 9; border-color: var(--border); background: linear-gradient(135deg, var(--ocean-soft), var(--surface-subtle));"
           >
-            <svg class="mb-2 h-6 w-6" style="color: var(--accent); opacity: 0.7;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="mb-2 h-6 w-6" style="color: var(--ocean); opacity: 0.8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
               <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path>
               <circle cx="12" cy="6.5" r="2.5"></circle>
@@ -93,7 +93,7 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
             <h3 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
               {slot.title}
             </h3>
-            <p class="font-mono-meta text-[11px]" style="color: var(--accent);">
+            <p class="font-mono-meta text-[11px]" style="color: var(--ocean);">
               {slot.location}
             </p>
             <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">

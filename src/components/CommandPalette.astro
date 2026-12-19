@@ -1,0 +1,315 @@
+---
+import { getCollection } from "astro:content";
+import siteData from "../data/site-data.json";
+import { FEATURED_PROJECTS, SITE_META } from "../data/curated";
+
+const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+type PaletteItem = {
+  id: string;
+  group: string;
+  title: string;
+  subtitle: string;
+  href?: string;
+  action?: "theme" | "copy-email";
+  external?: boolean;
+  keywords: string;
+};
+
+const items: PaletteItem[] = [
+  // Pages
+  { id: "p-home", group: "Pages", title: "Home", subtitle: "Overview, live metrics & featured work", href: "/", keywords: "home overview start" },
+  { id: "p-writing", group: "Pages", title: "Writing", subtitle: "Articles, tutorials & engineering notes", href: "/writing/", keywords: "blog articles posts" },
+  { id: "p-projects", group: "Pages", title: "Projects & AI Workflows", subtitle: "Open-source repositories & agent skills", href: "/projects/", keywords: "oss repos github skills" },
+  { id: "p-videos", group: "Pages", title: "Videos", subtitle: "YouTube videos from @AmrSekilly", href: "/videos/", keywords: "youtube tutorials talks" },
+  { id: "p-resources", group: "Pages", title: "Resources", subtitle: "Resume template, 33 JS Concepts & courses", href: "/resources/", keywords: "free templates guides resume" },
+  { id: "p-uses", group: "Pages", title: "Uses", subtitle: "Terminal, AI tooling, desk & diving gear", href: "/uses/", keywords: "setup dotfiles ghostty hardware" },
+  { id: "p-now", group: "Pages", title: "Now", subtitle: "Current focus at Procore & Dahab", href: "/now/", keywords: "current status focus" },
+  { id: "p-offscreen", group: "Pages", title: "Off-Screen & Diving", subtitle: "Dahab, PADI Divemaster & videography", href: "/off-screen/", keywords: "dahab diving red sea underwater" },
+  { id: "p-ama", group: "Pages", title: "AMA & Contact", subtitle: "Questions, video requests & voice memo preview", href: "/ama/", keywords: "contact email mentorship ask" },
+  { id: "p-footprint", group: "Pages", title: "Interactive GitHub Footprint", subtitle: "Full annual contributions dashboard", href: SITE_META.footprintUrl, external: true, keywords: "metrics stats chart dashboard github" },
+
+  // Quick Actions
+  { id: "a-theme", group: "Actions", title: "Toggle Light / Dark Theme", subtitle: "Switch appearance mode", action: "theme", keywords: "dark light mode theme appearance" },
+  { id: "a-email", group: "Actions", title: `Copy Email (${SITE_META.email})`, subtitle: "Copy direct email to clipboard", action: "copy-email", keywords: "email contact mail copy" },
+
+  // Articles
+  ...posts.map((post) => ({
+    id: `w-${post.id}`,
+    group: "Articles",
+    title: post.data.title,
+    subtitle: post.data.tags.join(" · "),
+    href: `/writing/${post.id}/`,
+    keywords: `${post.data.description} ${post.data.tags.join(" ")}`,
+  })),
+
+  // Projects
+  ...FEATURED_PROJECTS.map((p) => ({
+    id: `pr-${p.repo}`,
+    group: "Projects",
+    title: p.name,
+    subtitle: `${p.category} · ${p.language}`,
+    href: p.url,
+    external: true,
+    keywords: `${p.tagline} ${p.category} ${p.language}`,
+  })),
+
+  // Videos
+  ...(siteData.videos || []).map((v) => ({
+    id: `v-${v.videoId}`,
+    group: "Videos",
+    title: v.title,
+    subtitle: `YouTube · ${v.dateLabel}`,
+    href: v.link,
+    external: true,
+    keywords: `youtube video ${v.dateLabel}`,
+  })),
+];
+---
+<div
+  id="cmdBackdrop"
+  class="cmd-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick navigation and search"
+>
+  <div class="cmd-dialog">
+    <div class="flex items-center gap-3 border-b px-4 py-3.5" style="border-color: var(--border);">
+      <svg class="h-4 w-4 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        id="cmdInput"
+        type="text"
+        placeholder="Search pages, articles, projects, videos…"
+        autocomplete="off"
+        spellcheck="false"
+        class="w-full bg-transparent text-[14.5px] outline-none"
+        style="color: var(--text-primary);"
+      />
+      <kbd
+        class="font-mono-meta hidden shrink-0 rounded border px-1.5 py-0.5 text-[10px] sm:inline-block"
+        style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+      >
+        ESC
+      </kbd>
+    </div>
+
+    <div id="cmdResults" class="max-h-[55vh] overflow-y-auto p-2"></div>
+
+    <div
+      class="flex items-center justify-between border-t px-4 py-2 text-[11px]"
+      style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+    >
+      <div class="flex items-center gap-3">
+        <span><kbd class="font-mono-meta rounded border px-1 py-0.5" style="border-color: var(--border);">↑↓</kbd> Navigate</span>
+        <span><kbd class="font-mono-meta rounded border px-1 py-0.5" style="border-color: var(--border);">↵</kbd> Open</span>
+      </div>
+      <span class="font-mono-meta" id="cmdCount"></span>
+    </div>
+  </div>
+</div>
+
+<script id="cmdData" type="application/json" set:html={JSON.stringify(items)}></script>
+
+<script is:inline>
+  (function () {
+    var backdrop = document.getElementById("cmdBackdrop");
+    var input = document.getElementById("cmdInput");
+    var resultsEl = document.getElementById("cmdResults");
+    var countEl = document.getElementById("cmdCount");
+    var dataEl = document.getElementById("cmdData");
+    if (!backdrop || !input || !resultsEl || !dataEl) return;
+
+    var allItems = [];
+    try {
+      allItems = JSON.parse(dataEl.textContent || "[]");
+    } catch (e) {}
+
+    var filtered = [];
+    var activeIndex = 0;
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render(query) {
+      var q = (query || "").trim().toLowerCase();
+      filtered = q
+        ? allItems.filter(function (item) {
+            return (
+              item.title.toLowerCase().indexOf(q) !== -1 ||
+              item.subtitle.toLowerCase().indexOf(q) !== -1 ||
+              item.group.toLowerCase().indexOf(q) !== -1 ||
+              (item.keywords || "").toLowerCase().indexOf(q) !== -1
+            );
+          })
+        : allItems.slice(0, 18);
+
+      activeIndex = 0;
+      if (countEl) {
+        countEl.textContent = filtered.length + (filtered.length === 1 ? " result" : " results");
+      }
+
+      if (filtered.length === 0) {
+        resultsEl.innerHTML =
+          '<div class="px-4 py-10 text-center text-[13.5px]" style="color: var(--text-muted);">No matches found for "' +
+          esc(query) +
+          '".</div>';
+        return;
+      }
+
+      var groups = [];
+      var byGroup = {};
+      filtered.forEach(function (item, idx) {
+        if (!byGroup[item.group]) {
+          byGroup[item.group] = [];
+          groups.push(item.group);
+        }
+        byGroup[item.group].push({ item: item, idx: idx });
+      });
+
+      var html = "";
+      groups.forEach(function (group) {
+        html +=
+          '<div class="px-2.5 pt-2.5 pb-1 font-mono-meta text-[10px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">' +
+          esc(group) +
+          "</div>";
+        byGroup[group].forEach(function (entry) {
+          var it = entry.item;
+          var activeAttr = entry.idx === activeIndex ? "true" : "false";
+          var badge = it.external
+            ? '<span class="font-mono-meta text-[10.5px]" style="color: var(--text-muted);">↗</span>'
+            : it.action
+            ? '<span class="font-mono-meta text-[10.5px]" style="color: var(--accent);">Run</span>'
+            : '<span class="font-mono-meta text-[10.5px]" style="color: var(--text-muted);">→</span>';
+          html +=
+            '<button type="button" class="cmd-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors" data-idx="' +
+            entry.idx +
+            '" data-active="' +
+            activeAttr +
+            '">' +
+            '<div class="min-w-0 flex-1">' +
+            '<div class="cmd-item-title truncate text-[13.5px] font-medium" dir="auto" style="color: var(--text-primary);">' +
+            esc(it.title) +
+            "</div>" +
+            '<div class="truncate text-[11.5px]" style="color: var(--text-muted);">' +
+            esc(it.subtitle) +
+            "</div>" +
+            "</div>" +
+            badge +
+            "</button>";
+        });
+      });
+
+      resultsEl.innerHTML = html;
+      resultsEl.querySelectorAll(".cmd-item").forEach(function (btn) {
+        btn.addEventListener("pointermove", function () {
+          var idx = Number(btn.getAttribute("data-idx"));
+          if (idx !== activeIndex) {
+            activeIndex = idx;
+            syncActive();
+          }
+        });
+        btn.addEventListener("click", function () {
+          execute(Number(btn.getAttribute("data-idx")));
+        });
+      });
+    }
+
+    function syncActive() {
+      resultsEl.querySelectorAll(".cmd-item").forEach(function (btn) {
+        var isActive = Number(btn.getAttribute("data-idx")) === activeIndex;
+        btn.setAttribute("data-active", String(isActive));
+        if (isActive && btn.scrollIntoView) {
+          btn.scrollIntoView({ block: "nearest" });
+        }
+      });
+    }
+
+    function execute(idx) {
+      var item = filtered[idx];
+      if (!item) return;
+      if (item.action === "theme") {
+        var toggleBtn = document.getElementById("themeToggle");
+        if (toggleBtn) toggleBtn.click();
+        close();
+        return;
+      }
+      if (item.action === "copy-email") {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("github@amrsekilly.com");
+        }
+        close();
+        return;
+      }
+      if (item.href) {
+        close();
+        if (item.external) {
+          window.open(item.href, "_blank", "noopener,noreferrer");
+        } else {
+          window.location.href = item.href;
+        }
+      }
+    }
+
+    function open() {
+      backdrop.classList.add("open");
+      input.value = "";
+      render("");
+      setTimeout(function () {
+        input.focus();
+      }, 10);
+    }
+
+    function close() {
+      backdrop.classList.remove("open");
+    }
+
+    window.addEventListener("amr:open-cmd", open);
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (backdrop.classList.contains("open")) close();
+        else open();
+        return;
+      }
+      if (!backdrop.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          activeIndex = (activeIndex + 1) % filtered.length;
+          syncActive();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+          syncActive();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        execute(activeIndex);
+      }
+    });
+
+    backdrop.addEventListener("click", function (e) {
+      if (e.target === backdrop) close();
+    });
+
+    input.addEventListener("input", function () {
+      render(input.value);
+    });
+  })();
+</script>

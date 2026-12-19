@@ -1,4 +1,5 @@
 ---
+import BrandLogo from "./BrandLogo.astro";
 import { SITE_META } from "../data/curated";
 const year = new Date().getUTCFullYear();
 ---
@@ -6,11 +7,14 @@ const year = new Date().getUTCFullYear();
   class="mt-16 border-t"
   style="border-color: var(--border); background-color: var(--bg);"
 >
-  <div class="mx-auto flex max-w-[1040px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+  <div class="mx-auto flex max-w-[1080px] flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
     <div class="flex flex-col gap-1.5">
-      <p class="text-[13.5px] font-medium" style="color: var(--text-primary);">
-        {SITE_META.name}
-      </p>
+      <a href="/" class="inline-flex items-center gap-2 text-[13.5px] font-semibold" style="color: var(--text-primary); text-decoration: none;">
+        <span style="color: var(--accent);" class="flex items-center">
+          <BrandLogo class="h-5 w-auto" />
+        </span>
+        <span>{SITE_META.name}</span>
+      </a>
       <p class="text-[12.5px]" style="color: var(--text-muted);">
         Built with Astro &amp; Tailwind CSS &middot; Based in {SITE_META.location} &middot; &copy; {year}
       </p>

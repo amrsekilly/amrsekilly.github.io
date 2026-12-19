@@ -1,4 +1,6 @@
 ---
+import BrandLogo from "./BrandLogo.astro";
+
 const pathname = Astro.url.pathname;
 
 const navLinks = [
@@ -15,45 +17,64 @@ function isActive(href: string) {
 }
 ---
 <header
-  class="sticky top-0 z-40 border-b backdrop-blur-md"
+  class="sticky top-0 z-40 border-b backdrop-blur-xl"
   style="background-color: var(--header-bg); border-color: var(--border);"
 >
-  <div class="mx-auto flex h-16 max-w-[1040px] items-center justify-between gap-4 px-5 sm:px-6">
+  <div class="mx-auto flex h-16 max-w-[1080px] items-center justify-between gap-4 px-5 sm:px-6">
     <a
       href="/"
-      class="flex items-center gap-2.5 font-semibold tracking-tight transition-opacity hover:opacity-80"
+      class="group flex items-center gap-2.5 font-semibold tracking-tight transition-opacity hover:opacity-85"
       style="color: var(--text-primary); text-decoration: none;"
     >
-      <span
-        class="inline-flex h-7 w-7 items-center justify-center rounded-md border text-[11px] font-bold tracking-tight"
-        style="background-color: var(--surface); border-color: var(--border); color: var(--accent);"
-        aria-hidden="true"
-      >
-        AE
+      <span style="color: var(--accent);" class="flex items-center">
+        <BrandLogo class="h-[26px] w-auto transition-transform duration-200 group-hover:scale-[1.04]" />
       </span>
-      <span class="text-[14.5px]">Amr Elsekilly</span>
+      <span class="text-[14.5px] font-semibold tracking-[-0.015em]">Amr Elsekilly</span>
     </a>
 
-    <div class="flex items-center gap-1 sm:gap-2">
-      <nav aria-label="Primary navigation" class="hidden items-center gap-1 md:flex">
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <nav aria-label="Primary navigation" class="hidden items-center gap-0.5 md:flex">
         {navLinks.map((item) => {
           const active = isActive(item.href);
           return (
             <a
               href={item.href}
               aria-current={active ? "page" : undefined}
-              class="rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors"
+              class="relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors"
               style={
                 active
-                  ? "background-color: var(--surface-subtle); color: var(--text-primary); text-decoration: none;"
+                  ? "background-color: var(--accent-soft); color: var(--accent); text-decoration: none;"
                   : "color: var(--text-secondary); text-decoration: none;"
               }
             >
+              {active && (
+                <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
+              )}
               {item.label}
             </a>
           );
         })}
       </nav>
+
+      <button
+        type="button"
+        id="cmdTriggerBtn"
+        aria-label="Search site"
+        class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-[12px] font-medium transition-colors hover:opacity-90"
+        style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <span class="hidden sm:inline">Search</span>
+        <kbd
+          class="font-mono-meta hidden rounded border px-1 py-[1px] text-[10px] sm:inline-block"
+          style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+        >
+          ⌘K
+        </kbd>
+      </button>
 
       <button
         type="button"
@@ -103,7 +124,7 @@ function isActive(href: string) {
             class="rounded-lg px-3 py-2 text-[14px] font-medium"
             style={
               active
-                ? "background-color: var(--surface-subtle); color: var(--text-primary); text-decoration: none;"
+                ? "background-color: var(--accent-soft); color: var(--accent); text-decoration: none;"
                 : "color: var(--text-secondary); text-decoration: none;"
             }
           >
@@ -157,6 +178,13 @@ function isActive(href: string) {
           localStorage.setItem("amr-theme", next);
         } catch (e) {}
         syncIcons();
+      });
+    }
+
+    var cmdBtn = document.getElementById("cmdTriggerBtn");
+    if (cmdBtn) {
+      cmdBtn.addEventListener("click", function () {
+        window.dispatchEvent(new CustomEvent("amr:open-cmd"));
       });
     }
 

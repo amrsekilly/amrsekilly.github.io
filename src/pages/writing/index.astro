@@ -16,9 +16,10 @@ const allTags = Array.from(
   title="Writing — Amr Elsekilly"
   description="Articles on frontend engineering, productivity, tooling, and remote work."
 >
-  <section class="mb-8 space-y-3">
+  <section class="reveal reveal-1 mb-8 space-y-3">
+    <span class="eyebrow-accent">Articles &amp; Notes</span>
     <div class="flex flex-wrap items-baseline justify-between gap-3">
-      <h1 class="text-[2rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
+      <h1 class="text-[2.15rem] font-bold tracking-[-0.03em]" style="color: var(--text-primary);">
         Writing
       </h1>
       <a href="/rss.xml" class="link-accent font-mono-meta text-[12.5px]">
@@ -34,7 +35,7 @@ const allTags = Array.from(
         type="button"
         data-tag="all"
         class="tag-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
-        style="background-color: var(--text-primary); border-color: var(--text-primary); color: var(--bg);"
+        style="background-color: var(--accent); border-color: var(--accent); color: #ffffff;"
       >
         All ({posts.length})
       </button>
@@ -78,9 +79,9 @@ const allTags = Array.from(
         buttons.forEach(function (btn) {
           var isMatch = btn.getAttribute("data-tag") === selected;
           if (isMatch) {
-            btn.style.backgroundColor = "var(--text-primary)";
-            btn.style.borderColor = "var(--text-primary)";
-            btn.style.color = "var(--bg)";
+            btn.style.backgroundColor = "var(--accent)";
+            btn.style.borderColor = "var(--accent)";
+            btn.style.color = "#ffffff";
           } else {
             btn.style.backgroundColor = "var(--surface)";
             btn.style.borderColor = "var(--border)";

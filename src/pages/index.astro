@@ -69,32 +69,35 @@ const summary = siteData.github.summary;
         </div>
       </div>
 
-      <!-- Framed Portrait with Ambient Crimson Halo -->
+      <!-- Editorial Portrait Card -->
       <div class="relative shrink-0">
         <div
-          class="pointer-events-none absolute -inset-4 rounded-[32px] opacity-60 blur-2xl"
-          style="background: radial-gradient(circle, var(--accent-glow), transparent 70%);"
+          class="pointer-events-none absolute -inset-5 rounded-[36px] opacity-55 blur-2xl"
+          style="background: radial-gradient(circle, var(--accent-glow), transparent 72%);"
           aria-hidden="true"
         ></div>
-        <div
-          class="card-surface relative h-32 w-32 overflow-hidden rounded-[22px] p-1 sm:h-44 sm:w-44"
-          style="border-color: color-mix(in srgb, var(--accent) 28%, var(--border));"
+        <figure
+          class="relative m-0 h-44 w-40 overflow-hidden rounded-[20px] border sm:h-56 sm:w-48"
+          style="border-color: color-mix(in srgb, var(--accent) 24%, var(--border)); box-shadow: var(--card-shadow-hover);"
         >
           <img
             src="/images/avatar.jpg"
             alt="Amr Elsekilly"
-            width="176"
-            height="176"
-            class="h-full w-full rounded-[17px] object-cover"
+            width="192"
+            height="224"
+            class="h-full w-full object-cover object-top"
           />
-        </div>
-        <div
-          class="card-surface absolute -right-2 -bottom-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold"
-          style="color: var(--text-primary);"
-        >
-          <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--ocean);"></span>
-          Dahab, EG
-        </div>
+          <figcaption
+            class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 py-2.5 text-[11.5px] font-medium text-white"
+            style="background: linear-gradient(to top, rgba(13, 15, 18, 0.86) 0%, rgba(13, 15, 18, 0.48) 65%, transparent 100%);"
+          >
+            <span class="inline-flex items-center gap-1.5 font-semibold tracking-tight">
+              <span class="h-1.5 w-1.5 rounded-full" style="background-color: #3b9eff; box-shadow: 0 0 8px #3b9eff;"></span>
+              Dahab, EG
+            </span>
+            <span class="font-mono-meta text-[10px] text-white/75">28.5°N</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>

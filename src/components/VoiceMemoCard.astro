@@ -1,13 +1,35 @@
 ---
-const bars = [28, 46, 72, 54, 92, 62, 40, 84, 96, 58, 38, 76, 64, 48, 88, 52, 34, 68, 44, 30];
+const endpoint =
+  import.meta.env.PUBLIC_VOICE_MEMO_ENDPOINT ||
+  "https://amr-voice-memo.amrsekilly.workers.dev";
+const topics = ["Question", "Leadership", "Portfolio", "YouTube Idea", "Say Hi"];
+const idleHeights = [
+  10, 18, 28, 16, 36, 22, 12, 32, 42, 24, 15, 30, 38, 20, 14, 34, 44, 26, 16, 28,
+  40, 22, 13, 35, 42, 24, 17, 31, 38, 19, 12, 29, 36, 21, 15, 27, 18, 11,
+];
 ---
-<section class="card-surface spotlight-card overflow-hidden p-6 sm:p-7" aria-label="Voice Memo feature preview" style="background: linear-gradient(135deg, var(--surface) 55%, var(--accent-soft) 100%);">
-  <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-    <div class="max-w-lg space-y-2">
-      <div class="flex items-center gap-2.5">
+<section
+  id="voice-memo-recorder"
+  data-endpoint={endpoint}
+  data-max-seconds="180"
+  class="card-surface spotlight-card overflow-hidden p-6 sm:p-7"
+  aria-label="Send a Voice Memo"
+  style="background: linear-gradient(135deg, var(--surface) 58%, var(--accent-soft) 100%);"
+>
+  <!-- Top accent line -->
+  <div
+    class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+    style="background: linear-gradient(90deg, var(--accent), transparent);"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Header -->
+  <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="max-w-xl space-y-2">
+      <div class="flex flex-wrap items-center gap-2.5">
         <span
           class="inline-flex h-8 w-8 items-center justify-center rounded-lg border"
-          style="background-color: var(--accent-soft); border-color: var(--border); color: var(--accent);"
+          style="background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, var(--border)); color: var(--accent);"
           aria-hidden="true"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -16,40 +38,667 @@ const bars = [28, 46, 72, 54, 92, 62, 40, 84, 96, 58, 38, 76, 64, 48, 88, 52, 34
             <line x1="12" x2="12" y1="19" y2="22"></line>
           </svg>
         </span>
-        <h2 class="text-[16px] font-semibold tracking-tight" style="color: var(--text-primary);">
+        <h2 class="text-[17px] font-semibold tracking-tight" style="color: var(--text-primary);">
           Send a Voice Memo
         </h2>
-        <span class="pill-tag font-mono-meta" style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;">
-          Coming Soon
+        <span
+          class="pill-tag font-mono-meta inline-flex items-center gap-1.5"
+          style="color: var(--accent); background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 22%, transparent);"
+        >
+          <span class="vm-pulse-dot h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
+          Live &middot; Max 3 min
         </span>
       </div>
       <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
-        Soon you'll be able to record a quick audio question or feedback note right in your browser (inspired by Kent C. Dodds)—backed by a lightweight Cloudflare Worker + R2 bucket while keeping this site 100% static and fast.
+        Record a quick audio question, feedback note, or topic idea right in your browser. It goes straight to my private inbox via Cloudflare R2—never published without your permission.
       </p>
     </div>
 
-    <div class="flex flex-col items-start gap-3 sm:items-end">
-      <div
-        class="flex h-11 items-center gap-[3px] rounded-lg border px-3"
-        style="background-color: var(--surface-subtle); border-color: var(--border);"
-        aria-hidden="true"
-      >
-        {bars.map((height) => (
-          <span
-            class="w-[3px] rounded-full"
-            style={`height: ${Math.max(18, Math.round(height * 0.28))}px; background-color: var(--accent); opacity: ${height > 65 ? "0.7" : "0.3"};`}
-          ></span>
-        ))}
-      </div>
-      <button
-        type="button"
-        disabled
-        class="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border px-4 py-2 text-[13px] font-medium opacity-70"
-        style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-secondary);"
-      >
-        <span class="h-2 w-2 rounded-full" style="background-color: var(--text-muted);" aria-hidden="true"></span>
-        Recorder launching soon
-      </button>
+    <div
+      class="font-mono-meta inline-flex shrink-0 items-center gap-2 self-start rounded-lg border px-3 py-1.5 text-[12px]"
+      style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-secondary);"
+      data-vm-timer
+    >
+      <span class="h-2 w-2 rounded-full transition-colors" style="background-color: var(--text-muted);" data-vm-timer-dot aria-hidden="true"></span>
+      <span data-vm-elapsed>00:00</span>
+      <span style="color: var(--text-muted);">/ 03:00</span>
     </div>
   </div>
+
+  <!-- Topic Selector -->
+  <div class="mb-5 space-y-2" data-vm-topics-wrap>
+    <span class="block text-[11.5px] font-semibold uppercase tracking-[0.06em]" style="color: var(--text-muted);">
+      Topic
+    </span>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Voice memo topic">
+      {topics.map((topic, idx) => (
+        <button
+          type="button"
+          data-vm-topic={topic}
+          aria-pressed={idx === 0 ? "true" : "false"}
+          class="vm-topic-pill cursor-pointer rounded-full border px-3 py-1 text-[12.5px] font-medium transition-all"
+        >
+          {topic}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Error / Fallback Banner -->
+  <div
+    data-vm-error
+    hidden
+    role="alert"
+    class="mb-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-[13px] leading-relaxed"
+    style="background-color: color-mix(in srgb, #dc2626 9%, var(--surface)); border-color: color-mix(in srgb, #dc2626 35%, var(--border)); color: var(--text-primary);"
+  >
+    <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" x2="12" y1="8" y2="12"></line>
+      <line x1="12" x2="12.01" y1="16" y2="16"></line>
+    </svg>
+    <span data-vm-error-text></span>
+  </div>
+
+  <!-- Visualizer & Progress Bar -->
+  <div
+    data-vm-stage
+    class="mb-5 rounded-xl border p-4"
+    style="background-color: var(--surface-subtle); border-color: var(--border);"
+  >
+    <div
+      class="flex h-14 items-center justify-center gap-[5px] sm:gap-[8px] overflow-hidden"
+      data-vm-bars
+      aria-hidden="true"
+    >
+      {idleHeights.map((h) => (
+        <span
+          class="vm-bar w-[4px] shrink-0 rounded-full transition-[height,opacity] duration-75"
+          style={`height: ${h}px; background-color: var(--accent); opacity: 0.42;`}
+          data-base-height={h}
+        ></span>
+      ))}
+    </div>
+
+    <div
+      class="mt-3 h-1 w-full overflow-hidden rounded-full"
+      style="background-color: color-mix(in srgb, var(--border) 80%, transparent);"
+      aria-hidden="true"
+    >
+      <div
+        data-vm-progress
+        class="h-full w-0 rounded-full transition-[width] duration-200"
+        style="background-color: var(--accent);"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Review Player (hidden until recorded) -->
+  <div
+    data-vm-review
+    hidden
+    class="mb-5 space-y-4 rounded-xl border p-4"
+    style="background-color: var(--surface-subtle); border-color: var(--border);"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-[13px] font-semibold" style="color: var(--text-primary);">
+        Preview your recording
+      </span>
+      <div class="flex items-center gap-2">
+        <span class="pill-tag font-mono-meta" data-vm-duration-badge>00:00</span>
+        <span class="pill-tag font-mono-meta" data-vm-size-badge>0 KB</span>
+      </div>
+    </div>
+
+    <audio data-vm-audio controls preload="metadata" class="w-full"></audio>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <label class="space-y-1">
+        <span class="block text-[12px] font-medium" style="color: var(--text-secondary);">
+          Name <span style="color: var(--text-muted);">(optional)</span>
+        </span>
+        <input
+          type="text"
+          name="name"
+          maxlength="80"
+          placeholder="Your name"
+          data-vm-name
+          class="vm-input w-full rounded-lg border px-3 py-2 text-[13.5px] outline-none transition-colors"
+        />
+      </label>
+
+      <label class="space-y-1">
+        <span class="block text-[12px] font-medium" style="color: var(--text-secondary);">
+          Email or handle <span style="color: var(--text-muted);">(optional, for replies)</span>
+        </span>
+        <input
+          type="text"
+          name="email"
+          maxlength="120"
+          placeholder="you@example.com or @handle"
+          data-vm-email
+          class="vm-input w-full rounded-lg border px-3 py-2 text-[13.5px] outline-none transition-colors"
+        />
+      </label>
+    </div>
+
+    <!-- Honeypot trap -->
+    <div class="sr-only" aria-hidden="true">
+      <label>
+        Leave this field empty
+        <input type="text" name="website" tabindex="-1" autocomplete="off" data-vm-honeypot />
+      </label>
+    </div>
+  </div>
+
+  <!-- Sent Confirmation -->
+  <div
+    data-vm-sent
+    hidden
+    role="status"
+    aria-live="polite"
+    class="mb-5 flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+    style="background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, var(--border));"
+  >
+    <div class="flex items-start gap-3">
+      <span
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+        style="background-color: var(--accent); color: #fff;"
+        aria-hidden="true"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </span>
+      <div class="space-y-1">
+        <p class="text-[14.5px] font-semibold" style="color: var(--text-primary);">
+          Voice memo received — thank you!
+        </p>
+        <p class="text-[13px]" style="color: var(--text-secondary);">
+          Stored privately for Amr. Reference ID:
+          <code class="font-mono-meta rounded px-1.5 py-0.5 text-[11.5px]" style="background-color: var(--surface); color: var(--text-primary);" data-vm-ref-id></code>
+        </p>
+      </div>
+    </div>
+    <button type="button" class="btn-secondary shrink-0 cursor-pointer" data-vm-reset>
+      Record another
+    </button>
+  </div>
+
+  <!-- Action Controls -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <!-- Idle -->
+      <button type="button" class="btn-primary cursor-pointer" data-vm-start>
+        <span class="h-2.5 w-2.5 rounded-full bg-white" aria-hidden="true"></span>
+        Start Recording
+      </button>
+
+      <!-- Recording -->
+      <button type="button" class="btn-primary cursor-pointer" data-vm-stop hidden>
+        <span class="h-2.5 w-2.5 rounded-[2px] bg-white" aria-hidden="true"></span>
+        Stop Recording
+      </button>
+      <button type="button" class="btn-secondary cursor-pointer" data-vm-cancel hidden>
+        Cancel
+      </button>
+
+      <!-- Review / Sending -->
+      <button type="button" class="btn-primary cursor-pointer" data-vm-send hidden>
+        <span data-vm-send-label>Send Voice Memo</span>
+      </button>
+      <button type="button" class="btn-secondary cursor-pointer" data-vm-rerecord hidden>
+        Re-record
+      </button>
+    </div>
+
+    <p class="text-[12px]" style="color: var(--text-muted);" aria-live="polite" data-vm-status>
+      Private &middot; Stored on Cloudflare R2 &middot; Never published without permission
+    </p>
+  </div>
 </section>
+
+<style>
+  .vm-topic-pill {
+    background-color: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text-secondary);
+  }
+  .vm-topic-pill:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--text-primary);
+  }
+  .vm-topic-pill[aria-pressed="true"] {
+    background-color: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    color: var(--accent);
+  }
+  .vm-input {
+    background-color: var(--surface);
+    border-color: var(--border);
+    color: var(--text-primary);
+  }
+  .vm-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  @keyframes vm-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.88); }
+  }
+  .vm-pulse-dot {
+    animation: vm-pulse 2.2s ease-in-out infinite;
+  }
+  .vm-recording-dot {
+    background-color: #ef4444 !important;
+    animation: vm-pulse 1s ease-in-out infinite;
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById("voice-memo-recorder");
+    if (!root) return;
+
+    const endpoint = (root.dataset.endpoint || "").replace(/\/+$/, "");
+    const maxSeconds = Number(root.dataset.maxSeconds || "180");
+
+    const elapsedEl = root.querySelector("[data-vm-elapsed]");
+    const timerDot = root.querySelector("[data-vm-timer-dot]");
+    const barsWrap = root.querySelector("[data-vm-bars]");
+    const bars = Array.from(root.querySelectorAll("[data-vm-bars] .vm-bar"));
+    const progressEl = root.querySelector("[data-vm-progress]");
+    const stageEl = root.querySelector("[data-vm-stage]");
+    const topicsWrap = root.querySelector("[data-vm-topics-wrap]");
+    const topicButtons = Array.from(root.querySelectorAll("[data-vm-topic]"));
+    const errorBox = root.querySelector("[data-vm-error]");
+    const errorText = root.querySelector("[data-vm-error-text]");
+    const reviewEl = root.querySelector("[data-vm-review]");
+    const audioEl = root.querySelector("[data-vm-audio]");
+    const durationBadge = root.querySelector("[data-vm-duration-badge]");
+    const sizeBadge = root.querySelector("[data-vm-size-badge]");
+    const nameInput = root.querySelector("[data-vm-name]");
+    const emailInput = root.querySelector("[data-vm-email]");
+    const honeypotInput = root.querySelector("[data-vm-honeypot]");
+    const sentEl = root.querySelector("[data-vm-sent]");
+    const refIdEl = root.querySelector("[data-vm-ref-id]");
+    const statusEl = root.querySelector("[data-vm-status]");
+
+    const startBtn = root.querySelector("[data-vm-start]");
+    const stopBtn = root.querySelector("[data-vm-stop]");
+    const cancelBtn = root.querySelector("[data-vm-cancel]");
+    const sendBtn = root.querySelector("[data-vm-send]");
+    const sendLabel = root.querySelector("[data-vm-send-label]");
+    const rerecordBtn = root.querySelector("[data-vm-rerecord]");
+    const resetBtn = root.querySelector("[data-vm-reset]");
+
+    let selectedTopic = "Question";
+    let recorder = null;
+    let stream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let rafId = null;
+    let timerId = null;
+    let startedAt = 0;
+    let durationSec = 0;
+    let chunks = [];
+    let recordedBlob = null;
+    let recordedUrl = null;
+    let cancelPending = false;
+    let selectedMime = "";
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function showError(msg) {
+      if (!errorBox || !errorText) return;
+      errorText.textContent = msg;
+      errorBox.hidden = false;
+    }
+
+    function clearError() {
+      if (!errorBox || !errorText) return;
+      errorText.textContent = "";
+      errorBox.hidden = true;
+    }
+
+    function resetBars() {
+      bars.forEach((bar) => {
+        const base = bar.getAttribute("data-base-height") || "14";
+        bar.style.height = `${base}px`;
+        bar.style.opacity = "0.42";
+      });
+    }
+
+    function stopVisualizer() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      analyser = null;
+      resetBars();
+    }
+
+    function startVisualizer(mediaStream) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.72;
+        source.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const render = () => {
+          if (!analyser) return;
+          analyser.getByteFrequencyData(data);
+          bars.forEach((bar, idx) => {
+            const bin = data[idx % data.length] || 0;
+            const px = Math.max(8, Math.round(8 + (bin / 255) * 44));
+            bar.style.height = `${px}px`;
+            bar.style.opacity = bin > 45 ? "0.95" : "0.45";
+          });
+          rafId = requestAnimationFrame(render);
+        };
+        rafId = requestAnimationFrame(render);
+      } catch {
+        // Visualizer is progressive enhancement; ignore errors
+      }
+    }
+
+    function cleanupStream() {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+      }
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      stopVisualizer();
+    }
+
+    function revokeRecordingUrl() {
+      if (recordedUrl) {
+        URL.revokeObjectURL(recordedUrl);
+        recordedUrl = null;
+      }
+    }
+
+    function setView(state) {
+      const isIdle = state === "idle";
+      const isRecording = state === "recording";
+      const isReview = state === "review";
+      const isSending = state === "sending";
+      const isSent = state === "sent";
+
+      if (startBtn) startBtn.hidden = !isIdle;
+      if (stopBtn) stopBtn.hidden = !isRecording;
+      if (cancelBtn) cancelBtn.hidden = !isRecording;
+      if (sendBtn) {
+        sendBtn.hidden = !(isReview || isSending);
+        sendBtn.disabled = isSending;
+      }
+      if (rerecordBtn) {
+        rerecordBtn.hidden = !(isReview || isSending);
+        rerecordBtn.disabled = isSending;
+      }
+      if (sendLabel) {
+        sendLabel.textContent = isSending ? "Sending memo..." : "Send Voice Memo";
+      }
+      if (stageEl) stageEl.hidden = isReview || isSending || isSent;
+      if (reviewEl) reviewEl.hidden = !(isReview || isSending);
+      if (sentEl) sentEl.hidden = !isSent;
+      if (topicsWrap) topicsWrap.hidden = isSent;
+
+      if (timerDot) {
+        timerDot.classList.toggle("vm-recording-dot", isRecording);
+      }
+
+      if (statusEl) {
+        if (isIdle) {
+          statusEl.textContent =
+            "Private \u00B7 Stored on Cloudflare R2 \u00B7 Never published without permission";
+        } else if (isRecording) {
+          statusEl.textContent = "Recording live \u2014 click Stop when you're done";
+        } else if (isReview) {
+          statusEl.textContent = "Happy with your clip? Hit Send Voice Memo.";
+        } else if (isSending) {
+          statusEl.textContent = "Uploading securely to Cloudflare R2...";
+        } else if (isSent) {
+          statusEl.textContent = "All set! Feel free to send another anytime.";
+        }
+      }
+    }
+
+    function pickMimeType() {
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+      ];
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) {
+        return "";
+      }
+      for (const candidate of candidates) {
+        if (MediaRecorder.isTypeSupported(candidate)) return candidate;
+      }
+      return "";
+    }
+
+    function mimeToFilename(mime) {
+      const base = (mime || "").split(";")[0].trim().toLowerCase();
+      if (base === "audio/mp4") return "voice-memo.m4a";
+      if (base === "audio/ogg") return "voice-memo.ogg";
+      if (base === "audio/mpeg") return "voice-memo.mp3";
+      if (base === "audio/wav") return "voice-memo.wav";
+      return "voice-memo.webm";
+    }
+
+    function resetAll() {
+      cleanupStream();
+      revokeRecordingUrl();
+      recordedBlob = null;
+      chunks = [];
+      durationSec = 0;
+      cancelPending = false;
+      if (elapsedEl) elapsedEl.textContent = "00:00";
+      if (progressEl) progressEl.style.width = "0%";
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioEl.load();
+      }
+      clearError();
+      setView("idle");
+    }
+
+    topicButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedTopic = btn.getAttribute("data-vm-topic") || "Question";
+        topicButtons.forEach((other) => {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        });
+      });
+    });
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      if (startBtn) startBtn.disabled = true;
+      showError(
+        "Your browser doesn't support in-page audio recording. You can still ask a question via GitHub AMA or email above."
+      );
+      return;
+    }
+
+    startBtn?.addEventListener("click", async () => {
+      clearError();
+      revokeRecordingUrl();
+      recordedBlob = null;
+      chunks = [];
+      cancelPending = false;
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+        showError(
+          denied
+            ? "Microphone access was denied. Enable microphone permission in your browser settings and try again."
+            : "Could not access a microphone on this device. You can still open a GitHub AMA issue or send an email."
+        );
+        return;
+      }
+
+      selectedMime = pickMimeType();
+      try {
+        recorder = selectedMime
+          ? new MediaRecorder(stream, { mimeType: selectedMime })
+          : new MediaRecorder(stream);
+      } catch {
+        recorder = new MediaRecorder(stream);
+        selectedMime = recorder.mimeType || "audio/webm";
+      }
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const elapsed = Math.max(1, Math.min(maxSeconds, Math.round((Date.now() - startedAt) / 1000)));
+        cleanupStream();
+        if (cancelPending) {
+          resetAll();
+          return;
+        }
+        const finalType = recorder?.mimeType || selectedMime || "audio/webm";
+        const blob = new Blob(chunks, { type: finalType });
+        if (blob.size < 1024) {
+          resetAll();
+          showError("That clip was too short to save. Please record at least a second of audio.");
+          return;
+        }
+        recordedBlob = blob;
+        durationSec = elapsed;
+        recordedUrl = URL.createObjectURL(blob);
+        if (audioEl) audioEl.src = recordedUrl;
+        if (durationBadge) durationBadge.textContent = formatTime(elapsed);
+        if (sizeBadge) sizeBadge.textContent = formatSize(blob.size);
+        if (elapsedEl) elapsedEl.textContent = formatTime(elapsed);
+        if (progressEl) progressEl.style.width = `${Math.min(100, (elapsed / maxSeconds) * 100)}%`;
+        setView("review");
+      };
+
+      startedAt = Date.now();
+      recorder.start(250);
+      startVisualizer(stream);
+      setView("recording");
+
+      timerId = setInterval(() => {
+        const elapsed = (Date.now() - startedAt) / 1000;
+        if (elapsedEl) elapsedEl.textContent = formatTime(elapsed);
+        if (progressEl) {
+          progressEl.style.width = `${Math.min(100, (elapsed / maxSeconds) * 100)}%`;
+        }
+        if (elapsed >= maxSeconds && recorder && recorder.state === "recording") {
+          recorder.stop();
+        }
+      }, 200);
+    });
+
+    stopBtn?.addEventListener("click", () => {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+      }
+    });
+
+    cancelBtn?.addEventListener("click", () => {
+      cancelPending = true;
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+      } else {
+        resetAll();
+      }
+    });
+
+    rerecordBtn?.addEventListener("click", resetAll);
+    resetBtn?.addEventListener("click", resetAll);
+
+    sendBtn?.addEventListener("click", async () => {
+      if (!recordedBlob) return;
+      clearError();
+      setView("sending");
+
+      try {
+        const formData = new FormData();
+        formData.append(
+          "audio",
+          recordedBlob,
+          mimeToFilename(recordedBlob.type || selectedMime)
+        );
+        formData.append("topic", selectedTopic);
+        formData.append("durationSec", String(durationSec));
+        formData.append("name", nameInput?.value.trim() || "");
+        formData.append("email", emailInput?.value.trim() || "");
+        formData.append("website", honeypotInput?.value || "");
+
+        const response = await fetch(`${endpoint}/upload`, {
+          method: "POST",
+          body: formData,
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+
+        if (!response.ok || !data?.ok) {
+          throw new Error(data?.error || `Upload failed (HTTP ${response.status}).`);
+        }
+
+        if (refIdEl) {
+          refIdEl.textContent = String(data.id || "received").slice(0, 8);
+        }
+        window.dispatchEvent(
+          new CustomEvent("amr:voice-memo-sent", {
+            detail: { durationSec, topic: selectedTopic },
+          })
+        );
+        revokeRecordingUrl();
+        recordedBlob = null;
+        if (nameInput) nameInput.value = "";
+        if (emailInput) emailInput.value = "";
+        setView("sent");
+      } catch (err) {
+        setView("review");
+        showError(
+          err instanceof Error
+            ? `${err.message} Your recording is still here — feel free to try again.`
+            : "Could not send your voice memo right now. Your recording is still here — please try again."
+        );
+      }
+    });
+
+    if (barsWrap) setView("idle");
+  })();
+</script>

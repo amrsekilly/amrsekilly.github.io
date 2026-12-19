@@ -26,6 +26,14 @@ const clarityId = import.meta.env.PUBLIC_CLARITY_ID || "";
         gtag("event", "command_palette_open");
       });
 
+      window.addEventListener("amr:voice-memo-sent", function (e) {
+        var detail = (e && e.detail) || {};
+        gtag("event", "voice_memo_sent", {
+          topic: detail.topic || "General",
+          duration_sec: detail.durationSec || 0,
+        });
+      });
+
       // Lightweight native Core Web Vitals reporting (no external packages)
       if ("PerformanceObserver" in window) {
         try {

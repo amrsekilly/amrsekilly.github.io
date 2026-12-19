@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "amr-voice-memo",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEMOS_BUCKET",
+      "bucket_name": "amr-voice-memos"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://amrsekilly.com,http://localhost:4321,http://127.0.0.1:4321"
+  }
+}

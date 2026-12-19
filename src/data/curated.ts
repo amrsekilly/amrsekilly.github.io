@@ -271,6 +271,39 @@ export interface DivingGallerySlot {
 
 export const DIVING_GALLERY_SLOTS: DivingGallerySlot[] = [
   {
+    id: "shark-brothers-divers",
+    image: "/images/off-screen/08-shark-brothers-divers.jpg",
+    alt: "Oceanic whitetip shark gliding closely past two scuba divers beneath sunlit waves at Brothers Islands",
+    category: "Shark Encounter",
+    title: "Oceanic Whitetip at Brothers",
+    location: "Brothers Islands, Red Sea",
+    caption: "September 2024 BDE liveaboard—an oceanic whitetip cruising right above us in deep blue water. Shot by @karo.explorer.",
+    spanClass: "lg:col-span-7",
+    objectPosition: "50% 60%",
+  },
+  {
+    id: "shark-brothers-closeup",
+    image: "/images/off-screen/09-shark-brothers-closeup.jpg",
+    alt: "Close-up of an oceanic whitetip shark showing its white-tipped pectoral and dorsal fins in electric blue water",
+    category: "Shark Encounter",
+    title: "Who's the Boss",
+    location: "Brothers Islands, Red Sea",
+    caption: "Iconic rounded white-tipped fins beneath shimmering Red Sea surface rays. Shot by @karo.explorer.",
+    spanClass: "lg:col-span-5",
+    objectPosition: "50% 58%",
+  },
+  {
+    id: "shark-daedalus-diver",
+    image: "/images/off-screen/10-shark-daedalus-diver.jpg",
+    alt: "Scuba diver face-to-face with a shark in open blue water at Daedalus Reef",
+    category: "Shark Encounter",
+    title: "That Moment at Daedalus",
+    location: "Daedalus Reef, Red Sea",
+    caption: "Face-to-face along the isolated offshore drop-off during the BDE shark safari. Shot by @bykarimhany.",
+    spanClass: "lg:col-span-4",
+    objectPosition: "50% 46%",
+  },
+  {
     id: "red-sea-moonrise",
     image: "/images/off-screen/06-red-sea-moonrise.jpg",
     alt: "Full moon rising over dark Red Sea waves beneath a starry night sky in Dahab",
@@ -278,7 +311,7 @@ export const DIVING_GALLERY_SLOTS: DivingGallerySlot[] = [
     title: "Moonrise Over the Red Sea",
     location: "Dahab, South Sinai",
     caption: "A quiet night along the shoreline as the moon broke over the Gulf of Aqaba. Photo by @ahmedkapooo.",
-    spanClass: "lg:col-span-7",
+    spanClass: "lg:col-span-4",
     objectPosition: "50% 52%",
   },
   {
@@ -289,7 +322,7 @@ export const DIVING_GALLERY_SLOTS: DivingGallerySlot[] = [
     title: "Blue Lagoon at First Light",
     location: "Blue Lagoon, Dahab",
     caption: "Glassy emerald shallows and morning cloud bands before the wind picks up.",
-    spanClass: "lg:col-span-5",
+    spanClass: "lg:col-span-4",
     objectPosition: "50% 50%",
   },
   {

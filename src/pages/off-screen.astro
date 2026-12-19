@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import DiveSitesMap from "../components/DiveSitesMap.astro";
 import DiveLogDashboard from "../components/DiveLogDashboard.astro";
 import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
 ---
@@ -68,17 +69,17 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
     </div>
   </section>
 
-  <!-- Oceanic+ Live Dive Log & Telemetry -->
-  <DiveLogDashboard />
+  <!-- Interactive Red Sea Dive Sites Map -->
+  <DiveSitesMap />
 
   <!-- Curated Editorial Bento Gallery -->
-  <section class="reveal reveal-3">
+  <section class="reveal reveal-3 mb-14">
     <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
       <h2 class="text-[1.25rem] font-semibold tracking-tight" style="color: var(--text-primary);">
-        Dive Log &amp; Field Notes
+        Shark Encounters &amp; Field Notes
       </h2>
       <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
-        {DIVING_GALLERY_SLOTS.length} curated frames &middot; Dahab &amp; South Sinai
+        {DIVING_GALLERY_SLOTS.length} curated frames &middot; Dahab &amp; Red Sea
       </span>
     </div>
 
@@ -109,8 +110,12 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
           <!-- Top-left category pill & top-right expand affordance -->
           <div class="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4">
             <span
-              class="font-mono-meta rounded-full border border-white/20 px-2.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.06em] text-white/95 backdrop-blur-md"
-              style="background-color: rgba(13, 15, 18, 0.48);"
+              class="font-mono-meta rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.06em] backdrop-blur-md"
+              style={
+                slot.category === "Shark Encounter"
+                  ? "background-color: rgba(255, 81, 0, 0.24); border-color: rgba(255, 130, 71, 0.55); color: #ffe6d9;"
+                  : "background-color: rgba(13, 15, 18, 0.48); border-color: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.95);"
+              }
             >
               {slot.category}
             </span>
@@ -144,6 +149,9 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
       ))}
     </div>
   </section>
+
+  <!-- Oceanic+ Live Dive Log & Telemetry -->
+  <DiveLogDashboard />
 
   <!-- Zero-dependency Lightbox Dialog -->
   <dialog

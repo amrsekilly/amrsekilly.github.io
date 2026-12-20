@@ -525,3 +525,69 @@ export const DIVE_CERTIFICATION_IN_PROGRESS: DiveCertificationInProgress = {
   detail: "Active PADI Divemaster eLearning alongside reef guiding, dive supervision, and rescue workshops in Dahab.",
   status: "In Progress",
 };
+
+export interface LifeCard {
+  id: string;
+  title: string;
+  badge: string;
+  accent: "orange" | "ocean" | "warm";
+  detail: string;
+  thumbnail?: {
+    src: string;
+    alt: string;
+  };
+}
+
+export const LIFE_SECTION = {
+  eyebrow: "Beyond the Keyboard · Home & Family",
+  title: "Life in Dahab",
+  headline: "Home by the sea with Nola & Oreo",
+  intro:
+    "Away from engineering pods and terminals, I've built a slower, sunlit home in Dahab with my wife Nola and our curly black toy poodle, Oreo. Most days revolve around the Red Sea, coastal morning rides, desert trails, and enjoying life while trying to max out the game.",
+  photo: {
+    src: "/images/life/amr-nola-dahab.jpg",
+    alt: "Amr and Nola smiling together along the calm Red Sea shoreline in Dahab with the Sinai mountains behind them",
+    location: "Dahab, South Sinai",
+    quote: "Grateful for this life.",
+    caption: "Amr & Nola · Red Sea Shoreline",
+  },
+  places: ["Dahab", "Sinai Canyons", "Zanzibar", "Petra", "Siwa", "Fayoum"],
+  cards: [
+    {
+      id: "amr-nola",
+      title: "Amr & Nola",
+      badge: "Family",
+      accent: "orange",
+      detail:
+        "Life partners based in Dahab—coastal morning rides, backyard dinners under string lights, and chasing horizons from Zanzibar to Petra.",
+    },
+    {
+      id: "oreo",
+      title: "Oreo",
+      badge: "Toy Poodle",
+      accent: "warm",
+      detail:
+        "Our curly black poodle who joined the family in 2025—always first into the Red Sea, hiking Sinai trails, or napping on a garden kilim rug.",
+      thumbnail: {
+        src: "/images/life/oreo-garden.jpg",
+        alt: "Oreo, a curly black toy poodle, resting beside a colorful woven kilim rug in a sunlit Dahab garden",
+      },
+    },
+    {
+      id: "diving-outdoors",
+      title: "Diving & Outdoors",
+      badge: "Red Sea",
+      accent: "ocean",
+      detail:
+        "107+ Red Sea dives and PADI Divemaster training at Orca Dive Dahab, underwater filming, White & Colored Canyon hikes, and desert campfires.",
+    },
+    {
+      id: "hobbies-rituals",
+      title: "Travel & Slow Rituals",
+      badge: "Hobbies",
+      accent: "orange",
+      detail:
+        "Road trips across Egypt (Siwa, Fayoum, Alexandria), exploring Jordan & Zanzibar, dialing in espresso, painting, and hunting used bookshops.",
+    },
+  ] as LifeCard[],
+};

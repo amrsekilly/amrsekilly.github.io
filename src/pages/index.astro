@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeSparklineCard from "../components/HomeSparklineCard.astro";
 import ArticleRow from "../components/ArticleRow.astro";
 import VideoCard from "../components/VideoCard.astro";
+import LifeSection from "../components/LifeSection.astro";
 import BrandLogo from "../components/BrandLogo.astro";
 import { getCollection } from "astro:content";
 import siteData from "../data/site-data.json";
@@ -338,6 +339,9 @@ const summary = siteData.github.summary;
       </div>
     </div>
   </section>
+
+  <!-- Life in Dahab -->
+  <LifeSection />
 
   <!-- Elevated AMA & Connect Banner -->
   <section

@@ -1,0 +1,143 @@
+---
+import { LIFE_SECTION } from "../data/curated";
+
+const getDotColor = (accent: "orange" | "ocean" | "warm") => {
+  if (accent === "ocean") return "var(--ocean)";
+  if (accent === "warm") return "#c8a45d";
+  return "var(--accent)";
+};
+---
+
+<section id="life" class="reveal reveal-4 mb-16 scroll-mt-24" aria-labelledby="life-heading">
+  <!-- Section Header -->
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div class="space-y-1">
+      <span class="eyebrow-accent">{LIFE_SECTION.eyebrow}</span>
+      <h2 id="life-heading" class="text-[1.45rem] font-bold tracking-tight" style="color: var(--text-primary);">
+        {LIFE_SECTION.title}
+      </h2>
+    </div>
+    <a href="/off-screen/" class="link-accent shrink-0 text-[13px] font-semibold">
+      Off-screen &amp; diving &rarr;
+    </a>
+  </div>
+
+  <!-- Editorial Feature Card -->
+  <div class="card-surface spotlight-card relative overflow-hidden p-5 sm:p-7">
+    <div
+      class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+      style="background: linear-gradient(90deg, var(--accent) 0%, var(--ocean) 65%, transparent 100%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+      <!-- Left Portrait Photo -->
+      <div class="lg:col-span-5">
+        <figure
+          class="group relative m-0 h-[380px] w-full overflow-hidden rounded-[16px] border sm:h-[440px] lg:h-full lg:min-h-[470px]"
+          style="border-color: var(--border); background-color: #0b0f14;"
+        >
+          <img
+            src={LIFE_SECTION.photo.src}
+            alt={LIFE_SECTION.photo.alt}
+            loading="lazy"
+            class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            style="object-position: 50% 24%;"
+          />
+
+          <!-- Top-left location pill -->
+          <div class="pointer-events-none absolute top-3.5 left-3.5">
+            <span
+              class="font-mono-meta inline-flex items-center gap-1.5 rounded-full border border-white/20 px-2.5 py-1 text-[10.5px] font-medium text-white backdrop-blur-md"
+              style="background-color: rgba(13, 15, 18, 0.5);"
+            >
+              <span
+                class="h-1.5 w-1.5 rounded-full"
+                style="background-color: #ff6a26; box-shadow: 0 0 8px #ff6a26;"
+                aria-hidden="true"
+              ></span>
+              {LIFE_SECTION.photo.location}
+            </span>
+          </div>
+
+          <!-- Bottom scrim & caption -->
+          <figcaption
+            class="pointer-events-none absolute inset-x-0 bottom-0 space-y-0.5 p-5 pt-14"
+            style="background: linear-gradient(to top, rgba(9, 12, 17, 0.92) 0%, rgba(9, 12, 17, 0.56) 52%, transparent 100%);"
+          >
+            <div class="text-[16px] font-semibold tracking-tight text-white">
+              &ldquo;{LIFE_SECTION.photo.quote}&rdquo;
+            </div>
+            <div class="font-mono-meta text-[11px]" style="color: #7cc0ff;">
+              {LIFE_SECTION.photo.caption}
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Right Story & 2x2 Highlights -->
+      <div class="flex flex-col justify-between gap-5 lg:col-span-7">
+        <div>
+          <h3 class="text-[1.25rem] font-bold tracking-tight sm:text-[1.35rem]" style="color: var(--text-primary);">
+            {LIFE_SECTION.headline}
+          </h3>
+          <p class="mt-2 text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+            {LIFE_SECTION.intro}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {LIFE_SECTION.cards.map((card) => (
+            <article
+              class="flex flex-col gap-2.5 rounded-xl border p-4"
+              style="background-color: var(--surface-subtle); border-color: var(--border);"
+            >
+              <div class="flex items-center justify-between gap-2.5">
+                <div class="flex min-w-0 items-center gap-2.5">
+                  {card.thumbnail ? (
+                    <img
+                      src={card.thumbnail.src}
+                      alt={card.thumbnail.alt}
+                      loading="lazy"
+                      class="h-11 w-11 shrink-0 rounded-lg border object-cover"
+                      style="object-position: 50% 62%; border-color: var(--border);"
+                    />
+                  ) : (
+                    <span
+                      class="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={`background-color: ${getDotColor(card.accent)};`}
+                      aria-hidden="true"
+                    ></span>
+                  )}
+                  <h4 class="text-[14.5px] font-semibold leading-snug tracking-tight" style="color: var(--text-primary);">
+                    {card.title}
+                  </h4>
+                </div>
+                <span class="pill-tag font-mono-meta shrink-0 text-[10px]">
+                  {card.badge}
+                </span>
+              </div>
+
+              <p class="text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+                {card.detail}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          style="border-color: var(--border);"
+        >
+          <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">
+            {LIFE_SECTION.places.join(" · ")}
+          </span>
+          <div class="flex items-center gap-4 text-[13px] font-medium">
+            <a href="/off-screen/" class="link-accent">Dive log &amp; gallery &rarr;</a>
+            <a href="/now/" class="link-accent">/now &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

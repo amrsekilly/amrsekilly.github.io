@@ -668,102 +668,6 @@ function buildDataset(dives) {
   };
 }
 
-const ADMIN_HTML = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Oceanic+ Dive Log Sync — amrsekilly.com</title>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; padding: 24px 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
-      background: radial-gradient(ellipse at top, rgba(59,158,255,0.16), transparent 55%), #0d0f12;
-      color: #f3f5f7; display: flex; justify-content: center; align-items: flex-start;
-    }
-    .card {
-      width: 100%; max-width: 440px; background: #15181e;
-      border: 1px solid #2a303b; border-radius: 18px; padding: 24px;
-      box-shadow: 0 20px 50px -20px rgba(0,0,0,0.75);
-    }
-    .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #3b9eff; font-weight: 600; }
-    h1 { margin: 8px 0 6px; font-size: 22px; letter-spacing: -0.02em; }
-    p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: #9aa3b0; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #9aa3b0; margin: 14px 0 6px; }
-    input[type="password"], input[type="file"] {
-      width: 100%; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid #2a303b; background: #0d0f12; color: #f3f5f7; font-size: 14px;
-    }
-    button {
-      width: 100%; margin-top: 18px; padding: 12px 16px; border: 0; border-radius: 10px;
-      background: #ff5100; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status {
-      margin-top: 16px; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.45;
-      background: #1d2129; border: 1px solid #2a303b; display: none;
-    }
-    .status.ok { display: block; border-color: rgba(59,158,255,0.45); color: #cde6ff; }
-    .status.err { display: block; border-color: rgba(239,68,68,0.45); color: #fecaca; }
-    .link { display: inline-block; margin-top: 16px; font-size: 13px; color: #7cc0ff; text-decoration: none; }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <div class="eyebrow">Oceanic+ &rarr; amrsekilly.com</div>
-    <h1>Sync Dive Log</h1>
-    <p>Upload your Oceanic+ iPhone export (<strong>.zip</strong>, <strong>.uddf</strong>, <strong>.json</strong>, or <strong>.csv</strong>) to merge new dives, update the Red Sea map, and unlock full depth &amp; temperature curves.</p>
-    <form id="f">
-      <label for="tok">Upload passphrase</label>
-      <input id="tok" type="password" placeholder="Paste UPLOAD_TOKEN" required autocomplete="current-password" />
-      <label for="file">Oceanic+ export file</label>
-      <input id="file" type="file" accept=".zip,.uddf,.xml,.json,.csv" required />
-      <button id="btn" type="submit">Upload &amp; Merge Dives</button>
-    </form>
-    <div id="status" class="status"></div>
-    <a class="link" href="https://amrsekilly.com/off-screen/">Open live /off-screen/ dashboard &rarr;</a>
-  </main>
-  <script>
-    const tok = document.getElementById("tok");
-    const file = document.getElementById("file");
-    const btn = document.getElementById("btn");
-    const status = document.getElementById("status");
-    const saved = localStorage.getItem("amr-divelog-token");
-    if (saved) tok.value = saved;
-    document.getElementById("f").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!file.files[0]) return;
-      btn.disabled = true;
-      btn.textContent = "Uploading & merging...";
-      status.className = "status";
-      try {
-        const fd = new FormData();
-        fd.append("file", file.files[0]);
-        const res = await fetch("/upload", {
-          method: "POST",
-          headers: { Authorization: "Bearer " + tok.value.trim() },
-          body: fd,
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
-        localStorage.setItem("amr-divelog-token", tok.value.trim());
-        status.className = "status ok";
-        status.textContent = "Synced! Added " + data.added + " new, updated " + data.updated + ". Total: " + data.scubaDives + " scuba across " + data.totalSites + " sites (" + data.totalSessions + " sessions).";
-        file.value = "";
-      } catch (err) {
-        status.className = "status err";
-        status.textContent = err.message || "Upload failed.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Upload & Merge Dives";
-      }
-    });
-  </script>
-</body>
-</html>`;
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -779,12 +683,15 @@ export default {
         return jsonResponse({ ok: true, service: "amr-divelog" }, 200, origin, allowedOrigins);
       }
 
-      if (request.method === "GET" && (url.pathname === "/admin" || url.pathname === "/admin/")) {
-        return new Response(ADMIN_HTML, {
-          status: 200,
+      if ((request.method === "GET" || request.method === "HEAD") && (url.pathname === "/admin" || url.pathname === "/admin/")) {
+        return new Response(null, {
+          status: 302,
           headers: {
-            "Content-Type": "text/html; charset=utf-8",
+            Location: "https://amr-admin.amrsekilly.workers.dev/#divelog",
+            "X-Robots-Tag": "noindex, nofollow",
+            "X-Frame-Options": "DENY",
             "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
             "Cache-Control": "no-store",
           },
         });

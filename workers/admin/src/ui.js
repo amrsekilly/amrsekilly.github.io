@@ -591,8 +591,10 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
         var USER = BOOT.user || {};
         var CFG = BOOT.config || {};
 
+        var VALID_TABS = { overview: true, memos: true, ama: true, analytics: true, divelog: true };
+        var initialHash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
         var state = {
-          tab: "overview",
+          tab: VALID_TABS[initialHash] ? initialHash : "overview",
           range: "7d",
           loading: false,
           error: "",
@@ -606,6 +608,8 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           issueDetailLoading: false,
           replyDraft: "",
           replyBusy: false,
+          diveUploading: false,
+          diveStatus: null,
           lastRefreshed: null,
         };
 
@@ -975,7 +979,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
               h("div", { style: "display:flex;flex-wrap:wrap;gap:10px;" }, [
                 h("a", { class: "btn btn-sm", href: "https://analytics.google.com/", target: "_blank", rel: "noopener noreferrer" }, "GA4 Dashboard (" + (CFG.gaId || "G-8DJJT8024V") + ") ↗"),
                 h("a", { class: "btn btn-sm", href: (CFG.siteUrl || "https://amrsekilly.com") + "/ama/", target: "_blank", rel: "noopener noreferrer" }, "Public /ama/ Page ↗"),
-                h("a", { class: "btn btn-sm", href: (CFG.divelogWorkerUrl || "https://amr-divelog.amrsekilly.workers.dev") + "/admin", target: "_blank", rel: "noopener noreferrer" }, "iPhone Dive Log Uploader ↗"),
+                h("button", { type: "button", class: "btn btn-sm", onclick: function () { state.tab = "divelog"; window.location.hash = "divelog"; render(); } }, "Dive Log Uploader →"),
                 h("a", { class: "btn btn-sm", href: "https://dash.cloudflare.com/", target: "_blank", rel: "noopener noreferrer" }, "Cloudflare Dashboard ↗"),
               ]),
             ]),
@@ -1408,7 +1412,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
                     h("strong", { style: "font-size:13.5px;display:block;" }, "Dive Log Telemetry (R2)"),
                     h("span", { style: "font-size:12px;color:var(--text-secondary);" }, health.divelogSummary.scubaDives + " scuba · " + health.divelogSummary.totalHoursUnderwater + "h · max " + health.divelogSummary.maxScubaDepthM + " m"),
                   ]),
-                  h("a", { class: "btn btn-sm", href: (CFG.divelogWorkerUrl || "https://amr-divelog.amrsekilly.workers.dev") + "/admin", target: "_blank", rel: "noopener noreferrer" }, "Upload ↗"),
+                  h("button", { type: "button", class: "btn btn-sm", onclick: function () { state.tab = "divelog"; window.location.hash = "divelog"; render(); } }, "Upload →"),
                 ]) : null,
               ]),
 
@@ -1424,6 +1428,122 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
                   return h("span", { class: "pill mono" }, ev);
                 })),
                 h("a", { class: "btn btn-primary btn-sm", href: "https://analytics.google.com/", target: "_blank", rel: "noopener noreferrer" }, "Open GA4 Property ↗"),
+              ]),
+            ]),
+          ]);
+        }
+
+        function renderDivelog() {
+          var health = (state.overview && state.overview.health) || {};
+          var dl = health.divelogSummary || null;
+          var uploads = (dl && Array.isArray(dl.recentUploads)) ? dl.recentUploads : [];
+
+          var kpis = [
+            { label: "Scuba Dives", val: dl ? dl.scubaDives : "—", sub: dl ? dl.totalSessions + " total w/ snorkel" : "Synced from R2" },
+            { label: "Hours Underwater", val: dl ? dl.totalHoursUnderwater + " h" : "—", sub: "Logged bottom time" },
+            { label: "Max Depth", val: dl ? dl.maxScubaDepthM + " m" : "—", sub: "Deepest logged dive" },
+            { label: "Dive Sites", val: dl ? (dl.totalSites || "—") : "—", sub: dl && dl.updatedAt ? "Synced " + fmtRel(dl.updatedAt) : "Red Sea atlas" },
+          ];
+
+          var fileInput = h("input", {
+            type: "file",
+            accept: ".zip,.uddf,.xml,.json,.csv",
+            class: "input",
+            required: true,
+            "aria-label": "Oceanic+ export file",
+          });
+
+          var formEl = h("form", {
+            class: "list-stack",
+            style: "gap:12px;",
+            onsubmit: async function (e) {
+              e.preventDefault();
+              var file = fileInput.files && fileInput.files[0];
+              if (!file || state.diveUploading) return;
+              state.diveUploading = true;
+              state.diveStatus = null;
+              render();
+              try {
+                var fd = new FormData();
+                fd.append("file", file);
+                var data = await api("/api/divelog/upload", { method: "POST", body: fd });
+                state.diveStatus = {
+                  kind: "ok",
+                  text: "Synced! Added " + data.added + " new, updated " + data.updated + ". Total: " + data.scubaDives + " scuba across " + data.totalSites + " sites (" + data.totalSessions + " sessions).",
+                };
+                showToast("Dive log synced!", "ok");
+                await loadOverview(false);
+              } catch (err) {
+                state.diveStatus = { kind: "err", text: err.message || "Upload failed." };
+                showToast(state.diveStatus.text, "err");
+              } finally {
+                state.diveUploading = false;
+                render();
+              }
+            },
+          }, [
+            h("label", { style: "display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;" }, [
+              "Oceanic+ Export File (.zip, .uddf, .xml, .json, or .csv — max 15 MB)",
+              fileInput,
+            ]),
+            h("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center;" }, [
+              h("button", { type: "submit", class: "btn btn-primary", disabled: state.diveUploading }, state.diveUploading ? "Uploading & merging..." : "Upload & Merge Dives"),
+              h("a", { class: "btn", href: (CFG.siteUrl || "https://amrsekilly.com") + "/off-screen/", target: "_blank", rel: "noopener noreferrer" }, "Open /off-screen/ ↗"),
+            ]),
+          ]);
+
+          return h("div", { class: "list-stack", style: "gap:18px;" }, [
+            h("div", { class: "kpi-grid" }, kpis.map(function (k) {
+              return h("div", { class: "card kpi-card" }, [
+                h("div", { class: "kpi-label" }, k.label),
+                h("div", { class: "kpi-value" }, String(k.val)),
+                h("div", { class: "kpi-sub" }, k.sub),
+              ]);
+            })),
+
+            h("div", { class: "grid-2" }, [
+              h("section", { class: "card panel" }, [
+                h("div", { class: "card-accent-bar", "aria-hidden": "true" }),
+                h("div", { class: "panel-head" }, [
+                  h("div", {}, [
+                    h("span", { class: "eyebrow" }, "Oceanic+ → Cloudflare R2"),
+                    h("h2", { class: "panel-title" }, "Sync Dive Log"),
+                  ]),
+                  h("span", { class: "pill pill-good mono" }, "OAuth Protected"),
+                ]),
+                h("p", { style: "margin:0 0 14px;font-size:13.5px;color:var(--text-secondary);" },
+                  "Upload your Oceanic+ iPhone export to merge new dives, update the Red Sea map, and refresh depth/temperature curves. Secured by your @" + (USER.login || "amrsekilly") + " session over an internal Cloudflare Service Binding — no passphrase stored in browser localStorage."
+                ),
+                state.diveStatus
+                  ? h("div", {
+                      role: "status",
+                      class: state.diveStatus.kind === "ok" ? "pill-good" : "alert-err",
+                      style: state.diveStatus.kind === "ok"
+                        ? "margin-bottom:14px;padding:11px 13px;border-radius:10px;border:1px solid color-mix(in srgb, var(--good) 40%, transparent);font-size:13px;"
+                        : "margin-bottom:14px;margin-top:0;",
+                    }, state.diveStatus.text)
+                  : null,
+                formEl,
+              ]),
+
+              h("section", { class: "card panel" }, [
+                h("div", { class: "panel-head" }, [
+                  h("div", {}, [
+                    h("span", { class: "eyebrow" }, "amr-divelogs · uploads/"),
+                    h("h2", { class: "panel-title" }, "Recent Upload Archives (" + uploads.length + ")"),
+                  ]),
+                ]),
+                uploads.length === 0
+                  ? h("div", { class: "empty-box" }, "No raw export archives found under uploads/ yet. Upload your next Oceanic+ export to see it listed here.")
+                  : h("div", { class: "list-stack" }, uploads.map(function (u) {
+                      return h("div", { class: "row-card", style: "flex-direction:row;align-items:center;justify-content:space-between;gap:10px;" }, [
+                        h("div", { style: "min-width:0;" }, [
+                          h("strong", { class: "mono", style: "font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" }, u.name),
+                          h("span", { class: "mono", style: "font-size:11px;color:var(--text-muted);" }, fmtRel(u.uploadedAt)),
+                        ]),
+                        h("span", { class: "pill mono" }, fmtBytes(u.sizeBytes)),
+                      ]);
+                    })),
               ]),
             ]),
           ]);
@@ -1452,6 +1572,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
             { id: "memos", label: "Voice Memos", badge: newMemos },
             { id: "ama", label: "GitHub AMA", badge: needsReply },
             { id: "analytics", label: "Analytics & Vitals", badge: 0 },
+            { id: "divelog", label: "Dive Log", badge: 0 },
           ];
 
           app.appendChild(
@@ -1462,7 +1583,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
                   role: "tab",
                   class: "tab-btn",
                   "aria-selected": state.tab === t.id ? "true" : "false",
-                  onclick: function () { state.tab = t.id; render(); },
+                  onclick: function () { state.tab = t.id; window.location.hash = t.id === "overview" ? "" : t.id; render(); },
                 }, [
                   t.label,
                   t.badge > 0 ? h("span", { class: "tab-badge mono" }, String(t.badge)) : null,
@@ -1495,6 +1616,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           else if (state.tab === "memos") app.appendChild(renderMemos());
           else if (state.tab === "ama") app.appendChild(renderAma());
           else if (state.tab === "analytics") app.appendChild(renderAnalytics());
+          else if (state.tab === "divelog") app.appendChild(renderDivelog());
         }
 
         async function loadOverview(toastOnSuccess) {

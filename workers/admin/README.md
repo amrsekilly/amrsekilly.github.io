@@ -28,7 +28,10 @@ Private, GitHub OAuth-authenticated admin dashboard for `https://amrsekilly.com`
 | Name | Type | Purpose |
 |---|---|---|
 | `MEMOS_BUCKET` | R2 (`amr-voice-memos`) | List, triage, note, stream, and delete voice memos |
-| `DIVELOG_BUCKET` | R2 (`amr-divelogs`) | Live dive telemetry summary on health view |
+| `DIVELOG_BUCKET` | R2 (`amr-divelogs`) | Live dive telemetry summary and recent upload archives |
+| `VOICE_MEMO_SERVICE` | Service Binding (`amr-voice-memo`) | Internal health checks without `workers.dev` routing issues |
+| `DIVELOG_SERVICE` | Service Binding (`amr-divelog`) | Internal health checks & server-to-server dive log uploads |
+| `DIVELOG_UPLOAD_TOKEN` | Secret | Rotated 256-bit Bearer token shared only with `amr-divelog` (`UPLOAD_TOKEN`) |
 | `SESSION_SECRET` | Secret | AES-256-GCM key derivation for session cookies |
 | `CF_ANALYTICS_TOKEN` | Secret | Account-scoped **Account Analytics Read** token for GraphQL RUM |
 | `GITHUB_CLIENT_ID` | Secret | GitHub OAuth App Client ID |

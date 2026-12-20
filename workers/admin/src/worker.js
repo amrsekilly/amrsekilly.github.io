@@ -26,6 +26,7 @@ import {
   setIssueState,
   streamMemoAudio,
   updateMemo,
+  uploadDivelog,
 } from "./services.js";
 import { renderDashboardPage, renderDeniedPage, renderLoginPage } from "./ui.js";
 
@@ -367,6 +368,11 @@ export function createHandler(deps = {}) {
         if (method === "GET" && pathname === "/api/health") {
           const health = await fetchHealth(env, fetchImpl);
           return jsonResponse({ ok: true, ...health });
+        }
+
+        if (method === "POST" && pathname === "/api/divelog/upload") {
+          const result = await uploadDivelog(env, request, fetchImpl);
+          return jsonResponse(result.body, result.status);
         }
 
         if (method === "GET" && pathname === "/api/memos") {

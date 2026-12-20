@@ -6,19 +6,14 @@ Serverless backend powering the live **Oceanic+ Dive Log & Telemetry Dashboard**
 
 - `GET /health` — liveness check
 - `GET /dives` — returns the latest normalized `divelog.json` (CORS-restricted, edge-cached 60s)
-- `GET /admin` — mobile-first **iPhone Safari Uploader** UI for uploading Oceanic+ exports straight from your phone
+- `GET /admin` — hardened `302` (`noindex, nofollow`, `X-Frame-Options: DENY`) redirecting to the GitHub OAuth Admin Console at `https://amr-admin.amrsekilly.workers.dev/#divelog`
 - `POST /upload` — requires `Authorization: Bearer <UPLOAD_TOKEN>`; accepts `.zip`, `.uddf`, `.xml`, `.json`, or `.csv` uploads (max 15 MB), archives raw uploads privately under `uploads/YYYY-MM-DD/`, merges & deduplicates dives, recomputes summary stats, and updates `divelog.json`
 
-## Setting Your Upload Passphrase
-
-Set your personal passphrase once in the Cloudflare Dashboard:
-
-**Workers & Pages → `amr-divelog` → Settings → Variables and Secrets → `UPLOAD_TOKEN`**
-
-Then bookmark `https://amr-divelog.amrsekilly.workers.dev/admin` on your iPhone. After diving:
+## Uploading New Dives (iPhone or Desktop)
 
 1. In Oceanic+ on iPhone: **Logbook → Export Dives** (save the `.zip` to Files).
-2. Open the `/admin` bookmark in Safari, enter your passphrase once (stored in Safari `localStorage`), and upload the `.zip` — `amrsekilly.com/off-screen/` updates immediately, including full Depth vs. Time profile curves!
+2. Open **https://amrsekilly.com/admin/** (or **https://amr-admin.amrsekilly.workers.dev/#divelog**), sign in with `@amrsekilly` GitHub OAuth, open the **Dive Log** tab, and upload the `.zip`.
+3. Uploads are proxied internally over a Cloudflare Service Binding (`DIVELOG_SERVICE`) using a rotated 256-bit `UPLOAD_TOKEN` secret shared only server-to-server between `amr-admin` and `amr-divelog` — no passphrase is ever entered or stored in browser `localStorage`.
 
 ## Local Importer Alternative
 

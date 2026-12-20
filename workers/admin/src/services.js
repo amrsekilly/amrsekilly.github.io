@@ -707,7 +707,26 @@ export async function fetchHealth(env, fetchImpl = fetch) {
   let divelogSummary = null;
   if (env.DIVELOG_BUCKET) {
     try {
-      const obj = await env.DIVELOG_BUCKET.get("divelog.json");
+      const [obj, listed] = await Promise.all([
+        env.DIVELOG_BUCKET.get("divelog.json"),
+        typeof env.DIVELOG_BUCKET.list === "function"
+          ? env.DIVELOG_BUCKET.list({ prefix: "uploads/", limit: 50 }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      const recentUploads = (listed?.objects || [])
+        .map((u) => ({
+          key: u.key,
+          name: String(u.key || "").split("/").pop() || u.key,
+          sizeBytes: Number(u.size || 0),
+          uploadedAt: u.uploaded ? new Date(u.uploaded).toISOString() : null,
+        }))
+        .sort((a, b) => {
+          const ta = a.uploadedAt ? new Date(a.uploadedAt).getTime() : 0;
+          const tb = b.uploadedAt ? new Date(b.uploadedAt).getTime() : 0;
+          return tb - ta;
+        })
+        .slice(0, 10);
+
       if (obj) {
         const data = await obj.json();
         const s = data?.summary || {};
@@ -716,7 +735,19 @@ export async function fetchHealth(env, fetchImpl = fetch) {
           totalSessions: s.totalSessions ?? 0,
           totalHoursUnderwater: s.totalHoursUnderwater ?? 0,
           maxScubaDepthM: s.maxScubaDepthM ?? 0,
+          totalSites: s.totalSites ?? (Array.isArray(data?.sites) ? data.sites.length : 0),
           updatedAt: data?.updatedAt || data?.generatedAt || null,
+          recentUploads,
+        };
+      } else if (recentUploads.length > 0) {
+        divelogSummary = {
+          scubaDives: 0,
+          totalSessions: 0,
+          totalHoursUnderwater: 0,
+          maxScubaDepthM: 0,
+          totalSites: 0,
+          updatedAt: null,
+          recentUploads,
         };
       }
     } catch {
@@ -732,4 +763,48 @@ export async function fetchHealth(env, fetchImpl = fetch) {
     divelogSummary,
     checkedAt: new Date().toISOString(),
   };
+}
+
+const MAX_DIVELOG_UPLOAD_BYTES = 15 * 1024 * 1024 + 262144;
+
+export async function uploadDivelog(env, request, fetchImpl = fetch) {
+  if (!env.DIVELOG_UPLOAD_TOKEN) {
+    return { status: 503, body: { ok: false, error: "Dive log upload token not configured." } };
+  }
+  const cl = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(cl) && cl > MAX_DIVELOG_UPLOAD_BYTES) {
+    return { status: 413, body: { ok: false, error: "File exceeds 15 MB limit." } };
+  }
+  const ct = request.headers.get("Content-Type") || "";
+  const ctLower = ct.toLowerCase();
+  if (!ctLower.includes("multipart/form-data") && !ctLower.includes("application/json")) {
+    return { status: 415, body: { ok: false, error: "Unsupported content type." } };
+  }
+
+  const dlUrl = (env.DIVELOG_WORKER_URL || "https://amr-divelog.amrsekilly.workers.dev").replace(/\/+$/, "");
+  const runner =
+    env.DIVELOG_SERVICE && typeof env.DIVELOG_SERVICE.fetch === "function"
+      ? (u, init) => env.DIVELOG_SERVICE.fetch(u, init)
+      : fetchImpl;
+
+  try {
+    const res = await runner(`${dlUrl}/upload`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.DIVELOG_UPLOAD_TOKEN}`,
+        "Content-Type": ct,
+      },
+      body: request.body,
+    });
+    const parsed = await res.json().catch(() => ({
+      ok: false,
+      error: `Dive log worker returned HTTP ${res.status}.`,
+    }));
+    return { status: res.status, body: parsed };
+  } catch (err) {
+    return {
+      status: 502,
+      body: { ok: false, error: err instanceof Error ? err.message : "Failed to reach dive log worker." },
+    };
+  }
 }

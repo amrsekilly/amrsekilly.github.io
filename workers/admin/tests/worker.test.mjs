@@ -4,6 +4,7 @@ import { openSession, randomHex, sealSession, timingSafeEqualStr } from "../src/
 import { fetchHealth, normalizeRumData } from "../src/services.js";
 import { renderDashboardPage } from "../src/ui.js";
 import { createHandler } from "../src/worker.js";
+import divelogWorker from "../../divelog/src/worker.js";
 
 const SECRET = "unit-test-session-secret-32bytes-ok";
 
@@ -394,4 +395,76 @@ test("fetchHealth uses service bindings for sibling workers and dashboard HTML a
   assert.equal(html.includes("function appendChildren("), true);
   assert.equal(html.includes('height: "auto"'), false);
   assert.equal(html.includes("width:100%;height:auto;display:block;"), true);
+});
+
+test("divelog upload proxy requires auth + CSRF and forwards Bearer token over service binding", async () => {
+  let receivedAuth = "";
+  let receivedContentType = "";
+  const env = makeEnv({
+    DIVELOG_UPLOAD_TOKEN: "rotated-server-only-token",
+    DIVELOG_SERVICE: {
+      async fetch(url, init) {
+        receivedAuth = new Headers(init.headers).get("Authorization") || "";
+        receivedContentType = new Headers(init.headers).get("Content-Type") || "";
+        return new Response(
+          JSON.stringify({ ok: true, added: 2, updated: 1, scubaDives: 109, totalSessions: 122, totalSites: 21 }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      },
+    },
+  });
+  const handler = createHandler();
+  const csrf = "csrf-dl-test";
+  const token = await sealSession(
+    { sub: "4142276", login: "amrsekilly", csrf, ghToken: "tok", exp: Math.floor(Date.now() / 1000) + 300 },
+    SECRET
+  );
+  const cookie = `__Host-amr_admin_session=${encodeURIComponent(token)}`;
+
+  const unauth = await handler(
+    new Request("https://amr-admin.amrsekilly.workers.dev/api/divelog/upload", { method: "POST" }),
+    env
+  );
+  assert.equal(unauth.status, 401);
+
+  const noCsrf = await handler(
+    new Request("https://amr-admin.amrsekilly.workers.dev/api/divelog/upload", {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: "https://amr-admin.amrsekilly.workers.dev", "Content-Type": "application/json" },
+      body: JSON.stringify({ dives: [] }),
+    }),
+    env
+  );
+  assert.equal(noCsrf.status, 403);
+
+  const okRes = await handler(
+    new Request("https://amr-admin.amrsekilly.workers.dev/api/divelog/upload", {
+      method: "POST",
+      headers: {
+        Cookie: cookie,
+        Origin: "https://amr-admin.amrsekilly.workers.dev",
+        "X-CSRF-Token": csrf,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ dives: [] }),
+    }),
+    env
+  );
+  assert.equal(okRes.status, 200);
+  const okBody = await okRes.json();
+  assert.equal(okBody.added, 2);
+  assert.equal(receivedAuth, "Bearer rotated-server-only-token");
+  assert.match(receivedContentType, /application\/json/);
+});
+
+test("amr-divelog GET /admin redirects to GitHub OAuth Admin Console with hardened headers", async () => {
+  const res = await divelogWorker.fetch(
+    new Request("https://amr-divelog.amrsekilly.workers.dev/admin"),
+    { ALLOWED_ORIGINS: "https://amrsekilly.com", UPLOAD_TOKEN: "secret" }
+  );
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get("Location"), "https://amr-admin.amrsekilly.workers.dev/#divelog");
+  assert.equal(res.headers.get("X-Robots-Tag"), "noindex, nofollow");
+  assert.equal(res.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
 });

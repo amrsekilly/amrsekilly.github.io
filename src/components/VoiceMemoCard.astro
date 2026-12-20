@@ -13,7 +13,7 @@ const idleHeights = [
   data-endpoint={endpoint}
   data-max-seconds="180"
   class="card-surface spotlight-card overflow-hidden p-6 sm:p-7"
-  aria-label="Send a Voice Memo"
+  aria-labelledby="voice-memo-heading"
   style="background: linear-gradient(135deg, var(--surface) 58%, var(--accent-soft) 100%);"
 >
   <!-- Top accent line -->
@@ -38,7 +38,7 @@ const idleHeights = [
             <line x1="12" x2="12" y1="19" y2="22"></line>
           </svg>
         </span>
-        <h2 class="text-[17px] font-semibold tracking-tight" style="color: var(--text-primary);">
+        <h2 id="voice-memo-heading" class="text-[17px] font-semibold tracking-tight" style="color: var(--text-primary);">
           Send a Voice Memo
         </h2>
         <span
@@ -150,7 +150,7 @@ const idleHeights = [
       </div>
     </div>
 
-    <audio data-vm-audio controls preload="metadata" class="w-full"></audio>
+    <audio data-vm-audio controls preload="metadata" aria-label="Recorded voice memo preview" class="w-full"></audio>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label class="space-y-1">
@@ -278,9 +278,10 @@ const idleHeights = [
     border-color: var(--border);
     color: var(--text-primary);
   }
-  .vm-input:focus {
+  .vm-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
   }
   @keyframes vm-pulse {
     0%, 100% { opacity: 1; transform: scale(1); }

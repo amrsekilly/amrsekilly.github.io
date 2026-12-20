@@ -60,13 +60,15 @@ const { title, link, dateLabel, thumbnail, layout = "row" } = Astro.props;
       href={link}
       target="_blank"
       rel="noopener noreferrer"
+      tabindex="-1"
+      aria-hidden="true"
       class="relative block w-full overflow-hidden border-b"
       style="aspect-ratio: 16 / 9; border-color: var(--border); background-color: var(--surface-subtle);"
     >
       {thumbnail && (
         <img
           src={thumbnail}
-          alt={title}
+          alt=""
           loading="lazy"
           decoding="async"
           class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"

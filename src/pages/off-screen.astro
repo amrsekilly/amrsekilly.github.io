@@ -97,8 +97,8 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
           data-gallery-index={index}
           class={`group relative h-[280px] w-full cursor-zoom-in overflow-hidden rounded-[16px] border p-0 text-left sm:h-[320px] ${slot.spanClass}`}
           style="border-color: var(--border); box-shadow: var(--card-shadow); background-color: #0b0f14;"
-          aria-label={`Open ${slot.title} in full view`}
         >
+          <span class="sr-only">Open photo viewer: </span>
           <img
             src={slot.image}
             alt={slot.alt}

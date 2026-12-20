@@ -62,8 +62,9 @@ const ogImageURL = new URL(image, Astro.site ?? "https://amrsekilly.com");
     <Analytics />
   </head>
   <body class="hero-backdrop flex min-h-screen flex-col">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <Header />
-    <main class="mx-auto w-full max-w-[1080px] flex-1 px-5 py-10 sm:px-6 sm:py-14">
+    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-[1080px] flex-1 px-5 py-10 sm:px-6 sm:py-14">
       <slot />
     </main>
     <Footer />

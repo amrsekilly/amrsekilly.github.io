@@ -31,7 +31,7 @@ const regions = regionOrder
   id="dive-sites-map-section"
   data-endpoint={endpoint}
   class="reveal reveal-2 mb-12 space-y-5"
-  aria-label="Red Sea Dive Sites Map"
+  aria-labelledby="dive-sites-map-heading"
 >
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div class="space-y-1">
@@ -47,7 +47,7 @@ const regions = regionOrder
           <span data-ds-shark-pill>{sharkCount} Shark Reefs</span>
         </span>
       </div>
-      <h2 class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
+      <h2 id="dive-sites-map-heading" class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
         Dive Sites Map
       </h2>
     </div>
@@ -69,7 +69,7 @@ const regions = regionOrder
     <div class="grid grid-cols-1 lg:grid-cols-12">
       <!-- Interactive Leaflet Satellite Map -->
       <div class="relative isolate border-b lg:col-span-8 lg:border-b-0 lg:border-r" style="border-color: var(--border);">
-        <div id="red-sea-map" class="h-[380px] w-full sm:h-[460px]" style="z-index: 1; background-color: var(--surface-subtle);"></div>
+        <div id="red-sea-map" role="region" aria-label="Interactive Red Sea satellite dive map" class="h-[380px] w-full sm:h-[460px]" style="z-index: 1; background-color: var(--surface-subtle);"></div>
 
         <!-- Compact Legend -->
         <div
@@ -94,7 +94,7 @@ const regions = regionOrder
       <!-- Scrollable Site Directory -->
       <div class="flex max-h-[460px] flex-col lg:col-span-4">
         <div class="border-b px-4 py-3 font-mono-meta text-[10.5px] uppercase tracking-[0.07em]" style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);">
-          <span data-ds-list-label>{totalSites} Sites &middot; {totalMappedDives} Scuba Dives</span>
+          <span data-ds-list-label aria-live="polite">{totalSites} Sites &middot; {totalMappedDives} Scuba Dives</span>
         </div>
         <div class="flex-1 divide-y overflow-y-auto" style="border-color: var(--border);" data-ds-list>
           {sites.map((site) => (
@@ -383,12 +383,23 @@ const regions = regionOrder
           </div>
         `;
 
-        const marker = L.marker([site.lat, site.lng], { icon })
+        const marker = L.marker([site.lat, site.lng], {
+          icon,
+          keyboard: false,
+          title: `${site.name} (${site.diveCount} ${site.diveCount === 1 ? "dive" : "dives"})`,
+          alt: `${site.name} dive site`,
+        })
           .bindPopup(popupHtml)
           .on("click", () => setActiveRow(site.id));
         markerMap.set(site.id, marker);
         if (activeRegion === "all" || site.region === activeRegion) {
           marker.addTo(map);
+          const el = marker.getElement();
+          if (el) {
+            el.setAttribute("role", "presentation");
+            el.setAttribute("aria-hidden", "true");
+            el.setAttribute("tabindex", "-1");
+          }
         }
       });
 

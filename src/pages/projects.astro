@@ -71,8 +71,8 @@ const { summary } = siteData.github;
         <button
           type="button"
           data-cat="all"
-          class="cat-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
-          style="background-color: var(--accent); border-color: var(--accent); color: #ffffff;"
+          aria-pressed="true"
+          class="cat-filter filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
         >
           All ({curated.length})
         </button>
@@ -80,13 +80,14 @@ const { summary } = siteData.github;
           <button
             type="button"
             data-cat={cat}
-            class="cat-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
-            style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+            aria-pressed="false"
+            class="cat-filter filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
           >
             {cat}
           </button>
         ))}
       </div>
+      <div id="projectsFilterStatus" class="sr-only" aria-live="polite"></div>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" id="projectsGrid">
@@ -178,25 +179,26 @@ const { summary } = siteData.github;
       var buttons = Array.from(document.querySelectorAll(".cat-filter"));
       var entries = Array.from(document.querySelectorAll(".project-entry"));
 
+      var statusEl = document.getElementById("projectsFilterStatus");
+
       buttons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           var selected = btn.getAttribute("data-cat") || "all";
           buttons.forEach(function (b) {
             var match = b.getAttribute("data-cat") === selected;
-            if (match) {
-              b.style.backgroundColor = "var(--accent)";
-              b.style.borderColor = "var(--accent)";
-              b.style.color = "#ffffff";
-            } else {
-              b.style.backgroundColor = "var(--surface)";
-              b.style.borderColor = "var(--border)";
-              b.style.color = "var(--text-secondary)";
-            }
+            b.setAttribute("aria-pressed", String(match));
           });
+          var shown = 0;
           entries.forEach(function (entry) {
             var cat = entry.getAttribute("data-category");
-            entry.style.display = selected === "all" || cat === selected ? "" : "none";
+            var visible = selected === "all" || cat === selected;
+            entry.style.display = visible ? "" : "none";
+            if (visible) shown++;
           });
+          if (statusEl) {
+            statusEl.textContent =
+              "Showing " + shown + (shown === 1 ? " project" : " projects") + (selected === "all" ? "" : " in " + selected);
+          }
         });
       });
     })();

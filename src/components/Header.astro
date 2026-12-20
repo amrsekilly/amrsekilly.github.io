@@ -33,7 +33,7 @@ function isActive(href: string) {
     </a>
 
     <div class="flex items-center gap-1.5 sm:gap-2">
-      <nav aria-label="Primary navigation" class="hidden items-center gap-0.5 md:flex">
+      <nav aria-label="Primary" class="hidden items-center gap-0.5 md:flex">
         {navLinks.map((item) => {
           const active = isActive(item.href);
           return (
@@ -59,7 +59,6 @@ function isActive(href: string) {
       <button
         type="button"
         id="cmdTriggerBtn"
-        aria-label="Search site"
         class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-[12px] font-medium transition-colors hover:opacity-90"
         style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
       >
@@ -67,10 +66,11 @@ function isActive(href: string) {
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-3.5-3.5"></path>
         </svg>
-        <span class="hidden sm:inline">Search</span>
+        <span class="sr-only sm:not-sr-only">Search</span>
         <kbd
           class="font-mono-meta hidden rounded border px-1 py-[1px] text-[10px] sm:inline-block"
           style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+          aria-hidden="true"
         >
           ⌘K
         </kbd>
@@ -110,7 +110,7 @@ function isActive(href: string) {
 
   <nav
     id="mobileNav"
-    aria-label="Mobile navigation"
+    aria-label="Mobile"
     class="hidden border-t px-5 py-3 md:hidden"
     style="background-color: var(--surface); border-color: var(--border);"
   >
@@ -159,8 +159,13 @@ function isActive(href: string) {
     }
 
     function syncIcons() {
+      var dark = getActive() === "dark";
+      if (btn) {
+        btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+        btn.setAttribute("aria-pressed", String(dark));
+      }
       if (!sun || !moon) return;
-      if (getActive() === "dark") {
+      if (dark) {
         sun.classList.remove("hidden");
         moon.classList.add("hidden");
       } else {
@@ -194,6 +199,13 @@ function isActive(href: string) {
       menuBtn.addEventListener("click", function () {
         var isHidden = mobileNav.classList.toggle("hidden");
         menuBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !mobileNav.classList.contains("hidden")) {
+          mobileNav.classList.add("hidden");
+          menuBtn.setAttribute("aria-expanded", "false");
+          menuBtn.focus();
+        }
       });
     }
   })();

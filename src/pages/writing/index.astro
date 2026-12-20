@@ -34,8 +34,8 @@ const allTags = Array.from(
       <button
         type="button"
         data-tag="all"
-        class="tag-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
-        style="background-color: var(--accent); border-color: var(--accent); color: #ffffff;"
+        aria-pressed="true"
+        class="tag-filter filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
       >
         All ({posts.length})
       </button>
@@ -43,13 +43,14 @@ const allTags = Array.from(
         <button
           type="button"
           data-tag={tag}
-          class="tag-filter cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
-          style="background-color: var(--surface); border-color: var(--border); color: var(--text-secondary);"
+          aria-pressed="false"
+          class="tag-filter filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors"
         >
           {tag}
         </button>
       ))}
     </div>
+    <div id="writingFilterStatus" class="sr-only" aria-live="polite"></div>
   </section>
 
   <section class="card-surface p-5 sm:p-7">
@@ -75,20 +76,15 @@ const allTags = Array.from(
       var buttons = Array.from(document.querySelectorAll(".tag-filter"));
       var entries = Array.from(document.querySelectorAll(".post-entry"));
 
+      var statusEl = document.getElementById("writingFilterStatus");
+
       function setActive(selected) {
         buttons.forEach(function (btn) {
           var isMatch = btn.getAttribute("data-tag") === selected;
-          if (isMatch) {
-            btn.style.backgroundColor = "var(--accent)";
-            btn.style.borderColor = "var(--accent)";
-            btn.style.color = "#ffffff";
-          } else {
-            btn.style.backgroundColor = "var(--surface)";
-            btn.style.borderColor = "var(--border)";
-            btn.style.color = "var(--text-secondary)";
-          }
+          btn.setAttribute("aria-pressed", String(isMatch));
         });
 
+        var shown = 0;
         entries.forEach(function (entry) {
           var tags = [];
           try {
@@ -96,7 +92,12 @@ const allTags = Array.from(
           } catch (e) {}
           var visible = selected === "all" || tags.indexOf(selected) !== -1;
           entry.style.display = visible ? "" : "none";
+          if (visible) shown++;
         });
+        if (statusEl) {
+          statusEl.textContent =
+            "Showing " + shown + (shown === 1 ? " article" : " articles") + (selected === "all" ? "" : " tagged " + selected);
+        }
       }
 
       buttons.forEach(function (btn) {

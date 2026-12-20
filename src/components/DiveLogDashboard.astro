@@ -31,7 +31,7 @@ function fmtShortDate(iso: string | null) {
   id="oceanic-divelog"
   data-endpoint={endpoint}
   class="reveal reveal-3 mb-12 space-y-5"
-  aria-label="Oceanic+ Dive Log and Telemetry"
+  aria-labelledby="divelog-heading"
 >
   <!-- Section Header -->
   <div class="flex flex-wrap items-end justify-between gap-3">
@@ -48,7 +48,7 @@ function fmtShortDate(iso: string | null) {
           <span data-dl-sync-label>{divelog.computer} &middot; Full UDDF Synced</span>
         </span>
       </div>
-      <h2 class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
+      <h2 id="divelog-heading" class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
         Dive Log &amp; Depth Profile
       </h2>
     </div>
@@ -124,6 +124,7 @@ function fmtShortDate(iso: string | null) {
         </div>
         <div
           data-dl-tooltip
+          aria-live="polite"
           class="font-mono-meta min-h-[22px] rounded-md border px-2.5 py-0.5 text-[11px]"
           style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-secondary);"
         >
@@ -149,10 +150,11 @@ function fmtShortDate(iso: string | null) {
                 data-snorkel={m.snorkeling}
                 data-max-depth={m.maxDepthM}
                 data-minutes={m.minutes}
+                aria-pressed="false"
                 aria-label={`${m.label}: ${m.scuba} scuba, ${m.snorkeling} snorkeling, max ${m.maxDepthM}m`}
                 class="dl-month-bar group flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-1.5"
               >
-                <span class="font-mono-meta text-[10px] opacity-0 transition-opacity group-hover:opacity-100" style="color: var(--text-muted);">
+                <span class="font-mono-meta text-[10px] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" style="color: var(--text-muted);">
                   {m.total}
                 </span>
                 <div class="relative flex w-full max-w-[26px] flex-col justify-end overflow-hidden rounded-t-md" style={`height: ${pct}%; background-color: color-mix(in srgb, var(--ocean) 28%, var(--surface-subtle));`}>
@@ -255,11 +257,11 @@ function fmtShortDate(iso: string | null) {
       </div>
 
       <div class="flex items-center gap-2.5 self-start sm:self-center">
-        <span data-dl-count class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);"></span>
+        <span data-dl-count aria-live="polite" class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);"></span>
         <select
           data-dl-year
           aria-label="Filter by year"
-          class="font-mono-meta cursor-pointer rounded-lg border px-2.5 py-1.5 text-[12px] outline-none"
+          class="font-mono-meta cursor-pointer rounded-lg border px-2.5 py-1.5 text-[12px]"
           style="background-color: var(--surface-subtle); border-color: var(--border); color: var(--text-primary);"
         >
           <option value="all">All years</option>
@@ -272,14 +274,15 @@ function fmtShortDate(iso: string | null) {
 
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left text-[13px]">
+        <caption class="sr-only">Oceanic+ dive sessions logbook</caption>
         <thead>
           <tr class="border-b font-mono-meta text-[10.5px] uppercase tracking-[0.06em]" style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);">
-            <th class="px-4 py-2.5 font-medium sm:px-5">Date &amp; Time</th>
-            <th class="px-4 py-2.5 font-medium">Mode</th>
-            <th class="px-4 py-2.5 font-medium text-right">Max Depth</th>
-            <th class="px-4 py-2.5 font-medium text-right">Duration</th>
-            <th class="hidden px-4 py-2.5 font-medium text-right sm:table-cell">Min Temp</th>
-            <th class="hidden px-4 py-2.5 font-medium md:table-cell">Site &amp; Gas</th>
+            <th scope="col" class="px-4 py-2.5 font-medium sm:px-5">Date &amp; Time</th>
+            <th scope="col" class="px-4 py-2.5 font-medium">Mode</th>
+            <th scope="col" class="px-4 py-2.5 font-medium text-right">Max Depth</th>
+            <th scope="col" class="px-4 py-2.5 font-medium text-right">Duration</th>
+            <th scope="col" class="hidden px-4 py-2.5 font-medium text-right sm:table-cell">Min Temp</th>
+            <th scope="col" class="hidden px-4 py-2.5 font-medium md:table-cell">Site &amp; Gas</th>
           </tr>
         </thead>
         <tbody data-dl-rows></tbody>
@@ -387,9 +390,9 @@ function fmtShortDate(iso: string | null) {
         const yTemp = (t) => padT + (1 - (t - (minTemp - 0.5)) / (tSpan + 1)) * (h - padT - padB);
         const tPath = tempPts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${yTemp(p.temp).toFixed(1)}`).join(" ");
         tempSvg = `
-          <path d="${tPath}" fill="none" stroke="#ff6a26" stroke-width="1.6" stroke-opacity="0.82" stroke-linejoin="round" />
-          <text x="${w - 6}" y="${padT + 4}" text-anchor="end" fill="#ff6a26" font-size="9" font-family="JetBrains Mono, monospace">${Math.round(maxTemp)}°C</text>
-          <text x="${w - 6}" y="${h - padB}" text-anchor="end" fill="#ff6a26" font-size="9" font-family="JetBrains Mono, monospace">${Math.round(minTemp)}°C</text>
+          <path d="${tPath}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-opacity="0.9" stroke-linejoin="round" />
+          <text x="${w - 6}" y="${padT + 4}" text-anchor="end" fill="var(--accent)" font-size="9" font-family="JetBrains Mono, monospace">${Math.round(maxTemp)}°C</text>
+          <text x="${w - 6}" y="${h - padB}" text-anchor="end" fill="var(--accent)" font-size="9" font-family="JetBrains Mono, monospace">${Math.round(minTemp)}°C</text>
         `;
         tempLabel = Math.round(minTemp) === Math.round(maxTemp)
           ? `${Math.round(minTemp)}°C`
@@ -428,7 +431,7 @@ function fmtShortDate(iso: string | null) {
             <line x1="${padL}" y1="${y(midD).toFixed(1)}" x2="${w - padR}" y2="${y(midD).toFixed(1)}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
             <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="currentColor" stroke-opacity="0.12" />
 
-            ${showSafetyStop ? `<line x1="${padL}" y1="${stopY}" x2="${w - padR}" y2="${stopY}" stroke="#ff6a26" stroke-dasharray="4 4" stroke-opacity="0.6" /><text x="${padL + 6}" y="${Number(stopY) - 4}" fill="#ff6a26" font-size="8.5" font-family="JetBrains Mono, monospace">5m safety stop</text>` : ""}
+            ${showSafetyStop ? `<line x1="${padL}" y1="${stopY}" x2="${w - padR}" y2="${stopY}" stroke="var(--accent)" stroke-dasharray="4 4" stroke-opacity="0.65" /><text x="${padL + 6}" y="${Number(stopY) - 4}" fill="var(--accent)" font-size="8.5" font-family="JetBrains Mono, monospace">5m safety stop</text>` : ""}
 
             <path d="${area}" fill="url(#${gradId})" />
             <path d="${line}" fill="none" stroke="#3b9eff" stroke-width="2.2" stroke-linejoin="round" />
@@ -444,8 +447,8 @@ function fmtShortDate(iso: string | null) {
           </svg>
 
           <div class="flex flex-wrap items-center gap-4 font-mono-meta text-[10.5px]" style="color: var(--text-muted);">
-            <span class="inline-flex items-center gap-1.5"><span class="inline-block h-[2px] w-3" style="background-color: #3b9eff;"></span>Depth (m)</span>
-            ${tempPts.length >= 2 ? `<span class="inline-flex items-center gap-1.5"><span class="inline-block h-[2px] w-3" style="background-color: #ff6a26;"></span>Temp (°C)</span>` : ""}
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block h-[2px] w-3" style="background-color: var(--ocean);"></span>Depth (m)</span>
+            ${tempPts.length >= 2 ? `<span class="inline-flex items-center gap-1.5"><span class="inline-block h-[2px] w-3" style="background-color: var(--accent);"></span>Temp (°C)</span>` : ""}
           </div>
         </div>
       `;
@@ -488,23 +491,29 @@ function fmtShortDate(iso: string | null) {
               : "color: var(--text-secondary); background-color: var(--surface-subtle);";
             const depthColor = d.maxDepthM >= 30 ? "var(--accent)" : "var(--text-primary)";
 
-            let html = `
-              <tr class="border-b transition-colors hover:bg-[var(--surface-subtle)] ${hasProfile ? "cursor-pointer" : ""}" style="border-color: var(--border);" ${hasProfile ? `data-dl-toggle="${esc(d.id)}"` : ""}>
-                <td class="px-4 py-3 sm:px-5">
+            const safeId = String(d.id).replace(/[^a-zA-Z0-9]/g, "");
+            const dateCell = hasProfile
+              ? `<button type="button" data-dl-toggle="${esc(d.id)}" aria-expanded="${isOpen}" aria-controls="dl-profile-${safeId}" class="cursor-pointer rounded text-left">
                   <div class="font-medium" style="color: var(--text-primary);">${esc(fmtDate(d.date))}</div>
                   <div class="font-mono-meta text-[11px]" style="color: var(--text-muted);">${esc(fmtTime(d.time))}</div>
-                </td>
+                </button>`
+              : `<div class="font-medium" style="color: var(--text-primary);">${esc(fmtDate(d.date))}</div>
+                 <div class="font-mono-meta text-[11px]" style="color: var(--text-muted);">${esc(fmtTime(d.time))}</div>`;
+
+            let html = `
+              <tr class="border-b transition-colors hover:bg-[var(--surface-subtle)] ${hasProfile ? "cursor-pointer" : ""}" style="border-color: var(--border);" ${hasProfile ? `data-dl-row="${esc(d.id)}"` : ""}>
+                <td class="px-4 py-3 sm:px-5">${dateCell}</td>
                 <td class="px-4 py-3">
                   <span class="font-mono-meta rounded-full px-2 py-0.5 text-[10.5px] font-medium" style="${badgeStyle}">${esc(d.mode)}</span>
                 </td>
                 <td class="font-mono-meta px-4 py-3 text-right font-semibold" style="color: ${depthColor};">${Number(d.maxDepthM).toFixed(1)} m</td>
                 <td class="font-mono-meta px-4 py-3 text-right" style="color: var(--text-primary);">${esc(d.durationLabel)}</td>
                 <td class="font-mono-meta hidden px-4 py-3 text-right sm:table-cell" style="color: var(--text-secondary);">${d.minTempC !== null ? `${Math.round(d.minTempC)}&deg;C` : "&mdash;"}</td>
-                <td class="hidden px-4 py-3 md:table-cell text-[12px]" style="color: var(--text-secondary);">${esc(siteLabel)}${gasBadge}${hasProfile ? ` <span class="ml-1" style="color: var(--ocean);">${isOpen ? "&#9652;" : "&#9662;"}</span>` : ""}</td>
+                <td class="hidden px-4 py-3 md:table-cell text-[12px]" style="color: var(--text-secondary);">${esc(siteLabel)}${gasBadge}${hasProfile ? ` <span class="ml-1" aria-hidden="true" style="color: var(--ocean);">${isOpen ? "&#9652;" : "&#9662;"}</span>` : ""}</td>
               </tr>
             `;
             if (hasProfile && isOpen) {
-              html += `<tr class="border-b" style="border-color: var(--border); background-color: var(--surface-subtle);"><td colspan="6" class="px-4 py-4 sm:px-6">${buildProfilePanel(d)}</td></tr>`;
+              html += `<tr id="dl-profile-${safeId}" class="border-b" style="border-color: var(--border); background-color: var(--surface-subtle);"><td colspan="6" class="px-4 py-4 sm:px-6">${buildProfilePanel(d)}</td></tr>`;
             }
             return html;
           })
@@ -551,7 +560,10 @@ function fmtShortDate(iso: string | null) {
       activeYear = yearSelect.value || "all";
       activeMonth = null;
       if (monthChip) monthChip.hidden = true;
-      monthButtons.forEach((b) => b.classList.remove("is-active"));
+      monthButtons.forEach((b) => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
       visibleCount = 10;
       renderRows();
     });
@@ -576,11 +588,16 @@ function fmtShortDate(iso: string | null) {
           activeMonth = null;
           if (monthChip) monthChip.hidden = true;
           btn.classList.remove("is-active");
+          btn.setAttribute("aria-pressed", "false");
         } else {
           activeMonth = m;
           activeYear = "all";
           if (yearSelect) yearSelect.value = "all";
-          monthButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+          monthButtons.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
           if (monthChip) {
             monthChip.hidden = false;
             monthChip.textContent = `${label} ×`;
@@ -594,7 +611,10 @@ function fmtShortDate(iso: string | null) {
     monthChip?.addEventListener("click", () => {
       activeMonth = null;
       monthChip.hidden = true;
-      monthButtons.forEach((b) => b.classList.remove("is-active"));
+      monthButtons.forEach((b) => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
       visibleCount = 10;
       renderRows();
     });
@@ -605,11 +625,17 @@ function fmtShortDate(iso: string | null) {
     });
 
     rowsEl?.addEventListener("click", (e) => {
-      const tr = e.target.closest("[data-dl-toggle]");
-      if (!tr) return;
-      const id = tr.getAttribute("data-dl-toggle");
+      const btn = e.target.closest("[data-dl-toggle]");
+      const tr = btn ? null : e.target.closest("[data-dl-row]");
+      const id = btn?.getAttribute("data-dl-toggle") || tr?.getAttribute("data-dl-row");
+      if (!id) return;
+      const wasBtn = Boolean(btn);
       expandedId = expandedId === id ? null : id;
       renderRows();
+      if (wasBtn) {
+        const nextBtn = rowsEl.querySelector(`[data-dl-toggle="${CSS.escape(id)}"]`);
+        nextBtn?.focus();
+      }
     });
 
     renderRows();

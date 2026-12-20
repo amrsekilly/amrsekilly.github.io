@@ -81,6 +81,7 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
         >
           Copy link
         </button>
+        <span id="copyLinkStatus" class="sr-only" aria-live="polite"></span>
       </div>
     </div>
 
@@ -141,6 +142,7 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
                     href={`#${heading.slug}`}
                     data-toc-slug={heading.slug}
                     data-active={idx === 0 ? "true" : "false"}
+                    aria-current={idx === 0 ? "location" : undefined}
                     class="toc-link"
                   >
                     {heading.text}
@@ -153,7 +155,7 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
       </aside>
     </div>
 
-    <nav class="mt-14 grid max-w-[68ch] grid-cols-1 gap-3.5 border-t pt-8 sm:grid-cols-2" style="border-color: var(--border);" aria-label="Article navigation">
+    <nav class="mt-14 grid max-w-[68ch] grid-cols-1 gap-3.5 border-t pt-8 sm:grid-cols-2" style="border-color: var(--border);" aria-label="Article pagination">
       {olderPost ? (
         <a href={`/writing/${olderPost.id}/`} class="card-surface spotlight-card flex flex-col gap-1 p-4" style="text-decoration: none;">
           <span class="font-mono-meta text-[11px]" style="color: var(--accent);">&larr; Previous</span>
@@ -175,6 +177,8 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
     type="button"
     id="mobileProgressPill"
     aria-label="Scroll back to top"
+    aria-hidden="true"
+    tabindex="-1"
     class="fixed right-4 bottom-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 backdrop-blur-md transition-all duration-200 lg:hidden"
     style="background-color: var(--header-bg); border-color: var(--border-strong); box-shadow: var(--card-shadow-hover); opacity: 0; transform: translateY(10px); pointer-events: none;"
   >
@@ -200,16 +204,19 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
   <script is:inline define:vars={{ ringCircumference, miniCircumference }}>
     (function () {
       var btn = document.getElementById("copyLinkBtn");
+      var copyStatus = document.getElementById("copyLinkStatus");
       if (btn) {
         btn.addEventListener("click", function () {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(window.location.href).then(function () {
               btn.textContent = "Copied!";
+              if (copyStatus) copyStatus.textContent = "Article link copied to clipboard.";
               btn.style.color = "var(--accent)";
               btn.style.borderColor = "var(--accent)";
               btn.style.backgroundColor = "var(--accent-soft)";
               setTimeout(function () {
                 btn.textContent = "Copy link";
+                if (copyStatus) copyStatus.textContent = "";
                 btn.style.color = "var(--text-secondary)";
                 btn.style.borderColor = "var(--border)";
                 btn.style.backgroundColor = "var(--surface)";
@@ -277,6 +284,8 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
         tocLinks.forEach(function (link) {
           var isActive = link.getAttribute("data-toc-slug") === currentSlug;
           link.setAttribute("data-active", String(isActive));
+          if (isActive) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
         });
       }
 
@@ -313,6 +322,8 @@ const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
           mobilePill.style.opacity = showPill ? "1" : "0";
           mobilePill.style.transform = showPill ? "translateY(0)" : "translateY(10px)";
           mobilePill.style.pointerEvents = showPill ? "auto" : "none";
+          mobilePill.setAttribute("aria-hidden", String(!showPill));
+          mobilePill.setAttribute("tabindex", showPill ? "0" : "-1");
         }
 
         updateActiveHeading();

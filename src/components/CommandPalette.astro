@@ -74,10 +74,11 @@ const items: PaletteItem[] = [
   class="cmd-backdrop"
   role="dialog"
   aria-modal="true"
+  aria-hidden="true"
   aria-label="Quick navigation and search"
 >
   <div class="cmd-dialog">
-    <div class="flex items-center gap-3 border-b px-4 py-3.5" style="border-color: var(--border);">
+    <div class="flex items-center gap-3 border-b px-4 py-3.5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--accent)]" style="border-color: var(--border);">
       <svg class="h-4 w-4 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"></circle>
         <path d="m20 20-3.5-3.5"></path>
@@ -85,6 +86,11 @@ const items: PaletteItem[] = [
       <input
         id="cmdInput"
         type="text"
+        role="combobox"
+        aria-label="Search pages, articles, projects, and videos"
+        aria-expanded="true"
+        aria-controls="cmdResults"
+        aria-autocomplete="list"
         placeholder="Search pages, articles, projects, videos…"
         autocomplete="off"
         spellcheck="false"
@@ -94,12 +100,13 @@ const items: PaletteItem[] = [
       <kbd
         class="font-mono-meta hidden shrink-0 rounded border px-1.5 py-0.5 text-[10px] sm:inline-block"
         style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+        aria-hidden="true"
       >
         ESC
       </kbd>
     </div>
 
-    <div id="cmdResults" class="max-h-[55vh] overflow-y-auto p-2"></div>
+    <div id="cmdResults" role="listbox" aria-label="Search results" class="max-h-[55vh] overflow-y-auto p-2"></div>
 
     <div
       class="flex items-center justify-between border-t px-4 py-2 text-[11px]"
@@ -109,7 +116,7 @@ const items: PaletteItem[] = [
         <span><kbd class="font-mono-meta rounded border px-1 py-0.5" style="border-color: var(--border);">↑↓</kbd> Navigate</span>
         <span><kbd class="font-mono-meta rounded border px-1 py-0.5" style="border-color: var(--border);">↵</kbd> Open</span>
       </div>
-      <span class="font-mono-meta" id="cmdCount"></span>
+      <span class="font-mono-meta" id="cmdCount" aria-live="polite" aria-atomic="true"></span>
     </div>
   </div>
 </div>
@@ -132,6 +139,7 @@ const items: PaletteItem[] = [
 
     var filtered = [];
     var activeIndex = 0;
+    var lastFocused = null;
 
     function esc(str) {
       return String(str || "")
@@ -160,6 +168,7 @@ const items: PaletteItem[] = [
       }
 
       if (filtered.length === 0) {
+        input.removeAttribute("aria-activedescendant");
         resultsEl.innerHTML =
           '<div class="px-4 py-10 text-center text-[13.5px]" style="color: var(--text-muted);">No matches found for "' +
           esc(query) +
@@ -180,19 +189,23 @@ const items: PaletteItem[] = [
       var html = "";
       groups.forEach(function (group) {
         html +=
-          '<div class="px-2.5 pt-2.5 pb-1 font-mono-meta text-[10px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">' +
+          '<div role="presentation" class="px-2.5 pt-2.5 pb-1 font-mono-meta text-[10px] font-semibold uppercase tracking-[0.08em]" style="color: var(--text-muted);">' +
           esc(group) +
           "</div>";
         byGroup[group].forEach(function (entry) {
           var it = entry.item;
           var activeAttr = entry.idx === activeIndex ? "true" : "false";
           var badge = it.external
-            ? '<span class="font-mono-meta text-[10.5px]" style="color: var(--text-muted);">↗</span>'
+            ? '<span class="font-mono-meta text-[10.5px]" style="color: var(--text-muted);" aria-hidden="true">↗</span>'
             : it.action
             ? '<span class="font-mono-meta text-[10.5px]" style="color: var(--accent);">Run</span>'
-            : '<span class="font-mono-meta text-[10.5px]" style="color: var(--text-muted);">→</span>';
+            : '<span class="font-mono-meta text-[10.5px]" style="color: var(--text-muted);" aria-hidden="true">→</span>';
           html +=
-            '<button type="button" class="cmd-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors" data-idx="' +
+            '<button type="button" id="cmd-opt-' +
+            entry.idx +
+            '" role="option" aria-selected="' +
+            activeAttr +
+            '" class="cmd-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors" data-idx="' +
             entry.idx +
             '" data-active="' +
             activeAttr +
@@ -211,6 +224,7 @@ const items: PaletteItem[] = [
       });
 
       resultsEl.innerHTML = html;
+      input.setAttribute("aria-activedescendant", "cmd-opt-" + activeIndex);
       resultsEl.querySelectorAll(".cmd-item").forEach(function (btn) {
         btn.addEventListener("pointermove", function () {
           var idx = Number(btn.getAttribute("data-idx"));
@@ -229,8 +243,10 @@ const items: PaletteItem[] = [
       resultsEl.querySelectorAll(".cmd-item").forEach(function (btn) {
         var isActive = Number(btn.getAttribute("data-idx")) === activeIndex;
         btn.setAttribute("data-active", String(isActive));
-        if (isActive && btn.scrollIntoView) {
-          btn.scrollIntoView({ block: "nearest" });
+        btn.setAttribute("aria-selected", String(isActive));
+        if (isActive) {
+          input.setAttribute("aria-activedescendant", btn.id);
+          if (btn.scrollIntoView) btn.scrollIntoView({ block: "nearest" });
         }
       });
     }
@@ -262,7 +278,9 @@ const items: PaletteItem[] = [
     }
 
     function open() {
+      lastFocused = document.activeElement;
       backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
       input.value = "";
       render("");
       setTimeout(function () {
@@ -272,6 +290,11 @@ const items: PaletteItem[] = [
 
     function close() {
       backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        lastFocused.focus();
+      }
+      lastFocused = null;
     }
 
     window.addEventListener("amr:open-cmd", open);
@@ -287,6 +310,21 @@ const items: PaletteItem[] = [
       if (e.key === "Escape") {
         e.preventDefault();
         close();
+      } else if (e.key === "Tab") {
+        var focusables = Array.from(
+          backdrop.querySelectorAll('input, button:not([disabled]), a[href]')
+        );
+        if (focusables.length > 0) {
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         if (filtered.length > 0) {

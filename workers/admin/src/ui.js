@@ -613,6 +613,17 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           while (el && el.firstChild) el.removeChild(el.firstChild);
         }
 
+        function appendChildren(parent, node) {
+          if (node === null || node === undefined || node === false) return;
+          if (Array.isArray(node)) {
+            node.forEach(function (item) { appendChildren(parent, item); });
+          } else if (node instanceof Node) {
+            parent.appendChild(node);
+          } else {
+            parent.appendChild(document.createTextNode(String(node)));
+          }
+        }
+
         function h(tag, attrs, children) {
           var el = document.createElement(tag);
           if (attrs) {
@@ -630,14 +641,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
               }
             });
           }
-          if (children !== undefined && children !== null) {
-            var list = Array.isArray(children) ? children : [children];
-            list.forEach(function (child) {
-              if (child === null || child === undefined || child === false) return;
-              if (child instanceof Node) el.appendChild(child);
-              else el.appendChild(document.createTextNode(String(child)));
-            });
-          }
+          appendChildren(el, children);
           return el;
         }
 
@@ -843,7 +847,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
             }
           });
 
-          var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", height: "auto", role: "img", "aria-label": "Traffic trend chart showing pageviews and visits" }, svgChildren);
+          var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, style: "width:100%;height:auto;display:block;", role: "img", "aria-label": "Traffic trend chart showing pageviews and visits" }, svgChildren);
 
           return h("div", { class: "chart-wrap" }, [
             h("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;" }, [

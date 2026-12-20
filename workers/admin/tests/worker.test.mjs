@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openSession, randomHex, sealSession, timingSafeEqualStr } from "../src/crypto.js";
-import { normalizeRumData } from "../src/services.js";
+import { fetchHealth, normalizeRumData } from "../src/services.js";
+import { renderDashboardPage } from "../src/ui.js";
 import { createHandler } from "../src/worker.js";
 
 const SECRET = "unit-test-session-secret-32bytes-ok";
@@ -354,4 +355,43 @@ test("analytics normalizer converts microseconds to ms, -1 to null, and aggregat
   assert.equal(normalized.vitals[0].inpMs, null);
   assert.equal(normalized.vitals[0].cls, null);
   assert.equal(normalized.byReferer[0].label, "Direct / None");
+});
+
+test("fetchHealth uses service bindings for sibling workers and dashboard HTML avoids invalid SVG height", async () => {
+  const calls = [];
+  const env = makeEnv({
+    VOICE_MEMO_SERVICE: {
+      async fetch(url) {
+        calls.push({ binding: "VOICE_MEMO_SERVICE", url });
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      },
+    },
+    DIVELOG_SERVICE: {
+      async fetch(url) {
+        calls.push({ binding: "DIVELOG_SERVICE", url });
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      },
+    },
+  });
+
+  const health = await fetchHealth(env, async (url) => {
+    calls.push({ binding: "global", url });
+    return new Response(null, { status: 200 });
+  });
+
+  assert.equal(health.onlineCount, 3);
+  assert.equal(health.totalCount, 3);
+  assert.equal(calls.some((c) => c.binding === "VOICE_MEMO_SERVICE"), true);
+  assert.equal(calls.some((c) => c.binding === "DIVELOG_SERVICE"), true);
+  assert.equal(calls.some((c) => c.binding === "global" && c.url.includes("amrsekilly.com")), true);
+
+  const html = renderDashboardPage({
+    nonce: "nonce-test",
+    user: { login: "amrsekilly", name: "Amr", avatarUrl: "" },
+    csrfToken: "csrf-test",
+    config: { siteUrl: "https://amrsekilly.com" },
+  });
+  assert.equal(html.includes("function appendChildren("), true);
+  assert.equal(html.includes('height: "auto"'), false);
+  assert.equal(html.includes("width:100%;height:auto;display:block;"), true);
 });

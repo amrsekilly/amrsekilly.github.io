@@ -27,6 +27,16 @@
       "bucket_name": "amr-divelogs"
     }
   ],
+  "services": [
+    {
+      "binding": "VOICE_MEMO_SERVICE",
+      "service": "amr-voice-memo"
+    },
+    {
+      "binding": "DIVELOG_SERVICE",
+      "service": "amr-divelog"
+    }
+  ],
   "vars": {
     "ALLOWED_GITHUB_LOGIN": "amrsekilly",
     "ALLOWED_GITHUB_ID": "4142276",

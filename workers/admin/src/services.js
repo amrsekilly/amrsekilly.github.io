@@ -666,10 +666,14 @@ export async function setIssueState(ghToken, repo, issueNumber, state, fetchImpl
 
 /* ──────────────────────────── System Health ──────────────────────────── */
 
-async function probeService(label, url, method, fetchImpl) {
+async function probeService(label, url, method, fetchImpl, serviceBinding = null) {
   const start = Date.now();
   try {
-    const res = await fetchImpl(url, { method, redirect: "follow" });
+    const runner =
+      serviceBinding && typeof serviceBinding.fetch === "function"
+        ? (u, init) => serviceBinding.fetch(u, init)
+        : fetchImpl;
+    const res = await runner(url, { method, redirect: "follow" });
     return {
       label,
       url,
@@ -696,8 +700,8 @@ export async function fetchHealth(env, fetchImpl = fetch) {
 
   const [site, voiceMemo, divelog] = await Promise.all([
     probeService("amrsekilly.com", `${siteUrl}/`, "HEAD", fetchImpl),
-    probeService("Voice Memo Worker", `${vmUrl}/health`, "GET", fetchImpl),
-    probeService("Dive Log Worker", `${dlUrl}/health`, "GET", fetchImpl),
+    probeService("Voice Memo Worker", `${vmUrl}/health`, "GET", fetchImpl, env.VOICE_MEMO_SERVICE),
+    probeService("Dive Log Worker", `${dlUrl}/health`, "GET", fetchImpl, env.DIVELOG_SERVICE),
   ]);
 
   let divelogSummary = null;

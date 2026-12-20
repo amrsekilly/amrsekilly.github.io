@@ -150,6 +150,8 @@ export const RESOURCES: ResourceItem[] = [
 ];
 
 export interface UsesCategory {
+  id?: string;
+  accent?: "orange" | "ocean";
   title: string;
   subtitle: string;
   items: {
@@ -236,22 +238,60 @@ export const USES_CATEGORIES: UsesCategory[] = [
     ],
   },
   {
+    id: "diving-gear",
+    accent: "ocean",
     title: "Diving & Underwater Videography",
-    subtitle: "Off-screen kit in Dahab — ready to fill with your exact gear list",
+    subtitle: "My real Red Sea scuba & underwater filming kit in Dahab",
     items: [
       {
-        name: "Training Milestone",
-        detail: "Working toward PADI Divemaster certification in the Red Sea.",
+        name: "SCUBAPRO Seawing Nova & Jet Fins",
+        detail:
+          "Seawing Nova for relaxed reef dives and snorkeling; heavy-duty Jet Fins for Divemaster coursework, precision trim, and rescue missions.",
+        badge: "Fins",
       },
       {
-        name: "Camera & Housing",
-        detail: "Add your underwater camera, housing, lights, or filters here anytime.",
-        badge: "Editable slot",
+        name: "Tecline Wing & Backplate",
+        detail:
+          "Backplate and wing configuration for clean horizontal trim and modular stability across reef and deep wall dives.",
+        badge: "Buoyancy",
       },
       {
-        name: "Dive Computer & Kit",
-        detail: "Add your BCD, regulator, fins, and dive computer details here anytime.",
-        badge: "Editable slot",
+        name: "Tecline Regulator",
+        detail:
+          "Primary Tecline regulator rig supporting Air 21% and Nitrox 29–32% profiles around Dahab and offshore Red Sea reefs.",
+        badge: "Regulator",
+      },
+      {
+        name: "xDEEP Radical Mask (Black)",
+        detail:
+          "Low-volume frameless black silicone mask built for a wide field of view and effortless clearing.",
+        badge: "Mask",
+      },
+      {
+        name: "Insta360 X5 & GoPro HERO10 Black",
+        detail:
+          "Dual underwater filming setup—360° storytelling with the Insta360 X5 alongside classic action footage on the GoPro HERO10 Black.",
+        badge: "Cameras",
+      },
+      {
+        name: "Rash Guard & Swim Shorts",
+        detail:
+          "Not a wetsuit fan—warm Red Sea waters mean a rash guard and swim shorts are my default exposure kit.",
+        badge: "No Wetsuit",
+      },
+      {
+        name: "Apple Watch + Oceanic+",
+        detail:
+          "Wrist dive computer logging 107+ Red Sea scuba dives with live depth and temperature telemetry synced to my logbook.",
+        url: "/off-screen/",
+        badge: "Dive Computer",
+      },
+      {
+        name: "PADI Divemaster Track",
+        detail:
+          "Training along the Dahab reefs with 73+ hours underwater across 21 Red Sea dive sites.",
+        url: "/off-screen/",
+        badge: "Milestone",
       },
     ],
   },

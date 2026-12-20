@@ -1,5 +1,6 @@
 ---
 title: "Succinct/concise syntax for optional object keys in ES6"
+seoTitle: "Optional Object Keys in ES6 — Amr Elsekilly"
 description: "Did you ever need to type a condition to add a new key to your JS object? This article has a clean ES6 shortcut for you."
 pubDate: 2021-03-06
 heroImage: "/images/writing/optional-object-properties/js.jpeg"

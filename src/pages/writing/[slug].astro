@@ -23,14 +23,50 @@ const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const readingMinutes = estimateReadingMinutes(post.body);
 const readingTime = estimateReadingTime(post.body);
+const wordCount = (post.body || "").trim().split(/\s+/).filter(Boolean).length;
+const canonicalArticleUrl = new URL(`/writing/${post.id}/`, Astro.site ?? "https://amrsekilly.com").toString();
+const articleImageUrl = new URL(post.data.heroImage || "/images/og-default.png", Astro.site ?? "https://amrsekilly.com").toString();
+const pageTitle = post.data.seoTitle
+  ? post.data.seoTitle
+  : post.data.title.length > 55
+  ? post.data.title
+  : `${post.data.title} — Amr Elsekilly`;
+const blogPostingSchema: Record<string, unknown> = {
+  "@type": "BlogPosting",
+  "@id": `${canonicalArticleUrl}#article`,
+  headline: post.data.title,
+  description: post.data.description,
+  image: [articleImageUrl],
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  inLanguage: post.data.lang === "ar" ? "ar" : "en-US",
+  wordCount,
+  keywords: post.data.tags.join(", "),
+  author: { "@id": "https://amrsekilly.com/#person" },
+  publisher: { "@id": "https://amrsekilly.com/#person" },
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": canonicalArticleUrl,
+  },
+};
 const ringCircumference = 2 * Math.PI * 14; // r = 14 -> ~87.96
 const miniCircumference = 2 * Math.PI * 8; // r = 8 -> ~50.27
 ---
 <BaseLayout
-  title={`${post.data.title} — Amr Elsekilly`}
+  title={pageTitle}
   description={post.data.description}
-  image={post.data.heroImage || "/images/avatar.jpg"}
+  image={post.data.heroImage || "/images/og-default.png"}
+  imageAlt={post.data.title}
   type="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
+  tags={post.data.tags}
+  breadcrumbs={[
+    { name: "Home", url: "https://amrsekilly.com/" },
+    { name: "Writing", url: "https://amrsekilly.com/writing/" },
+    { name: post.data.title, url: canonicalArticleUrl },
+  ]}
+  jsonLd={[blogPostingSchema]}
 >
   <!-- Top Sticky Reading Progress Bar -->
   <div

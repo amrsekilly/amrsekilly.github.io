@@ -1,5 +1,6 @@
 ---
 title: "Leveraging React Helmet to Boost the SEO Score for Your React Single Page Applications"
+seoTitle: "Boost React SPA SEO with React Helmet — Amr Elsekilly"
 description: "How to manage document head tags, canonical URLs, Open Graph, and Twitter Card metadata in React SPAs using React Helmet."
 pubDate: 2023-06-14
 heroImage: "/images/writing/react-helmet-seo/main.png"

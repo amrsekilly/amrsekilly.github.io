@@ -2,7 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BrandLogo from "../components/BrandLogo.astro";
 ---
-<BaseLayout title="Page Not Found — Amr Elsekilly">
+<BaseLayout
+  title="Page Not Found — Amr Elsekilly"
+  description="The requested page could not be found on amrsekilly.com. Browse writing, projects, or jump anywhere with Quick Search."
+  noindex={true}
+>
   <section class="reveal reveal-1 mx-auto my-12 max-w-lg">
     <div class="card-surface spotlight-card flex flex-col items-center p-10 text-center">
       <div

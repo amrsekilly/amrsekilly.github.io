@@ -4,29 +4,116 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 import Analytics from "../components/Analytics.astro";
+import { SITE_META } from "../data/curated";
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   type?: "website" | "article";
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  tags?: string[];
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown>[];
 }
+
+const siteOrigin = Astro.site ?? new URL("https://amrsekilly.com");
 
 const {
   title = "Amr Elsekilly — Engineering Manager, Builder & Writer",
-  description = "Engineering Manager at Procore Technologies leading enterprise data, reporting, and analytics pods. Exploring practical AI workflows, open source, and life underwater in Dahab.",
-  image = "/images/avatar.jpg",
+  description = "Engineering Manager at Procore Technologies leading enterprise analytics pods, building practical AI workflows, and diving in Dahab, Egypt.",
+  image = "/images/og-default.png",
+  imageAlt = "Amr Elsekilly — Engineering Manager, Builder & Writer",
   type = "website",
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+  tags = [],
+  breadcrumbs = [],
+  jsonLd = [],
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://amrsekilly.com");
-const ogImageURL = new URL(image, Astro.site ?? "https://amrsekilly.com");
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
+const ogImageURL = new URL(image, siteOrigin);
+const isDefaultOg = image === "/images/og-default.png";
+const robotsContent = noindex
+  ? "noindex, follow"
+  : "index, follow, max-image-preview:large, max-snippet:-1";
+
+const personNode: Record<string, unknown> = {
+  "@type": "Person",
+  "@id": "https://amrsekilly.com/#person",
+  name: SITE_META.name,
+  url: "https://amrsekilly.com/",
+  image: new URL("/images/avatar.jpg", siteOrigin).toString(),
+  jobTitle: "Engineering Manager",
+  worksFor: {
+    "@type": "Organization",
+    name: "Procore Technologies",
+  },
+  homeLocation: {
+    "@type": "Place",
+    name: "Dahab, South Sinai, Egypt",
+  },
+  sameAs: [SITE_META.github, SITE_META.linkedin, SITE_META.youtube],
+  knowsAbout: [
+    "Engineering Management",
+    "Frontend Architecture",
+    "React",
+    "Enterprise Analytics",
+    "AI Developer Workflows",
+    "Web Accessibility",
+    "Scuba Diving",
+  ],
+};
+
+const websiteNode: Record<string, unknown> = {
+  "@type": "WebSite",
+  "@id": "https://amrsekilly.com/#website",
+  url: "https://amrsekilly.com/",
+  name: SITE_META.name,
+  publisher: { "@id": "https://amrsekilly.com/#person" },
+  inLanguage: "en-US",
+};
+
+const graph: Record<string, unknown>[] = [personNode, websiteNode];
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  });
+}
+
+for (const node of jsonLd) {
+  graph.push(node);
+}
+
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": graph,
+});
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href={canonicalURL} />
@@ -39,15 +126,46 @@ const ogImageURL = new URL(image, Astro.site ?? "https://amrsekilly.com");
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={SITE_META.name} />
+    <meta name="robots" content={robotsContent} />
+
+    <meta property="og:site_name" content={SITE_META.name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {isDefaultOg && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/png" />
+      </>
+    )}
+    {type === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {type === "article" && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {type === "article" && (
+      <meta property="article:author" content="https://amrsekilly.com/" />
+    )}
+    {type === "article" && tags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    {!noindex && (
+      <script type="application/ld+json" set:html={structuredData}></script>
+    )}
 
     <script is:inline>
       (function () {

@@ -9,6 +9,10 @@ const videos = siteData.videos || [];
 <BaseLayout
   title="Videos — Amr Elsekilly"
   description="YouTube videos covering frontend engineering, career advice, AWS certifications, and developer growth."
+  breadcrumbs={[
+    { name: "Home", url: "https://amrsekilly.com/" },
+    { name: "Videos", url: "https://amrsekilly.com/videos/" },
+  ]}
 >
   <section class="reveal reveal-1 mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
     <div class="space-y-2.5">

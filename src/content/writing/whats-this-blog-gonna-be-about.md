@@ -1,6 +1,6 @@
 ---
 title: "What's this blog gonna be about?"
-description: "I started by creating my YouTube channel and getting involved with the tech community in Egypt and the Middle East through mentorship, talks, and remote work reflections."
+description: "How I started my YouTube channel and got involved with the tech community across Egypt and the Middle East through mentorship and remote work."
 pubDate: 2020-06-20
 heroImage: "/images/writing/whats-this-blog-gonna-be-about/Zamalek.JPG"
 tags: ["Community", "Remote Work", "Personal"]

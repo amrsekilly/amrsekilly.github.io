@@ -1,0 +1,34 @@
+# Amr Elsekilly
+
+> Engineering Manager at Procore Technologies leading enterprise data, reporting, and analytics pods. Based in Dahab, South Sinai, Egypt — building practical AI developer workflows, open-source tooling, and PADI Divemaster training underwater in the Red Sea.
+
+## Core Pages
+
+- [Home](https://amrsekilly.com/): Overview, GitHub engineering footprint sparkline, leadership impact, Life in Dahab, featured work, and latest writing & videos.
+- [Writing](https://amrsekilly.com/writing/): Articles and guides on frontend engineering, React, terminal productivity, JavaScript, and remote work.
+- [Projects & AI Workflows](https://amrsekilly.com/projects/): Open-source repositories, reusable AI agent skills, dotfiles, and interactive GitHub footprint dashboard.
+- [Videos](https://amrsekilly.com/videos/): YouTube channel feed from @AmrSekilly covering frontend engineering, AWS certifications, and career growth.
+- [Developer Resources](https://amrsekilly.com/resources/): Free LaTeX resume template, 33 JS Concepts in Arabic, Unix & Bash course, dotfiles, and AI skills.
+- [Uses](https://amrsekilly.com/uses/): Workstation hardware (MacBook Pro 14" M1 Pro), terminal & AI workflow setup, and real Red Sea scuba & underwater filming kit.
+- [Now](https://amrsekilly.com/now/): Current focus across engineering leadership, AI workflows, writing, and life in Dahab.
+- [Off-Screen & Diving](https://amrsekilly.com/off-screen/): Red Sea satellite dive sites map (21 sites), Oceanic+ dive log telemetry (107 scuba dives, 73h underwater), 6 PADI & EFR certifications + Divemaster in progress, and underwater gallery.
+- [AMA & Contact](https://amrsekilly.com/ama/): Public GitHub AMA, YouTube topic votes, portfolio reviews, and browser voice memo recorder.
+
+## Selected Writing
+
+- [Leveraging React Helmet to Boost the SEO Score for Your React Single Page Applications](https://amrsekilly.com/writing/react-helmet-seo/)
+- [My Desk Setup](https://amrsekilly.com/writing/my-desk-setup/)
+- [Sending asynchronous requests after leaving a page](https://amrsekilly.com/writing/sendbeacon-on-page-unload/)
+- [Succinct/concise syntax for optional object keys in ES6](https://amrsekilly.com/writing/optional-object-properties/)
+- [TMux saving the day in 2020 [A Step-By-Step Guide]](https://amrsekilly.com/writing/tmux-getting-started/)
+- [What's this blog gonna be about?](https://amrsekilly.com/writing/whats-this-blog-gonna-be-about/)
+
+## Open Source & Profiles
+
+- GitHub: https://github.com/amrsekilly
+- AI Agent Skills: https://github.com/amrsekilly/skills (includes `macos-terminal-setup` and `accessibility-audit-fix`)
+- Dotfiles: https://github.com/amrsekilly/dotfiles
+- LinkedIn: https://www.linkedin.com/in/amrsekilly/
+- YouTube: https://www.youtube.com/@AmrSekilly
+- RSS Feed: https://amrsekilly.com/rss.xml
+- Sitemap: https://amrsekilly.com/sitemap-index.xml

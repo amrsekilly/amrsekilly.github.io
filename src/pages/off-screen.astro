@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import DiveSitesMap from "../components/DiveSitesMap.astro";
+import DiveCertifications from "../components/DiveCertifications.astro";
 import DiveLogDashboard from "../components/DiveLogDashboard.astro";
 import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
 ---
@@ -35,7 +36,7 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
         PADI Divemaster
       </div>
       <p class="mt-1 text-[13px]" style="color: var(--text-secondary);">
-        In training along the Dahab reefs.
+        6 PADI &amp; EFR certs earned &middot; <a href="#certifications" class="link-accent">View credentials &rarr;</a>
       </p>
     </div>
 
@@ -74,6 +75,9 @@ import { DIVING_GALLERY_SLOTS, SITE_META } from "../data/curated";
 
   <!-- Interactive Red Sea Dive Sites Map -->
   <DiveSitesMap />
+
+  <!-- PADI & EFR Certifications -->
+  <DiveCertifications />
 
   <!-- Curated Editorial Bento Gallery -->
   <section class="reveal reveal-3 mb-14">

@@ -1,0 +1,279 @@
+---
+import { DIVE_CERTIFICATIONS, DIVE_CERTIFICATION_IN_PROGRESS } from "../data/curated";
+import divelog from "../data/divelog.json";
+
+const getTierColor = (tier: "blue" | "gold" | "efr") => {
+  if (tier === "gold") return "var(--cert-gold)";
+  if (tier === "efr") return "var(--cert-efr)";
+  return "var(--ocean)";
+};
+
+const getTierStripe = (tier: "blue" | "gold" | "efr") => {
+  if (tier === "gold") return "background: linear-gradient(90deg, var(--cert-gold-bar), transparent);";
+  if (tier === "efr") return "background: linear-gradient(90deg, var(--cert-efr), #0097c4, transparent);";
+  return "background: linear-gradient(90deg, var(--ocean), transparent);";
+};
+---
+
+<section id="certifications" class="certs-section reveal reveal-3 mb-14 scroll-mt-24">
+  <!-- Header -->
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div class="space-y-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.08em]"
+          style="color: var(--ocean);"
+        >
+          PADI &amp; EFR Credentials
+        </span>
+        <span
+          class="pill-tag font-mono-meta text-[10.5px]"
+          style="color: var(--text-secondary);"
+        >
+          {DIVE_CERTIFICATIONS.length} Certified &middot; 1 In Progress
+        </span>
+      </div>
+      <h2 class="text-[1.25rem] font-semibold tracking-tight" style="color: var(--text-primary);">
+        Diving Certifications
+      </h2>
+    </div>
+
+    <span class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
+      Orca Dive Dahab &middot; Red Sea
+    </span>
+  </div>
+
+  <!-- Horizontal Progression Ladder -->
+  <div class="card-surface mb-5 p-4 sm:p-5" aria-label="Diving certification progression">
+    <ol class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+      {DIVE_CERTIFICATIONS.map((cert) => (
+        <li
+          class="relative flex items-center gap-2.5 rounded-lg border px-3 py-2.5"
+          style="background-color: var(--surface-subtle); border-color: var(--border);"
+        >
+          <span
+            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+            style={`background-color: ${getTierColor(cert.tier)};`}
+            aria-hidden="true"
+          >
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+          <div class="min-w-0 leading-tight">
+            <div class="truncate text-[12px] font-semibold" style="color: var(--text-primary);">
+              {cert.shortLabel}
+            </div>
+            <div class="font-mono-meta truncate text-[10.5px]" style="color: var(--text-muted);">
+              {cert.shortDate}
+            </div>
+          </div>
+        </li>
+      ))}
+
+      <!-- Active 7th Step: Divemaster -->
+      <li
+        class="relative col-span-2 flex items-center gap-2.5 rounded-lg border px-3 py-2.5 sm:col-span-2 lg:col-span-1"
+        style="background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 38%, transparent);"
+      >
+        <span class="relative flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+          <span
+            class="cert-pulse absolute inline-flex h-3.5 w-3.5 rounded-full opacity-55"
+            style="background-color: var(--accent);"
+          ></span>
+          <span
+            class="relative inline-flex h-2.5 w-2.5 rounded-full"
+            style="background-color: var(--accent);"
+          ></span>
+        </span>
+        <div class="min-w-0 leading-tight">
+          <div class="truncate text-[12px] font-semibold" style="color: var(--text-primary);">
+            Divemaster
+          </div>
+          <div class="font-mono-meta truncate text-[10.5px] font-medium" style="color: var(--accent);">
+            In Progress
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <!-- 6 Completed Credential Cards -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {DIVE_CERTIFICATIONS.map((cert) => (
+      <article class="card-surface spotlight-card relative flex flex-col justify-between gap-4 overflow-hidden p-5">
+        <div
+          class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+          style={getTierStripe(cert.tier)}
+          aria-hidden="true"
+        ></div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span
+              class="font-mono-meta text-[10.5px] font-semibold uppercase tracking-[0.07em]"
+              style={`color: ${getTierColor(cert.tier)};`}
+            >
+              {cert.agency} &middot; {cert.category}
+            </span>
+            <span class="pill-tag font-mono-meta text-[10px]">
+              {cert.standardOrNote}
+            </span>
+          </div>
+
+          <div>
+            <h3 class="text-[15.5px] font-semibold tracking-tight" style="color: var(--text-primary);">
+              {cert.title}
+            </h3>
+            {cert.editionTag && (
+              <span
+                class="font-mono-meta mt-1.5 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium"
+                style={`color: ${getTierColor(cert.tier)}; border-color: color-mix(in srgb, ${getTierColor(cert.tier)} 32%, transparent); background-color: color-mix(in srgb, ${getTierColor(cert.tier)} 10%, transparent);`}
+              >
+                {cert.editionTag}
+              </span>
+            )}
+            <p class="mt-2 text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+              {cert.detail}
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="font-mono-meta flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-[11px]"
+          style="border-color: var(--border); color: var(--text-muted);"
+        >
+          <span>{cert.dateLabel}</span>
+          <span>{cert.diveCenter ?? "Red Sea, Egypt"}</span>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <!-- Active Pro-Track Feature Card -->
+  <article class="card-surface spotlight-card relative mt-4 overflow-hidden p-5 sm:p-6">
+    <div
+      class="pointer-events-none absolute top-0 left-0 right-0 h-[3px]"
+      style="background: linear-gradient(90deg, var(--accent), transparent);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center" aria-hidden="true">
+            <span
+              class="cert-pulse absolute inline-flex h-2.5 w-2.5 rounded-full opacity-60"
+              style="background-color: var(--accent);"
+            ></span>
+            <span
+              class="relative inline-flex h-2 w-2 rounded-full"
+              style="background-color: var(--accent);"
+            ></span>
+          </span>
+          <span
+            class="font-mono-meta text-[10.5px] font-semibold uppercase tracking-[0.07em]"
+            style="color: var(--accent);"
+          >
+            {DIVE_CERTIFICATION_IN_PROGRESS.agency} &middot; {DIVE_CERTIFICATION_IN_PROGRESS.category}
+          </span>
+          <span
+            class="font-mono-meta rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+            style="background-color: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent);"
+          >
+            {DIVE_CERTIFICATION_IN_PROGRESS.status}
+          </span>
+        </div>
+
+        <h3 class="text-[17px] font-bold tracking-tight" style="color: var(--text-primary);">
+          {DIVE_CERTIFICATION_IN_PROGRESS.title}
+        </h3>
+        <p class="max-w-2xl text-[13.5px] leading-relaxed" style="color: var(--text-secondary);">
+          {DIVE_CERTIFICATION_IN_PROGRESS.detail}
+        </p>
+        <p class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);">
+          {DIVE_CERTIFICATION_IN_PROGRESS.startedLabel} &middot; {DIVE_CERTIFICATION_IN_PROGRESS.diveCenter}
+        </p>
+      </div>
+
+      <div class="grid shrink-0 grid-cols-3 gap-2.5">
+        <div
+          class="rounded-lg border px-3 py-2.5 text-center"
+          style="background-color: var(--surface-subtle); border-color: var(--border);"
+        >
+          <div class="font-mono-meta text-[16px] font-bold" style="color: var(--text-primary);">
+            {divelog.summary.scubaDives}
+          </div>
+          <div class="font-mono-meta mt-0.5 text-[10px] uppercase tracking-[0.05em]" style="color: var(--text-muted);">
+            Scuba Dives
+          </div>
+        </div>
+        <div
+          class="rounded-lg border px-3 py-2.5 text-center"
+          style="background-color: var(--surface-subtle); border-color: var(--border);"
+        >
+          <div class="font-mono-meta text-[16px] font-bold" style="color: var(--text-primary);">
+            {divelog.summary.totalHoursUnderwater}h
+          </div>
+          <div class="font-mono-meta mt-0.5 text-[10px] uppercase tracking-[0.05em]" style="color: var(--text-muted);">
+            Underwater
+          </div>
+        </div>
+        <div
+          class="rounded-lg border px-3 py-2.5 text-center"
+          style="background-color: var(--surface-subtle); border-color: var(--border);"
+        >
+          <div class="font-mono-meta text-[16px] font-bold" style="color: var(--text-primary);">
+            {divelog.summary.maxScubaDepthM} m
+          </div>
+          <div class="font-mono-meta mt-0.5 text-[10px] uppercase tracking-[0.05em]" style="color: var(--text-muted);">
+            Max Depth
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<style>
+  .certs-section {
+    --cert-gold: #9a7424;
+    --cert-gold-bar: #c8a45d;
+    --cert-efr: #c42e52;
+  }
+
+  :global(:root[data-theme="dark"]) .certs-section {
+    --cert-gold: #d8b56c;
+    --cert-gold-bar: #c8a45d;
+    --cert-efr: #f06080;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .certs-section {
+      --cert-gold: #d8b56c;
+      --cert-gold-bar: #c8a45d;
+      --cert-efr: #f06080;
+    }
+  }
+
+  .cert-pulse {
+    animation: certPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes certPulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.65;
+    }
+    50% {
+      transform: scale(1.45);
+      opacity: 0.15;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cert-pulse {
+      animation: none;
+    }
+  }
+</style>

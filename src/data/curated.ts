@@ -289,8 +289,8 @@ export const USES_CATEGORIES: UsesCategory[] = [
       {
         name: "PADI Divemaster Track",
         detail:
-          "Training along the Dahab reefs with 73+ hours underwater across 21 Red Sea dive sites.",
-        url: "/off-screen/",
+          "6 PADI & EFR certifications earned (through Rescue & Deep Diver); Divemaster in progress at Orca Dive Dahab.",
+        url: "/off-screen/#certifications",
         badge: "Milestone",
       },
     ],
@@ -410,3 +410,118 @@ export const DIVING_GALLERY_SLOTS: DivingGallerySlot[] = [
     objectPosition: "50% 46%",
   },
 ];
+
+export interface DiveCertification {
+  id: string;
+  shortLabel: string;
+  title: string;
+  agency: "PADI" | "EFR";
+  category: string;
+  dateLabel: string;
+  shortDate: string;
+  standardOrNote: string;
+  editionTag?: string;
+  diveCenter?: string;
+  detail: string;
+  tier: "blue" | "gold" | "efr";
+}
+
+export interface DiveCertificationInProgress {
+  title: string;
+  agency: "PADI";
+  category: string;
+  startedLabel: string;
+  diveCenter: string;
+  detail: string;
+  status: string;
+}
+
+export const DIVE_CERTIFICATIONS: DiveCertification[] = [
+  {
+    id: "open-water",
+    shortLabel: "OW",
+    title: "Open Water Diver",
+    agency: "PADI",
+    category: "Core",
+    dateLabel: "May 25, 2024",
+    shortDate: "May '24",
+    standardOrNote: "ISO 24801-2",
+    detail: "Autonomous open water scuba certification—the foundation of my Red Sea diving journey.",
+    tier: "blue",
+  },
+  {
+    id: "advanced-open-water",
+    shortLabel: "AOW",
+    title: "Advanced Open Water Diver",
+    agency: "PADI",
+    category: "Core",
+    dateLabel: "Jun 5, 2024",
+    shortDate: "Jun '24",
+    standardOrNote: "Adventure Dives",
+    editionTag: "Shark Limited Ed.",
+    detail: "Expanded underwater navigation, buoyancy control, and deeper reef diving experience.",
+    tier: "blue",
+  },
+  {
+    id: "enriched-air",
+    shortLabel: "Nitrox",
+    title: "Enriched Air (Nitrox) Diver",
+    agency: "PADI",
+    category: "Specialty",
+    dateLabel: "Jun 6, 2024",
+    shortDate: "Jun '24",
+    standardOrNote: "Max 40% O₂ · ISO 11107",
+    detail: "Enriched Air Nitrox gas analysis and no-decompression planning for longer bottom times.",
+    tier: "blue",
+  },
+  {
+    id: "efr-primary-secondary",
+    shortLabel: "EFR",
+    title: "EFR Primary & Secondary Care",
+    agency: "EFR",
+    category: "CPR & First Aid",
+    dateLabel: "Aug 17, 2024",
+    shortDate: "Aug '24",
+    standardOrNote: "Adult CPR / 1st Aid",
+    diveCenter: "Orca Dive Dahab",
+    detail: "Emergency First Response life-saving primary care (CPR) and secondary first-aid training.",
+    tier: "efr",
+  },
+  {
+    id: "rescue-diver",
+    shortLabel: "Rescue",
+    title: "Rescue Diver",
+    agency: "PADI",
+    category: "Core Rescue",
+    dateLabel: "Aug 22, 2024",
+    shortDate: "Aug '24",
+    standardOrNote: "Gold eCard",
+    editionTag: "PADI 60th Ed.",
+    diveCenter: "Orca Dive Dahab",
+    detail: "Self-rescue, diver stress recognition, search patterns, and underwater emergency management.",
+    tier: "gold",
+  },
+  {
+    id: "deep-diver",
+    shortLabel: "Deep",
+    title: "Deep Diver",
+    agency: "PADI",
+    category: "Specialty",
+    dateLabel: "Jun 30, 2025",
+    shortDate: "Jun '25",
+    standardOrNote: "Gold eCard · 40 m",
+    diveCenter: "Orca Dive Dahab",
+    detail: "Deep recreational diving procedures, gas management, and wall dives down to 40 meters.",
+    tier: "gold",
+  },
+];
+
+export const DIVE_CERTIFICATION_IN_PROGRESS: DiveCertificationInProgress = {
+  title: "PADI Divemaster",
+  agency: "PADI",
+  category: "Pro / Leadership Track",
+  startedLabel: "Started Jul 1, 2025",
+  diveCenter: "Orca Dive Dahab, South Sinai",
+  detail: "Active PADI Divemaster eLearning alongside reef guiding, dive supervision, and rescue workshops in Dahab.",
+  status: "In Progress",
+};

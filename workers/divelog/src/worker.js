@@ -2,6 +2,37 @@ const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const SEED_URL = "https://amrsekilly.com/divelog.json";
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+const KNOWN_SITES = [
+  // Dahab
+  { id: "blue-hole", name: "Blue Hole", region: "Dahab", lat: 28.5732, lng: 34.5385, radiusKm: 0.7, highlight: "40 m iconic wall, Saddle & Nitrox dives", zoom: 13 },
+  { id: "coral-garden-canyon", name: "Coral Garden / The Canyon", region: "Dahab", lat: 28.5546, lng: 34.5212, radiusKm: 0.8, highlight: "Lagoon entry & coral canyon fissures", zoom: 13 },
+  { id: "lighthouse-reef", name: "Lighthouse Reef", region: "Dahab", lat: 28.499, lng: 34.5193, radiusKm: 0.24, highlight: "Home reef · PADI Divemaster training & shore dives", zoom: 14 },
+  { id: "mashraba-reef", name: "Mashraba Reef", region: "Dahab", lat: 28.4963, lng: 34.5166, radiusKm: 0.45, highlight: "40 m deep drop-off & evening night dives", zoom: 14 },
+  { id: "the-islands", name: "The Islands", region: "Dahab", lat: 28.4773, lng: 34.5127, radiusKm: 0.8, highlight: "Coral labyrinth & sunlit sandy pools", zoom: 13 },
+  { id: "three-pools", name: "Three Pools", region: "Dahab", lat: 28.4384, lng: 34.4626, radiusKm: 0.8, highlight: "Three interconnected sandy coral lagoons", zoom: 13 },
+  { id: "the-caves", name: "The Caves (Umm Sid)", region: "Dahab", lat: 28.4183, lng: 34.4577, radiusKm: 0.9, highlight: "Dramatic cavern overhangs in southern Dahab", zoom: 13 },
+
+  // Sharm & Ras Mohamed
+  { id: "straits-of-tiran", name: "Straits of Tiran", region: "Sharm & Ras Mohamed", lat: 27.9992, lng: 34.4785, radiusKm: 2.5, highlight: "Jackson & Gordon Reefs · Sinai drift walls", zoom: 11 },
+  { id: "sharm-reefs", name: "Sharm El Sheikh Reefs", region: "Sharm & Ras Mohamed", lat: 27.836, lng: 34.287, radiusKm: 4.5, highlight: "Ras Umm Sid, Temple & local reef walls", zoom: 11 },
+  { id: "ras-mohamed", name: "Ras Mohamed (Shark & Yolanda)", region: "Sharm & Ras Mohamed", lat: 27.7365, lng: 34.2574, radiusKm: 2.8, highlight: "Sheer pelagic drop-off & Yolanda wreck cargo", hasSharks: true, zoom: 11 },
+
+  // Hurghada & North
+  { id: "gubal-northern", name: "Gubal / Northern Reefs", region: "Hurghada & North", lat: 27.6741, lng: 33.8008, radiusKm: 4.0, highlight: "Offshore northern Red Sea barrier reef", zoom: 10 },
+  { id: "shaab-el-erg", name: "Sha'ab El Erg (Dolphin House)", region: "Hurghada & North", lat: 27.4091, lng: 33.8536, radiusKm: 2.0, highlight: "Horseshoe lagoon reef famous for dolphins", zoom: 11 },
+  { id: "umm-gamar", name: "Umm Gamar / El Gouna Outer", region: "Hurghada & North", lat: 27.3531, lng: 33.9089, radiusKm: 2.2, highlight: "Outer barrier wall & coral pinnacles", zoom: 11 },
+  { id: "el-gouna-reefs", name: "El Gouna Reefs (Abu Nugar)", region: "Hurghada & North", lat: 27.339, lng: 33.824, radiusKm: 3.5, highlight: "Coral gardens & Nitrox 32% dives", zoom: 11 },
+  { id: "el-fanadir", name: "El Fanadir Reef", region: "Hurghada & North", lat: 27.2901, lng: 33.8312, radiusKm: 1.8, highlight: "3 km sloping wall & macro photography", zoom: 12 },
+  { id: "gota-abu-ramada", name: "Gota Abu Ramada (The Aquarium)", region: "Hurghada & North", lat: 27.1396, lng: 33.9536, radiusKm: 1.5, highlight: "Vibrant coral plateau & BDE liveaboard check dive", zoom: 11 },
+
+  // BDE Shark Safari
+  { id: "big-brother", name: "Big Brother Island", region: "BDE Shark Safari", lat: 26.3143, lng: 34.8434, radiusKm: 1.2, highlight: "Oceanic whitetip shark encounters · Sep 2024 liveaboard", hasSharks: true, zoom: 10 },
+  { id: "little-brother", name: "Little Brother Island", region: "BDE Shark Safari", lat: 26.3034, lng: 34.8619, radiusKm: 1.2, highlight: "Vertical soft-coral walls & pelagic sharks", hasSharks: true, zoom: 10 },
+  { id: "daedalus-reef", name: "Daedalus Reef (Abu El Kizan)", region: "BDE Shark Safari", lat: 24.9341, lng: 35.8688, radiusKm: 2.0, highlight: "Isolated offshore reef · Oceanic whitetip sharks", hasSharks: true, zoom: 10 },
+  { id: "elphinstone-reef", name: "Elphinstone Reef", region: "BDE Shark Safari", lat: 25.3064, lng: 34.862, radiusKm: 1.5, highlight: "Sheer pelagic shark wall · Nitrox 29%", hasSharks: true, zoom: 10 },
+  { id: "ras-shona", name: "Ras Shona (Marsa Alam)", region: "BDE Shark Safari", lat: 25.4682, lng: 34.6815, radiusKm: 1.5, highlight: "Final BDE safari dives · Nitrox 29%", zoom: 10 },
+];
+
 async function loadExistingDivelog(env) {
   const obj = await env.DIVELOG_BUCKET.get("divelog.json");
   if (obj) {
@@ -14,14 +45,6 @@ async function loadExistingDivelog(env) {
   }
   return null;
 }
-
-const ENRICHMENTS = {
-  "2026-01-03T12:32": {
-    avgDepthM: 8,
-    site: "Dahab Light House",
-    gas: "Air 21%",
-  },
-};
 
 function parseAllowedOrigins(env) {
   const raw = typeof env.ALLOWED_ORIGINS === "string" ? env.ALLOWED_ORIGINS : "";
@@ -72,6 +95,17 @@ async function timingSafeBearerCheck(request, expectedToken) {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
 function formatDuration(sec) {
   if (!Number.isFinite(sec) || sec <= 0) return "0:00";
   const total = Math.round(sec);
@@ -89,7 +123,18 @@ function parseDurationToSec(raw) {
   return Math.round(parts[0]);
 }
 
-function downsampleProfile(points, maxPoints = 60) {
+function formatGasMix(name, o2Raw) {
+  const o2 = Number(o2Raw);
+  if (Number.isFinite(o2) && o2 > 0) {
+    const pct = o2 <= 1 ? Math.round(o2 * 100) : Math.round(o2);
+    if (pct === 21) return "Air 21%";
+    return `Nitrox ${pct}%`;
+  }
+  if (name && /nitrox/i.test(name)) return name;
+  return "Air 21%";
+}
+
+function downsampleProfile(points, maxPoints = 40) {
   if (!Array.isArray(points) || points.length === 0) return [];
   const clean = points
     .map((p) => {
@@ -113,49 +158,150 @@ function downsampleProfile(points, maxPoints = 60) {
   return out;
 }
 
-function normalizeGenericDive(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  if (typeof raw.id === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw.id)) {
-    const id = raw.id.slice(0, 16);
-    const [date, time] = id.split("T");
-    const durationSec = Number(raw.durationSec ?? parseDurationToSec(raw.duration ?? raw.durationLabel));
-    const maxDepthM = Number(raw.maxDepthM ?? raw.maxDepth ?? 0);
-    const rawTemp = raw.minTempC ?? raw.minTemp ?? raw.waterTemp ?? null;
-    let minTempC = rawTemp === null || rawTemp === undefined ? null : Number(rawTemp);
-    if (minTempC !== null && minTempC > 100) minTempC = Number((minTempC - 273.15).toFixed(1));
-    const mode = /snorkel|free/i.test(String(raw.mode || raw.type || "")) ? "Snorkeling" : "Scuba";
-    return {
-      id,
-      mode,
-      device: String(raw.device || "Apple Watch"),
-      date,
-      time,
-      iso: raw.iso || `${id}:00Z`,
-      durationSec: Number.isFinite(durationSec) ? Math.round(durationSec) : 0,
-      durationLabel: formatDuration(durationSec),
-      maxDepthM: Number.isFinite(maxDepthM) ? Number(maxDepthM.toFixed(1)) : 0,
-      avgDepthM: raw.avgDepthM !== null && raw.avgDepthM !== undefined ? Number(raw.avgDepthM) : null,
-      minTempC: minTempC !== null && Number.isFinite(minTempC) ? Number(minTempC.toFixed(1)) : null,
-      maxAscentMMin:
-        raw.maxAscentMMin !== null && raw.maxAscentMMin !== undefined ? Number(raw.maxAscentMMin) : null,
-      site: raw.site || raw.location || null,
-      gas: raw.gas || raw.gasMix || (mode === "Scuba" ? "Air 21%" : null),
-      profile: downsampleProfile(raw.profile || raw.samples || raw.waypoints || []),
-    };
+function extractWallClock(rawDt) {
+  const s = String(rawDt || "").trim();
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  if (m) {
+    return { id: `${m[1]}T${m[2]}`, date: m[1], time: m[2], iso: s };
+  }
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return null;
+  const iso = d.toISOString();
+  return { id: iso.slice(0, 16), date: iso.slice(0, 10), time: iso.slice(11, 16), iso };
+}
+
+function matchKnownSite(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
+  let best = null;
+  let bestDist = Infinity;
+  for (const s of KNOWN_SITES) {
+    const dist = haversineKm(lat, lng, s.lat, s.lng);
+    if (dist <= s.radiusKm && dist < bestDist) {
+      best = s;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+function parseUddfXml(xml) {
+  const dives = [];
+  const gasMap = new Map();
+  const siteMap = new Map();
+
+  for (const m of xml.matchAll(/<mix\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/mix>/gi)) {
+    const name = m[2].match(/<name>([^<]+)<\/name>/i)?.[1]?.trim() || "";
+    const o2 = m[2].match(/<o2>([^<]+)<\/o2>/i)?.[1]?.trim() || "";
+    gasMap.set(m[1], formatGasMix(name, o2));
   }
 
-  const dtRaw = raw.datetime || raw.startTime || raw.start_time || raw.date;
-  if (!dtRaw) return null;
-  const parsedDate = new Date(dtRaw);
-  if (Number.isNaN(parsedDate.getTime())) return null;
-  const iso = parsedDate.toISOString();
-  const id = iso.slice(0, 16);
-  const [date, time] = id.split("T");
-  const mode = /snorkel|free/i.test(String(raw.mode || raw.type || raw.diveType || ""))
+  for (const m of xml.matchAll(/<site\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/site>/gi)) {
+    const block = m[2];
+    const nameRaw = block.match(/<name>([^<]+)<\/name>/i)?.[1]?.trim() || "";
+    const lat = Number(block.match(/<latitude>([^<]+)<\/latitude>/i)?.[1]);
+    const lng = Number(block.match(/<longitude>([^<]+)<\/longitude>/i)?.[1]);
+    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+    siteMap.set(m[1], {
+      rawName: nameRaw.startsWith("site_") ? null : nameRaw || null,
+      lat: hasCoords ? Number(lat.toFixed(5)) : null,
+      lng: hasCoords ? Number(lng.toFixed(5)) : null,
+    });
+  }
+
+  for (const m of xml.matchAll(/<dive\b[^>]*>([\s\S]*?)<\/dive>/gi)) {
+    const block = m[1];
+    const dtMatch = block.match(/<datetime>([^<]+)<\/datetime>/i);
+    if (!dtMatch) continue;
+    const wc = extractWallClock(dtMatch[1]);
+    if (!wc) continue;
+
+    const maxDepthMatch = block.match(/<greatestdepth>([^<]+)<\/greatestdepth>/i);
+    const durMatch = block.match(/<diveduration>([^<]+)<\/diveduration>/i);
+    const tempMatch = block.match(/<lowesttemperature>([^<]+)<\/lowesttemperature>/i);
+    const siteRef = block.match(/<informationbeforedive>[\s\S]*?<link\b[^>]*ref="([^"]+)"/i)?.[1];
+    const siteInfo = siteRef ? siteMap.get(siteRef) : null;
+
+    const divemodeType = block.match(/<divemode\b[^>]*type="([^"]+)"/i)?.[1] || "";
+    const apparatus = block.match(/<apparatus>([^<]+)<\/apparatus>/i)?.[1] || "";
+    const mode = /apno|apnea|snorkel|free/i.test(`${divemodeType} ${apparatus}`) ? "Snorkeling" : "Scuba";
+
+    const gasRef =
+      block.match(/<switchmix\b[^>]*ref="([^"]+)"/i)?.[1] ||
+      block.match(/<tankdata\b[^>]*>[\s\S]*?<link\b[^>]*ref="([^"]+)"/i)?.[1];
+    const gas = mode === "Scuba" ? gasMap.get(gasRef) || "Air 21%" : null;
+
+    let minTempC = tempMatch ? Number(tempMatch[1]) : null;
+    if (minTempC !== null && Number.isFinite(minTempC) && minTempC > 100) {
+      minTempC = Number((minTempC - 273.15).toFixed(1));
+    }
+
+    const waypoints = [];
+    let depthSum = 0;
+    let maxWpTemp = null;
+    for (const wp of block.matchAll(/<waypoint\b[^>]*>([\s\S]*?)<\/waypoint>/gi)) {
+      const tM = wp[1].match(/<divetime>([^<]+)<\/divetime>/i);
+      const dM = wp[1].match(/<depth>([^<]+)<\/depth>/i);
+      const tmpM = wp[1].match(/<temperature>([^<]+)<\/temperature>/i);
+      if (tM && dM) {
+        const dVal = Number(dM[1]);
+        let tVal = tmpM ? Number(tmpM[1]) : null;
+        if (tVal !== null && Number.isFinite(tVal) && tVal > 100) {
+          tVal = Number((tVal - 273.15).toFixed(1));
+        }
+        if (tVal !== null && Number.isFinite(tVal)) {
+          maxWpTemp = maxWpTemp === null ? tVal : Math.max(maxWpTemp, tVal);
+        }
+        depthSum += dVal;
+        waypoints.push({ t: Number(tM[1]), d: dVal, temp: tVal });
+      }
+    }
+
+    const avgDepthM = waypoints.length ? Number((depthSum / waypoints.length).toFixed(1)) : null;
+    const profile = downsampleProfile(waypoints, 40);
+    const maxDepthM = maxDepthMatch
+      ? Number(Number(maxDepthMatch[1]).toFixed(1))
+      : waypoints.reduce((mx, p) => Math.max(mx, p.d), 0);
+    const durationSec = durMatch
+      ? Math.round(Number(durMatch[1]))
+      : waypoints.length
+      ? Math.round(waypoints[waypoints.length - 1].t)
+      : 0;
+
+    dives.push({
+      id: wc.id,
+      mode,
+      device: "Apple Watch",
+      date: wc.date,
+      time: wc.time,
+      iso: wc.iso,
+      durationSec,
+      durationLabel: formatDuration(durationSec),
+      maxDepthM,
+      avgDepthM,
+      minTempC: minTempC !== null && Number.isFinite(minTempC) ? Number(minTempC.toFixed(1)) : null,
+      maxTempC: maxWpTemp !== null ? Number(maxWpTemp.toFixed(1)) : null,
+      maxAscentMMin: null,
+      lat: siteInfo?.lat ?? null,
+      lng: siteInfo?.lng ?? null,
+      site: siteInfo?.rawName || null,
+      region: null,
+      gas,
+      profile,
+    });
+  }
+  return dives;
+}
+
+function normalizeGenericDive(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const dtRaw = raw.id || raw.datetime || raw.startTime || raw.start_time || raw.date;
+  const wc = extractWallClock(dtRaw);
+  if (!wc) return null;
+  const mode = /apno|apnea|snorkel|free/i.test(String(raw.mode || raw.type || raw.diveType || ""))
     ? "Snorkeling"
     : "Scuba";
   const durationSec = parseDurationToSec(
-    raw.durationSec ?? raw.diveDuration ?? raw.bottomTime ?? raw.duration ?? 0
+    raw.durationSec ?? raw.diveDuration ?? raw.bottomTime ?? raw.duration ?? raw.durationLabel ?? 0
   );
   const maxDepthM = Number(raw.maxDepthM ?? raw.maxDepth ?? raw.max_depth ?? raw.greatestDepth ?? 0);
   const avgDepthRaw = raw.avgDepthM ?? raw.avgDepth ?? raw.averageDepth ?? null;
@@ -166,14 +312,16 @@ function normalizeGenericDive(raw) {
   } else {
     minTempC = null;
   }
+  const lat = raw.lat !== undefined && raw.lat !== null ? Number(raw.lat) : null;
+  const lng = raw.lng !== undefined && raw.lng !== null ? Number(raw.lng) : null;
 
   return {
-    id,
+    id: wc.id,
     mode,
     device: String(raw.device || raw.computer || "Apple Watch"),
-    date,
-    time,
-    iso,
+    date: wc.date,
+    time: wc.time,
+    iso: raw.iso || wc.iso,
     durationSec,
     durationLabel: formatDuration(durationSec),
     maxDepthM: Number.isFinite(maxDepthM) ? Number(maxDepthM.toFixed(1)) : 0,
@@ -181,90 +329,16 @@ function normalizeGenericDive(raw) {
       avgDepthRaw !== null && Number.isFinite(Number(avgDepthRaw))
         ? Number(Number(avgDepthRaw).toFixed(1))
         : null,
-    minTempC: minTempC !== null && Number.isFinite(minTempC) ? minTempC : null,
-    maxAscentMMin:
-      raw.maxAscentMMin !== undefined && raw.maxAscentMMin !== null
-        ? Number(raw.maxAscentMMin)
-        : raw.maxAscentRate !== undefined && raw.maxAscentRate !== null
-        ? Number(raw.maxAscentRate)
-        : null,
+    minTempC: minTempC !== null && Number.isFinite(minTempC) ? Number(minTempC.toFixed(1)) : null,
+    maxTempC: raw.maxTempC !== undefined && raw.maxTempC !== null ? Number(raw.maxTempC) : null,
+    maxAscentMMin: raw.maxAscentMMin !== undefined && raw.maxAscentMMin !== null ? Number(raw.maxAscentMMin) : null,
+    lat: lat !== null && Number.isFinite(lat) ? lat : null,
+    lng: lng !== null && Number.isFinite(lng) ? lng : null,
     site: raw.site || raw.siteName || raw.locationName || null,
+    region: raw.region || null,
     gas: raw.gas || raw.gasMix || (mode === "Scuba" ? "Air 21%" : null),
-    profile: downsampleProfile(raw.profile || raw.samples || raw.waypoints || []),
+    profile: downsampleProfile(raw.profile || raw.samples || raw.waypoints || [], 40),
   };
-}
-
-function parseUddfXml(xml) {
-  const dives = [];
-  const siteMap = new Map();
-  for (const m of xml.matchAll(/<site\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/site>/gi)) {
-    const nameMatch = m[2].match(/<name>([^<]+)<\/name>/i);
-    if (nameMatch) siteMap.set(m[1], nameMatch[1].trim());
-  }
-  for (const m of xml.matchAll(/<dive\b[^>]*>([\s\S]*?)<\/dive>/gi)) {
-    const block = m[1];
-    const dtMatch = block.match(/<datetime>([^<]+)<\/datetime>/i);
-    if (!dtMatch) continue;
-    const parsedDate = new Date(dtMatch[1].trim());
-    if (Number.isNaN(parsedDate.getTime())) continue;
-    const iso = parsedDate.toISOString();
-    const id = iso.slice(0, 16);
-    const [date, time] = id.split("T");
-    const maxDepthMatch = block.match(/<greatestdepth>([^<]+)<\/greatestdepth>/i);
-    const durMatch = block.match(/<diveduration>([^<]+)<\/diveduration>/i);
-    const tempMatch = block.match(/<lowesttemperature>([^<]+)<\/lowesttemperature>/i);
-    const linkMatch = block.match(/<link\b[^>]*ref="([^"]+)"/i);
-
-    let minTempC = tempMatch ? Number(tempMatch[1]) : null;
-    if (minTempC !== null && Number.isFinite(minTempC) && minTempC > 100) {
-      minTempC = Number((minTempC - 273.15).toFixed(1));
-    }
-
-    const waypoints = [];
-    for (const wp of block.matchAll(/<waypoint\b[^>]*>([\s\S]*?)<\/waypoint>/gi)) {
-      const tM = wp[1].match(/<divetime>([^<]+)<\/divetime>/i);
-      const dM = wp[1].match(/<depth>([^<]+)<\/depth>/i);
-      const tmpM = wp[1].match(/<temperature>([^<]+)<\/temperature>/i);
-      if (tM && dM) {
-        waypoints.push({ t: Number(tM[1]), d: Number(dM[1]), temp: tmpM ? Number(tmpM[1]) : null });
-      }
-    }
-
-    const profile = downsampleProfile(waypoints, 60);
-    const maxDepthM = maxDepthMatch
-      ? Number(Number(maxDepthMatch[1]).toFixed(1))
-      : profile.reduce((mx, p) => Math.max(mx, p.d), 0);
-    const durationSec = durMatch
-      ? Math.round(Number(durMatch[1]))
-      : profile.length
-      ? profile[profile.length - 1].t
-      : 0;
-    const site = linkMatch ? siteMap.get(linkMatch[1]) || null : null;
-    const mode = /snorkel|apnea|free/i.test(block.match(/<apparatus>([^<]+)<\/apparatus>/i)?.[1] || "")
-      ? "Snorkeling"
-      : "Scuba";
-
-    dives.push({
-      id,
-      mode,
-      device: "Apple Watch",
-      date,
-      time,
-      iso,
-      durationSec,
-      durationLabel: formatDuration(durationSec),
-      maxDepthM,
-      avgDepthM: profile.length
-        ? Number((profile.reduce((s, p) => s + p.d, 0) / profile.length).toFixed(1))
-        : null,
-      minTempC: minTempC !== null && Number.isFinite(minTempC) ? Number(minTempC.toFixed(1)) : null,
-      maxAscentMMin: null,
-      site,
-      gas: mode === "Scuba" ? "Air 21%" : null,
-      profile,
-    });
-  }
-  return dives;
 }
 
 function parseCsvText(csv) {
@@ -283,9 +357,7 @@ function parseCsvText(csv) {
       else if (ch === "," && !inQ) {
         out.push(cur.trim());
         cur = "";
-      } else {
-        cur += ch;
-      }
+      } else cur += ch;
     }
     out.push(cur.trim());
     return out;
@@ -298,6 +370,8 @@ function parseCsvText(csv) {
   const iTemp = idx(/min.?temp|temp|water/);
   const iMode = idx(/mode|type/);
   const iSite = idx(/site|location|place/);
+  const iLat = idx(/lat/);
+  const iLng = idx(/lon|lng/);
   if (iDate === -1) return [];
   const dives = [];
   for (let r = 1; r < lines.length; r++) {
@@ -309,6 +383,8 @@ function parseCsvText(csv) {
       minTemp: iTemp >= 0 && cols[iTemp] !== "" ? Number(cols[iTemp]) : null,
       mode: iMode >= 0 ? cols[iMode] : "Scuba",
       site: iSite >= 0 ? cols[iSite] || null : null,
+      lat: iLat >= 0 && cols[iLat] !== "" ? Number(cols[iLat]) : null,
+      lng: iLng >= 0 && cols[iLng] !== "" ? Number(cols[iLng]) : null,
     });
     if (norm) dives.push(norm);
   }
@@ -339,7 +415,6 @@ async function readZipEntries(arrayBuffer) {
   let cdOffset = view.getUint32(eocdOffset + 16, true);
   const dec = new TextDecoder("utf-8");
   const entries = [];
-
   for (let i = 0; i < totalEntries; i++) {
     if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
     const method = view.getUint16(cdOffset + 10, true);
@@ -355,11 +430,8 @@ async function readZipEntries(arrayBuffer) {
     const localExtraLen = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + localNameLen + localExtraLen;
     const compData = buf.subarray(dataStart, dataStart + compSize);
-    if (method === 0) {
-      entries.push({ name, content: compData });
-    } else if (method === 8) {
-      entries.push({ name, content: await inflateRawBytes(compData) });
-    }
+    if (method === 0) entries.push({ name, content: compData });
+    else if (method === 8) entries.push({ name, content: await inflateRawBytes(compData) });
   }
   return entries;
 }
@@ -403,6 +475,102 @@ async function parseUploadedBytes(filename, bytes) {
   return [];
 }
 
+function buildSites(dives) {
+  const scuba = dives.filter((d) => d.mode === "Scuba");
+  const groups = new Map();
+  const dynamicClusters = [];
+
+  for (const d of scuba) {
+    if (!Number.isFinite(d.lat) || !Number.isFinite(d.lng)) continue;
+    const match = matchKnownSite(d.lat, d.lng);
+    if (match) {
+      d.site = match.name;
+      d.region = match.region;
+      const g = groups.get(match.id) || { meta: match, dives: [] };
+      g.dives.push(d);
+      groups.set(match.id, g);
+    } else {
+      let placed = null;
+      for (const c of dynamicClusters) {
+        if (haversineKm(d.lat, d.lng, c.lat, c.lng) <= 1.2) {
+          placed = c;
+          break;
+        }
+      }
+      if (!placed) {
+        placed = {
+          id: `site-${d.lat.toFixed(3)}-${d.lng.toFixed(3)}`,
+          lat: d.lat,
+          lng: d.lng,
+          dives: [],
+        };
+        dynamicClusters.push(placed);
+      }
+      placed.dives.push(d);
+      const n = placed.dives.length;
+      placed.lat = placed.dives.reduce((s, x) => s + x.lat, 0) / n;
+      placed.lng = placed.dives.reduce((s, x) => s + x.lng, 0) / n;
+      d.site = d.site || `Red Sea Site (${placed.lat.toFixed(2)}°N)`;
+      d.region = d.region || "Red Sea";
+    }
+  }
+
+  const sites = [];
+  for (const { meta, dives: gd } of groups.values()) {
+    const temps = gd.map((x) => x.minTempC).filter((t) => typeof t === "number");
+    const dates = gd.map((x) => x.date).sort();
+    sites.push({
+      id: meta.id,
+      name: meta.name,
+      region: meta.region,
+      lat: meta.lat,
+      lng: meta.lng,
+      diveCount: gd.length,
+      maxDepthM: Math.max(...gd.map((x) => x.maxDepthM || 0)),
+      minTempC: temps.length ? Math.min(...temps) : null,
+      maxTempC: temps.length ? Math.max(...temps) : null,
+      firstDate: dates[0] || null,
+      lastDate: dates[dates.length - 1] || null,
+      highlight: meta.highlight,
+      hasSharks: Boolean(meta.hasSharks),
+      zoom: meta.zoom || 12,
+    });
+  }
+
+  for (const c of dynamicClusters) {
+    const temps = c.dives.map((x) => x.minTempC).filter((t) => typeof t === "number");
+    const dates = c.dives.map((x) => x.date).sort();
+    sites.push({
+      id: c.id,
+      name: `Red Sea Site (${c.lat.toFixed(2)}°N, ${c.lng.toFixed(2)}°E)`,
+      region: "Red Sea",
+      lat: Number(c.lat.toFixed(4)),
+      lng: Number(c.lng.toFixed(4)),
+      diveCount: c.dives.length,
+      maxDepthM: Math.max(...c.dives.map((x) => x.maxDepthM || 0)),
+      minTempC: temps.length ? Math.min(...temps) : null,
+      maxTempC: temps.length ? Math.max(...temps) : null,
+      firstDate: dates[0] || null,
+      lastDate: dates[dates.length - 1] || null,
+      highlight: "Logged dive site via Oceanic+ GPS",
+      hasSharks: false,
+      zoom: 12,
+    });
+  }
+
+  for (const d of dives) {
+    if (d.mode !== "Scuba" && !d.site && Number.isFinite(d.lat) && Number.isFinite(d.lng)) {
+      const m = matchKnownSite(d.lat, d.lng);
+      if (m) {
+        d.site = m.name;
+        d.region = m.region;
+      }
+    }
+  }
+
+  return sites.sort((a, b) => b.diveCount - a.diveCount || a.name.localeCompare(b.name));
+}
+
 function mergeDives(existing, incoming) {
   const byId = new Map();
   let added = 0;
@@ -410,19 +578,21 @@ function mergeDives(existing, incoming) {
   for (const d of existing) byId.set(d.id, d);
   for (const dive of incoming) {
     const prev = byId.get(dive.id);
-    const enrich = ENRICHMENTS[dive.id] || {};
     if (!prev) {
-      byId.set(dive.id, { ...dive, ...enrich });
+      byId.set(dive.id, dive);
       added++;
     } else {
       byId.set(dive.id, {
         ...prev,
         ...dive,
-        avgDepthM: dive.avgDepthM ?? prev.avgDepthM ?? enrich.avgDepthM ?? null,
-        site: dive.site ?? prev.site ?? enrich.site ?? null,
-        gas: dive.gas ?? prev.gas ?? enrich.gas ?? null,
+        avgDepthM: dive.avgDepthM ?? prev.avgDepthM ?? null,
+        site: dive.site ?? prev.site ?? null,
+        region: dive.region ?? prev.region ?? null,
+        lat: dive.lat ?? prev.lat ?? null,
+        lng: dive.lng ?? prev.lng ?? null,
+        gas: dive.gas ?? prev.gas ?? null,
         minTempC: dive.minTempC ?? prev.minTempC ?? null,
-        maxAscentMMin: dive.maxAscentMMin ?? prev.maxAscentMMin ?? null,
+        maxTempC: dive.maxTempC ?? prev.maxTempC ?? null,
         profile: dive.profile?.length ? dive.profile : prev.profile || [],
       });
       updated++;
@@ -432,6 +602,7 @@ function mergeDives(existing, incoming) {
 }
 
 function buildDataset(dives) {
+  const sites = buildSites(dives);
   const scuba = dives.filter((d) => d.mode === "Scuba");
   const snorkeling = dives.filter((d) => d.mode !== "Scuba");
   const totalSec = dives.reduce((s, d) => s + (d.durationSec || 0), 0);
@@ -450,9 +621,7 @@ function buildDataset(dives) {
     if (d.mode === "Scuba") {
       cur.scuba++;
       cur.maxDepthM = Math.max(cur.maxDepthM, d.maxDepthM || 0);
-    } else {
-      cur.snorkeling++;
-    }
+    } else cur.snorkeling++;
     cur.total++;
     cur.minutes += Math.round((d.durationSec || 0) / 60);
     monthMap.set(month, cur);
@@ -467,7 +636,7 @@ function buildDataset(dives) {
   if (maxScubaDepthM > 40.99) bucketDefs.push({ key: "40+", label: "40 m+", min: 41, max: 999 });
 
   return {
-    source: "Oceanic+",
+    source: "Oceanic+ UDDF 3.2.1",
     computer: "Apple Watch",
     defaults: { gas: "Air 21%", gradientFactors: "70/85", units: "Metric (°C)" },
     updatedAt: new Date().toISOString(),
@@ -475,6 +644,8 @@ function buildDataset(dives) {
       totalSessions: dives.length,
       scubaDives: scuba.length,
       snorkelingSessions: snorkeling.length,
+      totalSites: sites.length,
+      mappedScubaDives: sites.reduce((s, x) => s + x.diveCount, 0),
       scubaMinutes: Math.round(scubaSec / 60),
       scubaHoursUnderwater: Math.round(scubaSec / 3600),
       totalMinutes: Math.round(totalSec / 60),
@@ -486,6 +657,7 @@ function buildDataset(dives) {
       maxScubaTempC: scubaTemps.length ? Math.max(...scubaTemps) : null,
       dateRange: { first: sortedDates[0] || null, last: sortedDates[sortedDates.length - 1] || null },
     },
+    sites,
     monthlyActivity: Array.from(monthMap.values()).sort((a, b) => a.month.localeCompare(b.month)),
     depthBuckets: bucketDefs.map((b) => ({
       key: b.key,
@@ -542,7 +714,7 @@ const ADMIN_HTML = `<!doctype html>
   <main class="card">
     <div class="eyebrow">Oceanic+ &rarr; amrsekilly.com</div>
     <h1>Sync Dive Log</h1>
-    <p>Upload your Oceanic+ iPhone export (<strong>.zip</strong>, <strong>.uddf</strong>, <strong>.json</strong>, or <strong>.csv</strong>) to merge new dives and unlock full depth profile curves.</p>
+    <p>Upload your Oceanic+ iPhone export (<strong>.zip</strong>, <strong>.uddf</strong>, <strong>.json</strong>, or <strong>.csv</strong>) to merge new dives, update the Red Sea map, and unlock full depth &amp; temperature curves.</p>
     <form id="f">
       <label for="tok">Upload passphrase</label>
       <input id="tok" type="password" placeholder="Paste UPLOAD_TOKEN" required autocomplete="current-password" />
@@ -578,7 +750,7 @@ const ADMIN_HTML = `<!doctype html>
         if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
         localStorage.setItem("amr-divelog-token", tok.value.trim());
         status.className = "status ok";
-        status.textContent = "Synced! Added " + data.added + " new, updated " + data.updated + ". Total: " + data.scubaDives + " scuba (" + data.totalSessions + " sessions).";
+        status.textContent = "Synced! Added " + data.added + " new, updated " + data.updated + ". Total: " + data.scubaDives + " scuba across " + data.totalSites + " sites (" + data.totalSessions + " sessions).";
         file.value = "";
       } catch (err) {
         status.className = "status err";
@@ -699,6 +871,7 @@ export default {
             updated,
             totalSessions: dataset.summary.totalSessions,
             scubaDives: dataset.summary.scubaDives,
+            totalSites: dataset.summary.totalSites,
           })
         );
 
@@ -709,6 +882,7 @@ export default {
             updated,
             totalSessions: dataset.summary.totalSessions,
             scubaDives: dataset.summary.scubaDives,
+            totalSites: dataset.summary.totalSites,
             updatedAt: dataset.updatedAt,
           },
           200,

@@ -1,13 +1,38 @@
 ---
-import { DIVE_SITES, BDE_SAFARI_ROUTE } from "../data/dive-sites";
+import divelog from "../data/divelog.json";
 
-const totalCount = DIVE_SITES.length;
-const dahabCount = DIVE_SITES.filter((s) => s.region === "Dahab").length;
-const bdeCount = DIVE_SITES.filter((s) => s.region === "BDE Shark Safari").length;
-const northCount = DIVE_SITES.filter((s) => s.region === "North Red Sea").length;
-const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
+const endpoint =
+  import.meta.env.PUBLIC_DIVELOG_ENDPOINT ||
+  "https://amr-divelog.amrsekilly.workers.dev";
+
+const sites = divelog.sites || [];
+const totalSites = sites.length;
+const totalMappedDives = sites.reduce((sum, s) => sum + (s.diveCount || 0), 0);
+const sharkCount = sites.filter((s) => s.hasSharks).length;
+
+const regionOrder = [
+  "Dahab",
+  "Sharm & Ras Mohamed",
+  "Hurghada & North",
+  "BDE Shark Safari",
+];
+const regions = regionOrder
+  .map((name) => {
+    const group = sites.filter((s) => s.region === name);
+    return {
+      name,
+      siteCount: group.length,
+      diveCount: group.reduce((sum, s) => sum + (s.diveCount || 0), 0),
+    };
+  })
+  .filter((r) => r.siteCount > 0);
 ---
-<section id="dive-sites-map-section" class="reveal reveal-2 mb-12 space-y-5" aria-label="Red Sea Dive Sites Map">
+<section
+  id="dive-sites-map-section"
+  data-endpoint={endpoint}
+  class="reveal reveal-2 mb-12 space-y-5"
+  aria-label="Red Sea Dive Sites Map"
+>
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div class="space-y-1">
       <div class="flex flex-wrap items-center gap-2.5">
@@ -19,7 +44,7 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
           style="color: var(--accent); background-color: var(--accent-soft); border-color: transparent;"
         >
           <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
-          {sharkCount} Shark Reefs
+          <span data-ds-shark-pill>{sharkCount} Shark Reefs</span>
         </span>
       </div>
       <h2 class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
@@ -28,27 +53,23 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
     </div>
 
     <!-- Region Filter Tabs -->
-    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter dive sites by region">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter dive sites by region" data-ds-regions>
       <button type="button" data-map-region="all" aria-pressed="true" class="ds-region-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-        All ({totalCount})
+        All ({totalSites} sites &middot; {totalMappedDives} dives)
       </button>
-      <button type="button" data-map-region="Dahab" aria-pressed="false" class="ds-region-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-        Dahab ({dahabCount})
-      </button>
-      <button type="button" data-map-region="BDE Shark Safari" aria-pressed="false" class="ds-region-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-        BDE Shark Safari ({bdeCount})
-      </button>
-      <button type="button" data-map-region="North Red Sea" aria-pressed="false" class="ds-region-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-        North Red Sea ({northCount})
-      </button>
+      {regions.map((r) => (
+        <button type="button" data-map-region={r.name} aria-pressed="false" class="ds-region-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+          {r.name} ({r.diveCount})
+        </button>
+      ))}
     </div>
   </div>
 
   <div class="card-surface overflow-hidden">
     <div class="grid grid-cols-1 lg:grid-cols-12">
-      <!-- Interactive Leaflet Map -->
+      <!-- Interactive Leaflet Satellite Map -->
       <div class="relative isolate border-b lg:col-span-8 lg:border-b-0 lg:border-r" style="border-color: var(--border);">
-        <div id="red-sea-map" class="h-[380px] w-full sm:h-[440px]" style="z-index: 1; background-color: var(--surface-subtle);"></div>
+        <div id="red-sea-map" class="h-[380px] w-full sm:h-[460px]" style="z-index: 1; background-color: var(--surface-subtle);"></div>
 
         <!-- Compact Legend -->
         <div
@@ -71,16 +92,17 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
       </div>
 
       <!-- Scrollable Site Directory -->
-      <div class="flex max-h-[440px] flex-col lg:col-span-4">
+      <div class="flex max-h-[460px] flex-col lg:col-span-4">
         <div class="border-b px-4 py-3 font-mono-meta text-[10.5px] uppercase tracking-[0.07em]" style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);">
-          <span data-ds-list-label>{totalCount} Verified Sites &middot; Click to fly</span>
+          <span data-ds-list-label>{totalSites} Sites &middot; {totalMappedDives} Scuba Dives</span>
         </div>
         <div class="flex-1 divide-y overflow-y-auto" style="border-color: var(--border);" data-ds-list>
-          {DIVE_SITES.map((site) => (
+          {sites.map((site) => (
             <button
               type="button"
               data-site-id={site.id}
               data-site-region={site.region}
+              data-shark={site.hasSharks ? "true" : undefined}
               class="ds-site-row flex w-full cursor-pointer flex-col gap-1 px-4 py-3 text-left transition-colors"
               style="border-color: var(--border);"
             >
@@ -88,21 +110,38 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
                 <span class="text-[13.5px] font-semibold leading-snug" style="color: var(--text-primary);">
                   {site.name}
                 </span>
-                {site.hasSharks && (
+                <div class="flex shrink-0 items-center gap-1">
+                  {site.hasSharks && (
+                    <span
+                      class="font-mono-meta rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.04em]"
+                      style="color: var(--accent); background-color: var(--accent-soft);"
+                    >
+                      Shark
+                    </span>
+                  )}
                   <span
-                    class="font-mono-meta shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.04em]"
-                    style="color: var(--accent); background-color: var(--accent-soft);"
+                    class="font-mono-meta rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style="color: var(--text-primary); background-color: var(--surface-subtle);"
                   >
-                    Shark
+                    {site.diveCount} {site.diveCount === 1 ? "dive" : "dives"}
                   </span>
-                )}
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-meta text-[11px]" style="color: var(--text-muted);">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-meta text-[11px]" style="color: var(--text-muted);">
                 <span style={`color: ${site.hasSharks ? "var(--accent)" : "var(--ocean)"};`}>{site.region}</span>
                 <span>&middot;</span>
-                <span>max {site.maxDepthM} m</span>
-                <span>&middot;</span>
-                <span>{site.tempRange}</span>
+                <span>max {Number(site.maxDepthM).toFixed(1)} m</span>
+                {site.minTempC !== null && (
+                  <>
+                    <span>&middot;</span>
+                    <span>
+                      {Math.round(site.minTempC)}
+                      {site.maxTempC !== null && Math.round(site.maxTempC) !== Math.round(site.minTempC)
+                        ? `–${Math.round(site.maxTempC)}`
+                        : ""}°C
+                    </span>
+                  </>
+                )}
               </div>
               <p class="text-[12px] leading-snug" style="color: var(--text-secondary);">
                 {site.highlight}
@@ -138,15 +177,13 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
     box-shadow: inset 3px 0 0 var(--accent);
   }
 
-  /* Glowing Leaflet markers */
+  /* Glowing Leaflet markers scaled by dive count */
   .dive-marker-wrap {
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .dive-marker-dot {
-    width: 12px;
-    height: 12px;
     border-radius: 9999px;
     background: #3b9eff;
     border: 2px solid #ffffff;
@@ -154,15 +191,13 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
     transition: transform 150ms ease;
   }
   .dive-marker-dot.is-shark {
-    width: 14px;
-    height: 14px;
     background: #ff5100;
     box-shadow: 0 0 16px rgba(255, 81, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.5);
   }
   .dive-marker-pulse {
     position: absolute;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 9999px;
     background: rgba(255, 81, 0, 0.35);
     animation: ds-pulse 2.2s ease-out infinite;
@@ -170,7 +205,7 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
   }
   @keyframes ds-pulse {
     0% { transform: scale(0.5); opacity: 0.9; }
-    100% { transform: scale(1.65); opacity: 0; }
+    100% { transform: scale(1.7); opacity: 0; }
   }
 
   /* Theme-aware Leaflet popups */
@@ -209,11 +244,63 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
 <script>
   import L from "leaflet";
   import "leaflet/dist/leaflet.css";
-  import { DIVE_SITES, BDE_SAFARI_ROUTE } from "../data/dive-sites";
+  import divelog from "../data/divelog.json";
+  import { BDE_SAFARI_ROUTE } from "../data/dive-sites";
+
+  interface SiteItem {
+    id: string;
+    name: string;
+    region: string;
+    lat: number;
+    lng: number;
+    diveCount: number;
+    maxDepthM: number;
+    minTempC: number | null;
+    maxTempC: number | null;
+    firstDate: string | null;
+    lastDate: string | null;
+    highlight: string;
+    hasSharks?: boolean;
+    zoom?: number;
+  }
+
+  function esc(str: unknown): string {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtDateShort(iso: string | null): string {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[Number(m) - 1]} ${Number(d)}, ${y}`;
+  }
+
+  function fmtTempRange(minT: number | null, maxT: number | null): string {
+    if (minT === null || minT === undefined) return "—";
+    const lo = Math.round(minT);
+    if (maxT === null || maxT === undefined || Math.round(maxT) === lo) return `${lo}°C`;
+    return `${lo}–${Math.round(maxT)}°C`;
+  }
+
+  function markerSizeForCount(count: number): number {
+    if (count >= 10) return 17;
+    if (count >= 3) return 14;
+    return 11;
+  }
 
   function initDiveSitesMap() {
+    const section = document.getElementById("dive-sites-map-section");
     const mapEl = document.getElementById("red-sea-map");
-    if (!mapEl) return;
+    if (!section || !mapEl) return;
+
+    const endpoint = section.getAttribute("data-endpoint") || "";
+    let currentUpdatedAt = divelog.updatedAt || "";
+    let sites: SiteItem[] = (divelog.sites || []) as SiteItem[];
+    let activeRegion = "all";
 
     const SATELLITE_TILES =
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -236,7 +323,6 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
       opacity: 0.85,
     }).addTo(map);
 
-    // Dashed orange September 2024 BDE Shark Safari route polyline
     const routeLine = L.polyline(BDE_SAFARI_ROUTE, {
       color: "#ff6a26",
       weight: 2.2,
@@ -244,105 +330,162 @@ const sharkCount = DIVE_SITES.filter((s) => s.hasSharks).length;
       dashArray: "6 6",
     }).addTo(map);
 
+    const listEl = section.querySelector<HTMLElement>("[data-ds-list]");
+    const listLabel = section.querySelector<HTMLElement>("[data-ds-list-label]");
+    const regionsEl = section.querySelector<HTMLElement>("[data-ds-regions]");
+    const sharkPillEl = section.querySelector<HTMLElement>("[data-ds-shark-pill]");
     const markerMap = new Map<string, L.Marker>();
-    const rowButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-site-id]"));
-    const regionButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-map-region]"));
-    const listLabel = document.querySelector("[data-ds-list-label]");
 
     function setActiveRow(siteId: string | null) {
-      rowButtons.forEach((btn) => {
+      if (!listEl) return;
+      Array.from(listEl.querySelectorAll<HTMLButtonElement>("[data-site-id]")).forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.siteId === siteId);
       });
     }
 
-    DIVE_SITES.forEach((site) => {
-      const icon = L.divIcon({
-        className: "dive-marker-wrap",
-        html: site.hasSharks
-          ? `<span class="dive-marker-pulse"></span><span class="dive-marker-dot is-shark"></span>`
-          : `<span class="dive-marker-dot"></span>`,
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
-        popupAnchor: [0, -10],
+    function renderMarkersAndList(shouldFit = false) {
+      markerMap.forEach((mk) => map.removeLayer(mk));
+      markerMap.clear();
+
+      const filtered = activeRegion === "all" ? sites : sites.filter((s) => s.region === activeRegion);
+      const diveSum = filtered.reduce((sum, s) => sum + (s.diveCount || 0), 0);
+
+      sites.forEach((site) => {
+        const dotSize = markerSizeForCount(site.diveCount);
+        const icon = L.divIcon({
+          className: "dive-marker-wrap",
+          html: site.hasSharks
+            ? `<span class="dive-marker-pulse"></span><span class="dive-marker-dot is-shark" style="width:${Math.max(13, dotSize)}px;height:${Math.max(13, dotSize)}px;"></span>`
+            : `<span class="dive-marker-dot" style="width:${dotSize}px;height:${dotSize}px;"></span>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+          popupAnchor: [0, -10],
+        });
+
+        const dateLine =
+          site.firstDate && site.lastDate && site.firstDate !== site.lastDate
+            ? `${fmtDateShort(site.firstDate)} – ${fmtDateShort(site.lastDate)}`
+            : fmtDateShort(site.lastDate || site.firstDate);
+
+        const popupHtml = `
+          <div style="min-width: 210px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:${site.hasSharks ? "#ff6a26" : "#3b9eff"};font-weight:600;">${esc(site.region)}${site.hasSharks ? " · Shark" : ""}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(128,128,128,0.18);font-weight:600;">${site.diveCount} ${site.diveCount === 1 ? "dive" : "dives"}</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px;line-height:1.25;">${esc(site.name)}</div>
+            <div style="font-size:12px;opacity:0.85;margin-bottom:8px;line-height:1.4;">${esc(site.highlight)}</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;opacity:0.75;border-top:1px solid var(--border);padding-top:6px;">
+              max ${Number(site.maxDepthM).toFixed(1)} m &middot; ${fmtTempRange(site.minTempC, site.maxTempC)}<br/>
+              ${esc(dateLine)}<br/>
+              ${site.lat.toFixed(4)}&deg;N, ${site.lng.toFixed(4)}&deg;E
+            </div>
+          </div>
+        `;
+
+        const marker = L.marker([site.lat, site.lng], { icon })
+          .bindPopup(popupHtml)
+          .on("click", () => setActiveRow(site.id));
+        markerMap.set(site.id, marker);
+        if (activeRegion === "all" || site.region === activeRegion) {
+          marker.addTo(map);
+        }
       });
 
-      const popupHtml = `
-        <div style="min-width: 190px;">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:${site.hasSharks ? "#ff6a26" : "#3b9eff"};font-weight:600;">${site.region}${site.hasSharks ? " · Shark Site" : ""}</span>
-          </div>
-          <div style="font-size:14px;font-weight:700;margin-bottom:4px;line-height:1.25;">${site.name}</div>
-          <div style="font-size:12px;opacity:0.85;margin-bottom:8px;line-height:1.4;">${site.highlight}</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;opacity:0.75;border-top:1px solid var(--border);padding-top:6px;">
-            max ${site.maxDepthM} m &middot; ${site.tempRange}<br/>
-            ${site.dates}<br/>
-            ${site.lat.toFixed(4)}&deg;N, ${site.lng.toFixed(4)}&deg;E
-          </div>
-        </div>
-      `;
-
-      const marker = L.marker([site.lat, site.lng], { icon })
-        .bindPopup(popupHtml)
-        .on("click", () => setActiveRow(site.id))
-        .addTo(map);
-      markerMap.set(site.id, marker);
-
-      const matchingBtn = rowButtons.find((b) => b.dataset.siteId === site.id);
-      if (matchingBtn && site.hasSharks) {
-        matchingBtn.setAttribute("data-shark", "true");
+      if (activeRegion === "all" || activeRegion === "BDE Shark Safari") {
+        if (!map.hasLayer(routeLine)) routeLine.addTo(map);
+      } else if (map.hasLayer(routeLine)) {
+        map.removeLayer(routeLine);
       }
+
+      if (listEl) {
+        listEl.innerHTML = filtered
+          .map(
+            (site) => `
+          <button
+            type="button"
+            data-site-id="${esc(site.id)}"
+            data-site-region="${esc(site.region)}"
+            ${site.hasSharks ? 'data-shark="true"' : ""}
+            class="ds-site-row flex w-full cursor-pointer flex-col gap-1 px-4 py-3 text-left transition-colors"
+            style="border-color: var(--border);"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[13.5px] font-semibold leading-snug" style="color: var(--text-primary);">${esc(site.name)}</span>
+              <div class="flex shrink-0 items-center gap-1">
+                ${site.hasSharks ? `<span class="font-mono-meta rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.04em]" style="color: var(--accent); background-color: var(--accent-soft);">Shark</span>` : ""}
+                <span class="font-mono-meta rounded-full px-2 py-0.5 text-[10px] font-semibold" style="color: var(--text-primary); background-color: var(--surface-subtle);">${site.diveCount} ${site.diveCount === 1 ? "dive" : "dives"}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-meta text-[11px]" style="color: var(--text-muted);">
+              <span style="color: ${site.hasSharks ? "var(--accent)" : "var(--ocean)"};">${esc(site.region)}</span>
+              <span>&middot;</span>
+              <span>max ${Number(site.maxDepthM).toFixed(1)} m</span>
+              ${site.minTempC !== null ? `<span>&middot;</span><span>${fmtTempRange(site.minTempC, site.maxTempC)}</span>` : ""}
+            </div>
+            <p class="text-[12px] leading-snug" style="color: var(--text-secondary);">${esc(site.highlight)}</p>
+          </button>`
+          )
+          .join("");
+      }
+
+      if (listLabel) {
+        listLabel.textContent = `${filtered.length} Site${filtered.length === 1 ? "" : "s"} · ${diveSum} Scuba Dive${diveSum === 1 ? "" : "s"}`;
+      }
+
+      if (sharkPillEl) {
+        const sc = sites.filter((s) => s.hasSharks).length;
+        sharkPillEl.textContent = `${sc} Shark Reefs`;
+      }
+
+      if (shouldFit && filtered.length > 0) {
+        const bounds = L.latLngBounds(filtered.map((s) => [s.lat, s.lng] as [number, number]));
+        map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 13, duration: 0.75 });
+      }
+    }
+
+    listEl?.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-site-id]");
+      if (!btn) return;
+      const site = sites.find((s) => s.id === btn.dataset.siteId);
+      if (!site) return;
+      const marker = markerMap.get(site.id);
+      setActiveRow(site.id);
+      map.flyTo([site.lat, site.lng], site.zoom || 11, { duration: 0.75 });
+      setTimeout(() => marker?.openPopup(), 450);
     });
 
-    const allBounds = L.latLngBounds(DIVE_SITES.map((s) => [s.lat, s.lng] as [number, number]));
-    map.fitBounds(allBounds, { padding: [36, 36] });
-
-    rowButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.siteId;
-        const site = DIVE_SITES.find((s) => s.id === id);
-        if (!site) return;
-        const marker = markerMap.get(site.id);
-        setActiveRow(site.id);
-        map.flyTo([site.lat, site.lng], site.zoom || 10, { duration: 0.75 });
-        setTimeout(() => marker?.openPopup(), 450);
+    regionsEl?.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-map-region]");
+      if (!btn) return;
+      activeRegion = btn.dataset.mapRegion || "all";
+      Array.from(regionsEl.querySelectorAll<HTMLButtonElement>("[data-map-region]")).forEach((b) => {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
       });
+      renderMarkersAndList(true);
+      setActiveRow(null);
     });
 
-    regionButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const region = btn.dataset.mapRegion || "all";
-        regionButtons.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+    // Initial render & fit
+    renderMarkersAndList(false);
+    if (sites.length > 0) {
+      const allBounds = L.latLngBounds(sites.map((s) => [s.lat, s.lng] as [number, number]));
+      map.fitBounds(allBounds, { padding: [36, 36] });
+    }
 
-        const filtered = region === "all" ? DIVE_SITES : DIVE_SITES.filter((s) => s.region === region);
-        rowButtons.forEach((row) => {
-          row.hidden = region !== "all" && row.dataset.siteRegion !== region;
-        });
-
-        DIVE_SITES.forEach((site) => {
-          const mk = markerMap.get(site.id);
-          if (!mk) return;
-          const show = region === "all" || site.region === region;
-          if (show && !map.hasLayer(mk)) mk.addTo(map);
-          if (!show && map.hasLayer(mk)) map.removeLayer(mk);
-        });
-
-        if (region === "all" || region === "BDE Shark Safari") {
-          if (!map.hasLayer(routeLine)) routeLine.addTo(map);
-        } else if (map.hasLayer(routeLine)) {
-          map.removeLayer(routeLine);
-        }
-
-        if (listLabel) {
-          listLabel.textContent = `${filtered.length} Verified Site${filtered.length === 1 ? "" : "s"} · Click to fly`;
-        }
-
-        if (filtered.length > 0) {
-          const bounds = L.latLngBounds(filtered.map((s) => [s.lat, s.lng] as [number, number]));
-          map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 12, duration: 0.75 });
-        }
-        setActiveRow(null);
-      });
-    });
+    // Silent live sync against Cloudflare Worker + R2
+    if (endpoint) {
+      fetch(`${endpoint.replace(/\/+$/, "")}/dives`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((live) => {
+          if (live && Array.isArray(live.sites) && live.updatedAt && live.updatedAt > currentUpdatedAt) {
+            currentUpdatedAt = live.updatedAt;
+            sites = live.sites as SiteItem[];
+            renderMarkersAndList(false);
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   initDiveSitesMap();

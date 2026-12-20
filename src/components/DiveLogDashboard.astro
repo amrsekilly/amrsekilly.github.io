@@ -17,7 +17,10 @@ const bucketMax = Math.max(1, ...depthBuckets.map((b) => b.count));
 
 const bucketColors = ["#3b9eff", "#1f84e6", "#0060b9", "#ff6a26", "#ff5100"];
 
-function fmtShortDate(iso) {
+const minTempRounded = summary.minScubaTempC !== null ? Math.round(summary.minScubaTempC) : null;
+const maxTempRounded = summary.maxScubaTempC !== null ? Math.round(summary.maxScubaTempC) : null;
+
+function fmtShortDate(iso: string | null) {
   if (!iso) return "";
   const [y, m] = iso.split("-");
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -42,7 +45,7 @@ function fmtShortDate(iso) {
           style="color: var(--ocean); background-color: var(--ocean-soft); border-color: transparent;"
         >
           <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--ocean);" aria-hidden="true"></span>
-          <span data-dl-sync-label>{divelog.computer} &middot; Synced</span>
+          <span data-dl-sync-label>{divelog.computer} &middot; Full UDDF Synced</span>
         </span>
       </div>
       <h2 class="text-[1.3rem] font-semibold tracking-tight" style="color: var(--text-primary);">
@@ -98,7 +101,7 @@ function fmtShortDate(iso) {
         Water Temp
       </div>
       <div class="font-mono-meta mt-1.5 text-[1.75rem] font-bold leading-none" style="color: var(--ocean);" data-dl-temp>
-        {summary.minScubaTempC}&ndash;{summary.maxScubaTempC}&deg;C
+        {minTempRounded}&ndash;{maxTempRounded}&deg;C
       </div>
       <div class="mt-2 text-[12px]" style="color: var(--text-secondary);">
         Red Sea &middot; {defaults.gas}
@@ -223,30 +226,35 @@ function fmtShortDate(iso) {
   <!-- Filterable Logbook Table -->
   <div class="card-surface overflow-hidden">
     <div class="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5" style="border-color: var(--border);">
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter dives">
-        <button type="button" data-dl-filter="all" aria-pressed="true" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-          All
-        </button>
-        <button type="button" data-dl-filter="scuba" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-          Scuba
-        </button>
-        <button type="button" data-dl-filter="deep" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-          Deep 30m+
-        </button>
-        <button type="button" data-dl-filter="snorkeling" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
-          Snorkeling
-        </button>
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter dives">
+          <button type="button" data-dl-filter="all" aria-pressed="true" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+            All
+          </button>
+          <button type="button" data-dl-filter="scuba" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+            Scuba
+          </button>
+          <button type="button" data-dl-filter="deep" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+            Deep 30m+
+          </button>
+          <button type="button" data-dl-filter="snorkeling" aria-pressed="false" class="dl-filter-pill cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors">
+            Snorkeling
+          </button>
 
-        <button
-          type="button"
-          data-dl-month-chip
-          hidden
-          class="font-mono-meta cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium"
-          style="background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent);"
-        ></button>
+          <button
+            type="button"
+            data-dl-month-chip
+            hidden
+            class="font-mono-meta cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium"
+            style="background-color: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent);"
+          ></button>
+        </div>
+        <span class="text-[11.5px]" style="color: var(--text-muted);">
+          Click any dive row to expand its Depth &amp; Temperature profile curve
+        </span>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 self-start sm:self-center">
         <span data-dl-count class="font-mono-meta text-[11.5px]" style="color: var(--text-muted);"></span>
         <select
           data-dl-year
@@ -271,7 +279,7 @@ function fmtShortDate(iso) {
             <th class="px-4 py-2.5 font-medium text-right">Max Depth</th>
             <th class="px-4 py-2.5 font-medium text-right">Duration</th>
             <th class="hidden px-4 py-2.5 font-medium text-right sm:table-cell">Min Temp</th>
-            <th class="hidden px-4 py-2.5 font-medium md:table-cell">Details</th>
+            <th class="hidden px-4 py-2.5 font-medium md:table-cell">Site &amp; Gas</th>
           </tr>
         </thead>
         <tbody data-dl-rows></tbody>
@@ -312,7 +320,9 @@ function fmtShortDate(iso) {
     let activeYear = "all";
     let activeMonth = null;
     let visibleCount = 10;
-    let expandedId = null;
+    let expandedId = (initialData && Array.isArray(initialData.dives) && initialData.dives[0] && initialData.dives[0].profile && initialData.dives[0].profile.length >= 2)
+      ? initialData.dives[0].id
+      : null;
 
     const rowsEl = root.querySelector("[data-dl-rows]");
     const countEl = root.querySelector("[data-dl-count]");
@@ -349,28 +359,95 @@ function fmtShortDate(iso) {
       return `${h12}:${mm} ${ampm}`;
     }
 
-    function buildProfileSvg(dive) {
+    function fmtSecLabel(sec) {
+      const s = Math.max(0, Math.round(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function buildProfilePanel(dive) {
       const pts = dive.profile || [];
       if (pts.length < 2) return "";
-      const w = 640, h = 150, padL = 36, padR = 14, padT = 14, padB = 26;
+      const w = 720, h = 175, padL = 40, padR = 44, padT = 18, padB = 28;
       const maxT = Math.max(1, pts[pts.length - 1].t);
-      const maxD = Math.max(6, Math.ceil(dive.maxDepthM / 5) * 5);
+      const maxD = Math.max(6, Math.ceil((dive.maxDepthM || 5) / 5) * 5);
+      const midD = Math.round(maxD / 2);
       const x = (t) => padL + (t / maxT) * (w - padL - padR);
       const y = (d) => padT + (d / maxD) * (h - padT - padB);
+
       const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.d).toFixed(1)}`).join(" ");
       const area = `${line} L${x(pts[pts.length - 1].t).toFixed(1)},${padT} L${x(pts[0].t).toFixed(1)},${padT} Z`;
+
+      const tempPts = pts.filter((p) => typeof p.temp === "number" && Number.isFinite(p.temp));
+      let tempSvg = "";
+      let tempLabel = dive.minTempC !== null ? `${Math.round(dive.minTempC)}°C` : "—";
+      if (tempPts.length >= 2) {
+        const minTemp = Math.min(...tempPts.map((p) => p.temp));
+        const maxTemp = Math.max(...tempPts.map((p) => p.temp));
+        const tSpan = Math.max(1, maxTemp - minTemp);
+        const yTemp = (t) => padT + (1 - (t - (minTemp - 0.5)) / (tSpan + 1)) * (h - padT - padB);
+        const tPath = tempPts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${yTemp(p.temp).toFixed(1)}`).join(" ");
+        tempSvg = `
+          <path d="${tPath}" fill="none" stroke="#ff6a26" stroke-width="1.6" stroke-opacity="0.82" stroke-linejoin="round" />
+          <text x="${w - 6}" y="${padT + 4}" text-anchor="end" fill="#ff6a26" font-size="9" font-family="JetBrains Mono, monospace">${Math.round(maxTemp)}°C</text>
+          <text x="${w - 6}" y="${h - padB}" text-anchor="end" fill="#ff6a26" font-size="9" font-family="JetBrains Mono, monospace">${Math.round(minTemp)}°C</text>
+        `;
+        tempLabel = Math.round(minTemp) === Math.round(maxTemp)
+          ? `${Math.round(minTemp)}°C`
+          : `${minTemp.toFixed(1)}–${maxTemp.toFixed(1)}°C`;
+      }
+
+      const showSafetyStop = dive.mode === "Scuba" && dive.maxDepthM >= 10;
       const stopY = y(5).toFixed(1);
+      const gradId = `dl-grad-${String(dive.id).replace(/[^a-zA-Z0-9]/g, "")}`;
+      const isNitrox = dive.gas && /nitrox/i.test(dive.gas);
+
       return `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[680px]" role="img" aria-label="Depth profile chart">
-          <line x1="${padL}" y1="${stopY}" x2="${w - padR}" y2="${stopY}" stroke="#ff6a26" stroke-dasharray="4 4" stroke-opacity="0.65" />
-          <text x="${w - padR}" y="${Number(stopY) - 4}" text-anchor="end" fill="#ff6a26" font-size="9" font-family="JetBrains Mono, monospace">5m safety stop</text>
-          <path d="${area}" fill="rgba(59,158,255,0.18)" />
-          <path d="${line}" fill="none" stroke="#3b9eff" stroke-width="2" stroke-linejoin="round" />
-          <text x="6" y="${padT + 4}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">0m</text>
-          <text x="6" y="${h - padB}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">${maxD}m</text>
-          <text x="${padL}" y="${h - 6}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">0:00</text>
-          <text x="${w - padR}" y="${h - 6}" text-anchor="end" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">${esc(dive.durationLabel)}</text>
-        </svg>
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-[12px]">
+              ${dive.site ? `<span class="font-semibold" style="color: var(--text-primary);">${esc(dive.site)}</span>` : ""}
+              ${dive.gas ? `<span class="font-mono-meta rounded-full px-2 py-0.5 text-[10.5px] font-medium" style="${isNitrox ? "color: var(--accent); background-color: var(--accent-soft);" : "color: var(--text-secondary); background-color: var(--surface); border: 1px solid var(--border);"}">${esc(dive.gas)}</span>` : ""}
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-meta text-[11px]" style="color: var(--text-muted);">
+              ${dive.avgDepthM !== null ? `<span>Avg <strong style="color: var(--text-primary);">${dive.avgDepthM} m</strong></span>` : ""}
+              <span>Max <strong style="color: var(--ocean);">${dive.maxDepthM} m</strong></span>
+              <span>Temp <strong style="color: var(--accent);">${tempLabel}</strong></span>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 ${w} ${h}" class="w-full" role="img" aria-label="Depth and temperature profile chart">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b9eff" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#3b9eff" stop-opacity="0.34" />
+              </linearGradient>
+            </defs>
+
+            <!-- Depth horizontal gridlines -->
+            <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="currentColor" stroke-opacity="0.12" />
+            <line x1="${padL}" y1="${y(midD).toFixed(1)}" x2="${w - padR}" y2="${y(midD).toFixed(1)}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
+            <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="currentColor" stroke-opacity="0.12" />
+
+            ${showSafetyStop ? `<line x1="${padL}" y1="${stopY}" x2="${w - padR}" y2="${stopY}" stroke="#ff6a26" stroke-dasharray="4 4" stroke-opacity="0.6" /><text x="${padL + 6}" y="${Number(stopY) - 4}" fill="#ff6a26" font-size="8.5" font-family="JetBrains Mono, monospace">5m safety stop</text>` : ""}
+
+            <path d="${area}" fill="url(#${gradId})" />
+            <path d="${line}" fill="none" stroke="#3b9eff" stroke-width="2.2" stroke-linejoin="round" />
+            ${tempSvg}
+
+            <!-- Axes labels -->
+            <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">0m</text>
+            <text x="${padL - 6}" y="${(y(midD) + 3).toFixed(1)}" text-anchor="end" fill="currentColor" opacity="0.5" font-size="9" font-family="JetBrains Mono, monospace">${midD}m</text>
+            <text x="${padL - 6}" y="${h - padB + 3}" text-anchor="end" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">${maxD}m</text>
+            <text x="${padL}" y="${h - 7}" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">0:00</text>
+            <text x="${((padL + w - padR) / 2).toFixed(1)}" y="${h - 7}" text-anchor="middle" fill="currentColor" opacity="0.5" font-size="9" font-family="JetBrains Mono, monospace">${fmtSecLabel(maxT / 2)}</text>
+            <text x="${w - padR}" y="${h - 7}" text-anchor="end" fill="currentColor" opacity="0.6" font-size="9" font-family="JetBrains Mono, monospace">${fmtSecLabel(maxT)}</text>
+          </svg>
+
+          <div class="flex flex-wrap items-center gap-4 font-mono-meta text-[10.5px]" style="color: var(--text-muted);">
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block h-[2px] w-3" style="background-color: #3b9eff;"></span>Depth (m)</span>
+            ${tempPts.length >= 2 ? `<span class="inline-flex items-center gap-1.5"><span class="inline-block h-[2px] w-3" style="background-color: #ff6a26;"></span>Temp (°C)</span>` : ""}
+          </div>
+        </div>
       `;
     }
 
@@ -399,13 +476,13 @@ function fmtShortDate(iso) {
             const isScuba = d.mode === "Scuba";
             const hasProfile = Array.isArray(d.profile) && d.profile.length >= 2;
             const isOpen = expandedId === d.id;
-            const detailText = d.site
-              ? `${esc(d.site)}${d.avgDepthM ? ` · avg ${d.avgDepthM}m` : ""}`
-              : d.avgDepthM
-              ? `avg ${d.avgDepthM}m`
-              : hasProfile
-              ? "Profile curve available"
-              : d.gas || "Surface session";
+            const isNitrox = d.gas && /nitrox/i.test(d.gas);
+            const siteLabel = d.site || (isScuba ? "Red Sea" : "Surface session");
+            const gasBadge = isNitrox
+              ? ` <span class="font-mono-meta rounded-full px-1.5 py-0.5 text-[10px] font-medium" style="color: var(--accent); background-color: var(--accent-soft);">${esc(d.gas)}</span>`
+              : d.gas
+              ? ` <span class="font-mono-meta text-[11px]" style="color: var(--text-muted);">&middot; ${esc(d.gas)}</span>`
+              : "";
             const badgeStyle = isScuba
               ? "color: var(--ocean); background-color: var(--ocean-soft);"
               : "color: var(--text-secondary); background-color: var(--surface-subtle);";
@@ -420,14 +497,14 @@ function fmtShortDate(iso) {
                 <td class="px-4 py-3">
                   <span class="font-mono-meta rounded-full px-2 py-0.5 text-[10.5px] font-medium" style="${badgeStyle}">${esc(d.mode)}</span>
                 </td>
-                <td class="font-mono-meta px-4 py-3 text-right font-semibold" style="color: ${depthColor};">${d.maxDepthM} m</td>
+                <td class="font-mono-meta px-4 py-3 text-right font-semibold" style="color: ${depthColor};">${Number(d.maxDepthM).toFixed(1)} m</td>
                 <td class="font-mono-meta px-4 py-3 text-right" style="color: var(--text-primary);">${esc(d.durationLabel)}</td>
-                <td class="font-mono-meta hidden px-4 py-3 text-right sm:table-cell" style="color: var(--text-secondary);">${d.minTempC !== null ? `${d.minTempC}&deg;C` : "&mdash;"}</td>
-                <td class="hidden px-4 py-3 md:table-cell text-[12px]" style="color: var(--text-secondary);">${detailText}${hasProfile ? ` <span style="color: var(--ocean);">${isOpen ? "&#9652;" : "&#9662;"}</span>` : ""}</td>
+                <td class="font-mono-meta hidden px-4 py-3 text-right sm:table-cell" style="color: var(--text-secondary);">${d.minTempC !== null ? `${Math.round(d.minTempC)}&deg;C` : "&mdash;"}</td>
+                <td class="hidden px-4 py-3 md:table-cell text-[12px]" style="color: var(--text-secondary);">${esc(siteLabel)}${gasBadge}${hasProfile ? ` <span class="ml-1" style="color: var(--ocean);">${isOpen ? "&#9652;" : "&#9662;"}</span>` : ""}</td>
               </tr>
             `;
             if (hasProfile && isOpen) {
-              html += `<tr class="border-b" style="border-color: var(--border); background-color: var(--surface-subtle);"><td colspan="6" class="px-5 py-4">${buildProfileSvg(d)}</td></tr>`;
+              html += `<tr class="border-b" style="border-color: var(--border); background-color: var(--surface-subtle);"><td colspan="6" class="px-4 py-4 sm:px-6">${buildProfilePanel(d)}</td></tr>`;
             }
             return html;
           })
@@ -457,7 +534,7 @@ function fmtShortDate(iso) {
       set("[data-dl-longest-sub]", `longest ${Math.floor((s.longestScubaSec || 0) / 60)} min`);
       if (s.minScubaTempC !== null && s.maxScubaTempC !== null) {
         const el = root.querySelector("[data-dl-temp]");
-        if (el) el.innerHTML = `${s.minScubaTempC}&ndash;${s.maxScubaTempC}&deg;C`;
+        if (el) el.innerHTML = `${Math.round(s.minScubaTempC)}&ndash;${Math.round(s.maxScubaTempC)}&deg;C`;
       }
     }
 
@@ -542,7 +619,7 @@ function fmtShortDate(iso) {
       fetch(`${endpoint.replace(/\/+$/, "")}/dives`)
         .then((r) => (r.ok ? r.json() : null))
         .then((live) => {
-          if (live && Array.isArray(live.dives) && live.updatedAt && live.updatedAt !== dataset.updatedAt) {
+          if (live && Array.isArray(live.dives) && live.updatedAt && live.updatedAt > dataset.updatedAt) {
             dataset = live;
             updateSummaryDom(live);
             renderRows();

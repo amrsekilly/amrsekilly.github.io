@@ -216,9 +216,9 @@ export const USES_CATEGORIES: UsesCategory[] = [
     subtitle: "Seeded from my My Desk Setup article — tweak anytime as gear changes",
     items: [
       {
-        name: "MacBook Pro 16\" (M1 Pro)",
-        detail: "Primary work machine—powerful enough for large monorepos and effortless on battery.",
-        badge: "2022 post",
+        name: "MacBook Pro 14\" (M1 Pro)",
+        detail: "Personal laptop (2021, 16 GB)—fast enough for large repos and effortless on battery wherever I travel.",
+        badge: "Personal",
       },
       {
         name: "Samsung 34\" Curved Ultrawide",

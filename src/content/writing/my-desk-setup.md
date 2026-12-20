@@ -22,9 +22,9 @@ If you prefer watching, here is the full desk setup review on YouTube:
 
 ## My Laptop
 
-![MacBook Pro 16"](/images/writing/my-desk-setup/mac.jpeg)
+![MacBook Pro 14"](/images/writing/my-desk-setup/mac.jpeg)
 
-I use the [16" MacBook Pro with M1 Pro chip](https://www.apple.com/eg/macbook-pro-14-and-16/) as my main laptop. It provides all the hardware capabilities I need in my day-to-day work and stays remarkably power efficient, so I can take it anywhere I go.
+I use the [14" MacBook Pro with M1 Pro chip](https://www.apple.com/eg/macbook-pro-14-and-16/) (16 GB memory) as my personal laptop. It provides all the hardware capabilities I need in my day-to-day work and stays remarkably power efficient, so I can take it anywhere I go.
 
 ## My Monitor
 

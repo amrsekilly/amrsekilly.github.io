@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "amr-admin",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEMOS_BUCKET",
+      "bucket_name": "amr-voice-memos"
+    },
+    {
+      "binding": "DIVELOG_BUCKET",
+      "bucket_name": "amr-divelogs"
+    }
+  ],
+  "vars": {
+    "ALLOWED_GITHUB_LOGIN": "amrsekilly",
+    "ALLOWED_GITHUB_ID": "4142276",
+    "CF_ACCOUNT_ID": "f21706d0ed4b8bdf910293d0c8ffb127",
+    "CF_RUM_SITE_TAG": "89750ea5a61a4d469fe90e971d02338e",
+    "AMA_REPO": "amrsekilly/AMA",
+    "SITE_URL": "https://amrsekilly.com",
+    "GA_MEASUREMENT_ID": "G-8DJJT8024V",
+    "VOICE_MEMO_WORKER_URL": "https://amr-voice-memo.amrsekilly.workers.dev",
+    "DIVELOG_WORKER_URL": "https://amr-divelog.amrsekilly.workers.dev"
+  }
+}

@@ -11,6 +11,7 @@ const LEGACY_REDIRECT_PATHS = new Set([
   "/Leveraging-React-Helmet-to-Boost-the-SEO-Score-for-Your-React-Single-Page-Applications/",
   "/TMux-saving-the-day-in-2020-A-Step-By-Step-Guide/",
   "/404/",
+  "/admin/",
 ]);
 
 export default defineConfig({

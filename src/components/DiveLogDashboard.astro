@@ -543,7 +543,7 @@ function fmtShortDate(iso: string | null) {
       set("[data-dl-longest-sub]", `longest ${Math.floor((s.longestScubaSec || 0) / 60)} min`);
       if (s.minScubaTempC !== null && s.maxScubaTempC !== null) {
         const el = root.querySelector("[data-dl-temp]");
-        if (el) el.innerHTML = `${Math.round(s.minScubaTempC)}&ndash;${Math.round(s.maxScubaTempC)}&deg;C`;
+        if (el) el.textContent = `${Math.round(s.minScubaTempC)}\u2013${Math.round(s.maxScubaTempC)}\u00B0C`;
       }
     }
 

@@ -1,0 +1,83 @@
+---
+const targetUrl = "https://amr-admin.amrsekilly.workers.dev/";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting to Admin Console…</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f7f8;
+        --surface: #ffffff;
+        --border: #e1e4e8;
+        --text: #1a1d21;
+        --muted: #4d5560;
+        --accent: #b83900;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0f12;
+          --surface: #15181e;
+          --border: #2a303b;
+          --text: #f3f5f7;
+          --muted: #aeb7c4;
+          --accent: #ff6a26;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .card {
+        max-width: 420px;
+        width: 100%;
+        padding: 28px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+      p {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: #b83900;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Opening Admin Console…</h1>
+      <p>Redirecting you to the private GitHub OAuth console for amrsekilly.com.</p>
+      <a href={targetUrl} rel="noreferrer">Continue to Admin Console &rarr;</a>
+    </main>
+  </body>
+</html>

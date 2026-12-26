@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import siteData from "../data/site-data.json";
-import { FEATURED_PROJECTS, SITE_META } from "../data/curated";
+import { FEATURED_PRODUCTS, FEATURED_PROJECTS, SITE_META } from "../data/curated";
 
 const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -22,7 +22,7 @@ const items: PaletteItem[] = [
   // Pages
   { id: "p-home", group: "Pages", title: "Home", subtitle: "Overview, live metrics & featured work", href: "/", keywords: "home overview start" },
   { id: "p-writing", group: "Pages", title: "Writing", subtitle: "Articles, tutorials & engineering notes", href: "/writing/", keywords: "blog articles posts" },
-  { id: "p-projects", group: "Pages", title: "Projects & AI Workflows", subtitle: "Open-source repositories & agent skills", href: "/projects/", keywords: "oss repos github skills" },
+  { id: "p-projects", group: "Pages", title: "Projects & Products", subtitle: "Products, open-source repositories & agent skills", href: "/projects/", keywords: "products nodtab oss repos github skills" },
   { id: "p-videos", group: "Pages", title: "Videos", subtitle: "YouTube videos from @AmrSekilly", href: "/videos/", keywords: "youtube tutorials talks" },
   { id: "p-resources", group: "Pages", title: "Resources", subtitle: "Resume template, 33 JS Concepts & courses", href: "/resources/", keywords: "free templates guides resume" },
   { id: "p-uses", group: "Pages", title: "Uses", subtitle: "Terminal, AI tooling, desk & diving gear", href: "/uses/", keywords: "setup dotfiles ghostty hardware" },
@@ -44,6 +44,17 @@ const items: PaletteItem[] = [
     subtitle: post.data.tags.join(" · "),
     href: `/writing/${post.id}/`,
     keywords: `${post.data.description} ${post.data.tags.join(" ")}`,
+  })),
+
+  // Products
+  ...FEATURED_PRODUCTS.map((p) => ({
+    id: `prod-${p.slug}`,
+    group: "Products",
+    title: p.name,
+    subtitle: `${p.badge} · ${p.tagline}`,
+    href: p.url,
+    external: true,
+    keywords: `${p.tagline} ${p.description} ${p.stack.join(" ")} product chrome extension curated`,
   })),
 
   // Projects

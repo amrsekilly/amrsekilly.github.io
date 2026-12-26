@@ -1,3 +1,17 @@
+export interface FeaturedProduct {
+  name: string;
+  slug: string;
+  badge: string;
+  tagline: string;
+  description: string;
+  url: string;
+  feedUrl: string;
+  chromeStoreUrl: string;
+  embedUrl: string;
+  highlights: string[];
+  stack: string[];
+}
+
 export interface FeaturedProject {
   name: string;
   repo: string;
@@ -18,6 +32,7 @@ export const SITE_META = {
   github: "https://github.com/amrsekilly",
   linkedin: "https://www.linkedin.com/in/amrsekilly/",
   youtube: "https://www.youtube.com/@AmrSekilly",
+  nodtab: "https://nodtab.com/@amrsekilly",
   ama: "https://github.com/amrsekilly/AMA",
   amaVideoRequests: "https://github.com/amrsekilly/AMA/issues/1",
   amaPortfolioReviews: "https://github.com/amrsekilly/AMA/issues/2",
@@ -25,6 +40,35 @@ export const SITE_META = {
   footprintUrl: "https://amrsekilly.com/amrsekilly/",
   instagram: "https://instagram.com/amrsekilly",
 };
+
+export const FEATURED_PRODUCTS: FeaturedProduct[] = [
+  {
+    name: "NodTab",
+    slug: "nodtab",
+    badge: "Live Product",
+    tagline: "Don't post. Just nod the tab.",
+    description:
+      "A zero-typing social network and Chrome extension for curators. Follow people with great taste and see only the YouTube videos, Medium stories, and articles they genuinely love — shared in one click, with an optional Smart New Tab grid, RSS feeds, and mobile sharing.",
+    url: "https://nodtab.com",
+    feedUrl: "https://nodtab.com/@amrsekilly",
+    chromeStoreUrl: "https://chromewebstore.google.com/detail/kenfjpgioeehkccbpbcpgcphhamahmkc",
+    embedUrl: "https://nodtab.com/embed/@amrsekilly",
+    highlights: [
+      "1-Click Chrome & YouTube Nodding",
+      "For You Unseen Feed Algorithm",
+      "Smart New Tab Bento Grid",
+      "Zero-JS Embeds & Open RSS",
+    ],
+    stack: [
+      "Cloudflare Workers",
+      "D1 SQLite",
+      "Workers AI",
+      "React",
+      "TypeScript",
+      "Chrome MV3",
+    ],
+  },
+];
 
 export const FEATURED_PROJECTS: FeaturedProject[] = [
   {

@@ -8,7 +8,7 @@ import BrandLogo from "../components/BrandLogo.astro";
 import { getCollection } from "astro:content";
 import siteData from "../data/site-data.json";
 import divelog from "../data/divelog.json";
-import { FEATURED_PROJECTS, SITE_META } from "../data/curated";
+import { FEATURED_PRODUCTS, FEATURED_PROJECTS, SITE_META } from "../data/curated";
 import { estimateReadingTime, formatNumber } from "../lib/utils";
 
 const posts = (await getCollection("writing", ({ data }) => !data.draft)).sort(
@@ -239,7 +239,7 @@ const summary = siteData.github.summary;
   <section class="reveal reveal-3 mb-16">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1">
-        <span class="eyebrow-accent">Open Source &amp; Tooling</span>
+        <span class="eyebrow-accent">Products, Open Source &amp; Tooling</span>
         <h2 class="text-[1.45rem] font-bold tracking-tight" style="color: var(--text-primary);">
           Featured Work
         </h2>
@@ -248,6 +248,62 @@ const summary = siteData.github.summary;
         All projects &rarr;
       </a>
     </div>
+
+    {FEATURED_PRODUCTS.map((product) => (
+      <article
+        class="card-surface spotlight-card mb-4 flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-7"
+        style="background: linear-gradient(125deg, var(--surface) 58%, var(--accent-soft) 100%);"
+      >
+        <div class="flex min-w-0 max-w-2xl flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+              <rect width="64" height="64" rx="16" fill="#181512" />
+              <path
+                d="M14 23C14 19.686 16.686 17 20 17H31.5C33.4 17 35.15 17.9 36.28 19.4L38.4 22.2C38.78 22.7 39.37 23 40 23H44C47.314 23 50 25.686 50 29V42C50 45.314 47.314 48 44 48H20C16.686 48 14 45.314 14 42V23Z"
+                fill="#FAF8F4"
+              />
+              <path
+                d="M23.5 35.5L29.5 41.2L41.2 28.5"
+                stroke="#E04F2E"
+                stroke-width="5.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-[1.2rem] font-bold tracking-tight" style="color: var(--text-primary);">
+                  {product.name} — {product.tagline}
+                </h3>
+                <span class="pill-accent text-[10.5px]">{product.badge}</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[14px] leading-relaxed" style="color: var(--text-secondary);">
+            {product.description}
+          </p>
+
+          <div class="flex flex-wrap gap-1.5">
+            {product.stack.map((tech) => (
+              <span class="pill-tag">{tech}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="flex shrink-0 flex-col gap-2 sm:items-end">
+          <a href={product.url} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Visit nodtab.com &#8599;
+          </a>
+          <a href={product.feedUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            My Curated Feed &#8599;
+          </a>
+          <a href="/projects/#products" class="link-accent pt-1 text-[12.5px] font-medium">
+            Live preview &amp; details &rarr;
+          </a>
+        </div>
+      </article>
+    ))}
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {homeProjects.map((project) => (

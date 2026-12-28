@@ -6,7 +6,7 @@
 
 - [Home](https://amrsekilly.com/): Overview, GitHub engineering footprint sparkline, leadership impact, Life in Dahab, featured work, and latest writing & videos.
 - [Writing](https://amrsekilly.com/writing/): Articles and guides on frontend engineering, React, terminal productivity, JavaScript, and remote work.
-- [Projects & AI Workflows](https://amrsekilly.com/projects/): Open-source repositories, reusable AI agent skills, dotfiles, and interactive GitHub footprint dashboard.
+- [Projects & Products](https://amrsekilly.com/projects/): Shipped products including [NodTab](https://nodtab.com) and [Nomads Horizons](https://nomadshorizons.com), open-source repositories, reusable AI agent skills, dotfiles, and interactive GitHub footprint dashboard.
 - [Videos](https://amrsekilly.com/videos/): YouTube channel feed from @AmrSekilly covering frontend engineering, AWS certifications, and career growth.
 - [Developer Resources](https://amrsekilly.com/resources/): Free LaTeX resume template, 33 JS Concepts in Arabic, Unix & Bash course, dotfiles, and AI skills.
 - [Uses](https://amrsekilly.com/uses/): Workstation hardware (MacBook Pro 14" M1 Pro), terminal & AI workflow setup, and real Red Sea scuba & underwater filming kit.

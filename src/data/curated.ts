@@ -5,11 +5,22 @@ export interface FeaturedProduct {
   tagline: string;
   description: string;
   url: string;
-  feedUrl: string;
-  chromeStoreUrl: string;
-  embedUrl: string;
+  primaryCtaLabel: string;
+  secondaryLinks: { label: string; url: string }[];
+  applicationCategory: string;
+  operatingSystem: string;
+  keywords: string;
   highlights: string[];
   stack: string[];
+  embedUrl?: string;
+  embedLabel?: string;
+  embedLinkLabel?: string;
+  embedLinkUrl?: string;
+  previewImage?: string;
+  previewImageAlt?: string;
+  previewCaption?: string;
+  previewLinkLabel?: string;
+  previewBadges?: string[];
 }
 
 export interface FeaturedProject {
@@ -50,9 +61,21 @@ export const FEATURED_PRODUCTS: FeaturedProduct[] = [
     description:
       "A zero-typing social network and Chrome extension for curators. Follow people with great taste and see only the YouTube videos, Medium stories, and articles they genuinely love — shared in one click, with an optional Smart New Tab grid, RSS feeds, and mobile sharing.",
     url: "https://nodtab.com",
-    feedUrl: "https://nodtab.com/@amrsekilly",
-    chromeStoreUrl: "https://chromewebstore.google.com/detail/kenfjpgioeehkccbpbcpgcphhamahmkc",
+    primaryCtaLabel: "Visit nodtab.com",
+    secondaryLinks: [
+      { label: "My Curated Feed", url: "https://nodtab.com/@amrsekilly" },
+      {
+        label: "Chrome Extension",
+        url: "https://chromewebstore.google.com/detail/kenfjpgioeehkccbpbcpgcphhamahmkc",
+      },
+    ],
+    applicationCategory: "SocialNetworkingApplication",
+    operatingSystem: "Web, Chrome",
+    keywords: "nodtab curated feed chrome extension social bookmarking rss",
     embedUrl: "https://nodtab.com/embed/@amrsekilly",
+    embedLabel: "Live curated feed",
+    embedLinkLabel: "nodtab.com/@amrsekilly",
+    embedLinkUrl: "https://nodtab.com/@amrsekilly",
     highlights: [
       "1-Click Chrome & YouTube Nodding",
       "For You Unseen Feed Algorithm",
@@ -67,6 +90,45 @@ export const FEATURED_PRODUCTS: FeaturedProduct[] = [
       "TypeScript",
       "Chrome MV3",
     ],
+  },
+  {
+    name: "Nomads Horizons",
+    slug: "nomads-horizons",
+    badge: "Live Product · PWA",
+    tagline: "Curated Dahab adventures with trusted local guides.",
+    description:
+      "A multilingual booking platform and installable PWA connecting travelers in Dahab, Egypt with vetted local diving, hiking, safari, and yoga guides — featuring instant guest checkout, 7 localized languages (including Arabic RTL), offline caching, Web Push booking alerts, and a Payload CMS operations dashboard.",
+    url: "https://nomadshorizons.com",
+    primaryCtaLabel: "Visit nomadshorizons.com",
+    secondaryLinks: [
+      { label: "Explore Activities", url: "https://nomadshorizons.com/en/activities" },
+      { label: "Local Guides", url: "https://nomadshorizons.com/en/hosts" },
+    ],
+    applicationCategory: "TravelApplication",
+    operatingSystem: "Web, iOS PWA, Android PWA",
+    keywords:
+      "nomads horizons dahab activities diving hiking safari yoga booking pwa payload nextjs",
+    highlights: [
+      "7 Languages (incl. Arabic RTL) & 3 Currencies",
+      "Installable PWA + Offline Caching & Web Push",
+      "Frictionless Guest Booking (Cash & InstaPay)",
+      "Payload CMS Admin, R2 Media & Auto-Watermarking",
+    ],
+    stack: [
+      "Next.js 16",
+      "Payload CMS",
+      "React 19",
+      "TypeScript",
+      "PostgreSQL (Neon)",
+      "Cloudflare R2",
+      "next-intl",
+      "Web Push",
+    ],
+    previewImage: "/images/projects/nomads-horizons.jpg",
+    previewImageAlt: "Nomads Horizons — Find Your Next Adventure in Dahab, Egypt",
+    previewCaption: "Installable PWA · 7 languages",
+    previewLinkLabel: "nomadshorizons.com",
+    previewBadges: ["7 Locales + RTL", "USD · EUR · EGP", "Offline PWA", "Web Push Alerts"],
   },
 ];
 

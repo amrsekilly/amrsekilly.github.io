@@ -256,20 +256,37 @@ const summary = siteData.github.summary;
       >
         <div class="flex min-w-0 max-w-2xl flex-col gap-3">
           <div class="flex items-center gap-3">
-            <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
-              <rect width="64" height="64" rx="16" fill="#181512" />
-              <path
-                d="M14 23C14 19.686 16.686 17 20 17H31.5C33.4 17 35.15 17.9 36.28 19.4L38.4 22.2C38.78 22.7 39.37 23 40 23H44C47.314 23 50 25.686 50 29V42C50 45.314 47.314 48 44 48H20C16.686 48 14 45.314 14 42V23Z"
-                fill="#FAF8F4"
-              />
-              <path
-                d="M23.5 35.5L29.5 41.2L41.2 28.5"
-                stroke="#E04F2E"
-                stroke-width="5.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            {product.slug === "nomads-horizons" ? (
+              <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+                <defs>
+                  <linearGradient id={`nh-home-${product.slug}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00A8B5" />
+                    <stop offset="100%" stop-color="#E9C46A" />
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="16" fill="#0D1117" />
+                <g transform="translate(7, 7)">
+                  <circle cx="25" cy="25" r="14" stroke="#4A7C8C" stroke-width="2.6" fill="none" />
+                  <path d="M 11 25 Q 25 10 39 25" stroke={`url(#nh-home-${product.slug})`} stroke-width="3.2" stroke-linecap="round" fill="none" />
+                  <path d="M 7 32 Q 25 20 43 32" stroke="#00A8B5" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                </g>
+              </svg>
+            ) : (
+              <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+                <rect width="64" height="64" rx="16" fill="#181512" />
+                <path
+                  d="M14 23C14 19.686 16.686 17 20 17H31.5C33.4 17 35.15 17.9 36.28 19.4L38.4 22.2C38.78 22.7 39.37 23 40 23H44C47.314 23 50 25.686 50 29V42C50 45.314 47.314 48 44 48H20C16.686 48 14 45.314 14 42V23Z"
+                  fill="#FAF8F4"
+                />
+                <path
+                  d="M23.5 35.5L29.5 41.2L41.2 28.5"
+                  stroke="#E04F2E"
+                  stroke-width="5.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            )}
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-[1.2rem] font-bold tracking-tight" style="color: var(--text-primary);">
@@ -293,12 +310,14 @@ const summary = siteData.github.summary;
 
         <div class="flex shrink-0 flex-col gap-2 sm:items-end">
           <a href={product.url} target="_blank" rel="noopener noreferrer" class="btn-primary">
-            Visit nodtab.com &#8599;
+            {product.primaryCtaLabel} &#8599;
           </a>
-          <a href={product.feedUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary">
-            My Curated Feed &#8599;
-          </a>
-          <a href="/projects/#products" class="link-accent pt-1 text-[12.5px] font-medium">
+          {product.secondaryLinks[0] && (
+            <a href={product.secondaryLinks[0].url} target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              {product.secondaryLinks[0].label} &#8599;
+            </a>
+          )}
+          <a href={`/projects/#product-${product.slug}`} class="link-accent pt-1 text-[12.5px] font-medium">
             Live preview &amp; details &rarr;
           </a>
         </div>

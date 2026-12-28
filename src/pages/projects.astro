@@ -27,35 +27,28 @@ const otherTopRepos = (siteData.github.topRepos || []).filter(
 );
 
 const { summary } = siteData.github;
-const nodtab = FEATURED_PRODUCTS[0];
 ---
 <BaseLayout
   title="Projects & Products — Amr Elsekilly"
-  description="Live products like NodTab, open-source repositories, AI agent workflows, developer tooling, and interactive engineering footprint."
+  description="Live products like NodTab and Nomads Horizons, open-source repositories, AI agent workflows, developer tooling, and interactive engineering footprint."
   breadcrumbs={[
     { name: "Home", url: "https://amrsekilly.com/" },
     { name: "Projects", url: "https://amrsekilly.com/projects/" },
   ]}
-  jsonLd={
-    nodtab
-      ? [
-          {
-            "@type": "SoftwareApplication",
-            name: nodtab.name,
-            applicationCategory: "SocialNetworkingApplication",
-            operatingSystem: "Web, Chrome",
-            url: nodtab.url,
-            description: nodtab.description,
-            author: { "@id": "https://amrsekilly.com/#person" },
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "USD",
-            },
-          },
-        ]
-      : []
-  }
+  jsonLd={FEATURED_PRODUCTS.map((product) => ({
+    "@type": "SoftwareApplication",
+    name: product.name,
+    applicationCategory: product.applicationCategory,
+    operatingSystem: product.operatingSystem,
+    url: product.url,
+    description: product.description,
+    author: { "@id": "https://amrsekilly.com/#person" },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  }))}
 >
   <section class="reveal reveal-1 mb-8 space-y-3">
     <span class="eyebrow-accent">Products, Open Source &amp; Tooling</span>
@@ -78,105 +71,164 @@ const nodtab = FEATURED_PRODUCTS[0];
       </div>
     </div>
 
-    {FEATURED_PRODUCTS.map((product) => (
-      <article
-        class="card-surface spotlight-card grid grid-cols-1 gap-7 p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
-        style="background: linear-gradient(135deg, var(--surface) 58%, var(--accent-soft) 100%);"
-      >
-        <div class="flex min-w-0 flex-col gap-4 lg:col-span-6">
-          <div class="flex items-center gap-3">
-            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
-              <rect width="64" height="64" rx="16" fill="#181512" />
-              <path
-                d="M14 23C14 19.686 16.686 17 20 17H31.5C33.4 17 35.15 17.9 36.28 19.4L38.4 22.2C38.78 22.7 39.37 23 40 23H44C47.314 23 50 25.686 50 29V42C50 45.314 47.314 48 44 48H20C16.686 48 14 45.314 14 42V23Z"
-                fill="#FAF8F4"
-              />
-              <path
-                d="M23.5 35.5L29.5 41.2L41.2 28.5"
-                stroke="#E04F2E"
-                stroke-width="5.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-[1.45rem] font-bold tracking-tight" style="color: var(--text-primary);">
-                  {product.name}
-                </h3>
-                <span class="pill-accent text-[10.5px]">{product.badge}</span>
+    <div class="space-y-6">
+      {FEATURED_PRODUCTS.map((product) => (
+        <article
+          id={`product-${product.slug}`}
+          class="card-surface spotlight-card grid grid-cols-1 gap-7 p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
+          style="background: linear-gradient(135deg, var(--surface) 58%, var(--accent-soft) 100%);"
+        >
+          <div class="flex min-w-0 flex-col gap-4 lg:col-span-6">
+            <div class="flex items-center gap-3">
+              {product.slug === "nomads-horizons" ? (
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+                  <defs>
+                    <linearGradient id={`nh-proj-${product.slug}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#00A8B5" />
+                      <stop offset="100%" stop-color="#E9C46A" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="64" height="64" rx="16" fill="#0D1117" />
+                  <g transform="translate(7, 7)">
+                    <circle cx="25" cy="25" r="14" stroke="#4A7C8C" stroke-width="2.6" fill="none" />
+                    <path d="M 11 25 Q 25 10 39 25" stroke={`url(#nh-proj-${product.slug})`} stroke-width="3.2" stroke-linecap="round" fill="none" />
+                    <path d="M 7 32 Q 25 20 43 32" stroke="#00A8B5" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                  </g>
+                </svg>
+              ) : (
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+                  <rect width="64" height="64" rx="16" fill="#181512" />
+                  <path
+                    d="M14 23C14 19.686 16.686 17 20 17H31.5C33.4 17 35.15 17.9 36.28 19.4L38.4 22.2C38.78 22.7 39.37 23 40 23H44C47.314 23 50 25.686 50 29V42C50 45.314 47.314 48 44 48H20C16.686 48 14 45.314 14 42V23Z"
+                    fill="#FAF8F4"
+                  />
+                  <path
+                    d="M23.5 35.5L29.5 41.2L41.2 28.5"
+                    stroke="#E04F2E"
+                    stroke-width="5.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              )}
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-[1.45rem] font-bold tracking-tight" style="color: var(--text-primary);">
+                    {product.name}
+                  </h3>
+                  <span class="pill-accent text-[10.5px]">{product.badge}</span>
+                </div>
+                <p class="text-[13.5px] font-medium" style="color: var(--accent);">
+                  {product.tagline}
+                </p>
               </div>
-              <p class="text-[13.5px] font-medium" style="color: var(--accent);">
-                {product.tagline}
-              </p>
             </div>
-          </div>
 
-          <p class="text-[14.5px] leading-relaxed" style="color: var(--text-secondary);">
-            {product.description}
-          </p>
+            <p class="text-[14.5px] leading-relaxed" style="color: var(--text-secondary);">
+              {product.description}
+            </p>
 
-          <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={`${product.name} highlights`}>
-            {product.highlights.map((item) => (
-              <li
-                class="flex items-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] font-medium"
-                style="border-color: var(--border); background-color: var(--surface); color: var(--text-primary);"
-              >
-                <span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+            <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={`${product.name} highlights`}>
+              {product.highlights.map((item) => (
+                <li
+                  class="flex items-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] font-medium"
+                  style="border-color: var(--border); background-color: var(--surface); color: var(--text-primary);"
+                >
+                  <span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
 
-          <div class="flex flex-wrap gap-1.5">
-            {product.stack.map((tech) => (
-              <span class="pill-tag">{tech}</span>
-            ))}
-          </div>
+            <div class="flex flex-wrap gap-1.5">
+              {product.stack.map((tech) => (
+                <span class="pill-tag">{tech}</span>
+              ))}
+            </div>
 
-          <div class="flex flex-wrap gap-2.5 pt-1">
-            <a href={product.url} target="_blank" rel="noopener noreferrer" class="btn-primary">
-              Visit nodtab.com &#8599;
-            </a>
-            <a href={product.feedUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary">
-              My Curated Feed &#8599;
-            </a>
-            <a href={product.chromeStoreUrl} target="_blank" rel="noopener noreferrer" class="btn-secondary">
-              Chrome Extension &#8599;
-            </a>
-          </div>
-        </div>
-
-        <div class="min-w-0 lg:col-span-6">
-          <div
-            class="overflow-hidden rounded-[16px] border"
-            style="border-color: var(--border); background-color: var(--surface); box-shadow: var(--card-shadow-hover);"
-          >
-            <div
-              class="flex items-center justify-between gap-2 border-b px-3.5 py-2 text-[11.5px] font-medium"
-              style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
-            >
-              <span class="inline-flex items-center gap-1.5">
-                <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
-                Live curated feed
-              </span>
-              <a href={product.feedUrl} target="_blank" rel="noopener noreferrer" class="font-mono-meta hover:underline">
-                nodtab.com/@amrsekilly &#8599;
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <a href={product.url} target="_blank" rel="noopener noreferrer" class="btn-primary">
+                {product.primaryCtaLabel} &#8599;
               </a>
+              {product.secondaryLinks.map((link) => (
+                <a href={link.url} target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                  {link.label} &#8599;
+                </a>
+              ))}
             </div>
-            <iframe
-              id="nodtabEmbedFrame"
-              src={`${product.embedUrl}?theme=auto&layout=list&limit=4`}
-              width="100%"
-              height="440"
-              loading="lazy"
-              style="border: 0; display: block;"
-              title="Amr Elsekilly's live NodTab feed"
-            ></iframe>
           </div>
-        </div>
-      </article>
-    ))}
+
+          <div class="min-w-0 lg:col-span-6">
+            {product.embedUrl ? (
+              <div
+                class="overflow-hidden rounded-[16px] border"
+                style="border-color: var(--border); background-color: var(--surface); box-shadow: var(--card-shadow-hover);"
+              >
+                <div
+                  class="flex items-center justify-between gap-2 border-b px-3.5 py-2 text-[11.5px] font-medium"
+                  style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+                >
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
+                    {product.embedLabel || "Live preview"}
+                  </span>
+                  <a href={product.embedLinkUrl || product.url} target="_blank" rel="noopener noreferrer" class="font-mono-meta hover:underline">
+                    {product.embedLinkLabel || product.name} &#8599;
+                  </a>
+                </div>
+                <iframe
+                  id="nodtabEmbedFrame"
+                  src={`${product.embedUrl}?theme=auto&layout=list&limit=4`}
+                  width="100%"
+                  height="440"
+                  loading="lazy"
+                  style="border: 0; display: block;"
+                  title={`${product.name} live feed`}
+                ></iframe>
+              </div>
+            ) : product.previewImage ? (
+              <div
+                class="overflow-hidden rounded-[16px] border"
+                style="border-color: var(--border); background-color: var(--surface); box-shadow: var(--card-shadow-hover);"
+              >
+                <div
+                  class="flex items-center justify-between gap-2 border-b px-3.5 py-2 text-[11.5px] font-medium"
+                  style="border-color: var(--border); background-color: var(--surface-subtle); color: var(--text-muted);"
+                >
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);" aria-hidden="true"></span>
+                    {product.previewCaption || "Live preview"}
+                  </span>
+                  <a href={product.url} target="_blank" rel="noopener noreferrer" class="font-mono-meta hover:underline">
+                    {product.previewLinkLabel || product.name} &#8599;
+                  </a>
+                </div>
+                <a href={product.url} target="_blank" rel="noopener noreferrer" class="group block overflow-hidden">
+                  <img
+                    src={product.previewImage}
+                    alt={product.previewImageAlt || product.name}
+                    width="1200"
+                    height="630"
+                    loading="lazy"
+                    class="block aspect-[1200/630] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+                </a>
+                {product.previewBadges && product.previewBadges.length > 0 && (
+                  <div
+                    class="flex flex-wrap items-center gap-2 border-t px-3.5 py-2.5"
+                    style="border-color: var(--border); background-color: var(--surface-subtle);"
+                  >
+                    {product.previewBadges.map((badge) => (
+                      <span class="pill-tag text-[11px]">{badge}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
 
   <script is:inline>

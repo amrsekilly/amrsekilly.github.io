@@ -176,15 +176,37 @@ const { summary } = siteData.github;
                     {product.embedLinkLabel || product.name} &#8599;
                   </a>
                 </div>
-                <iframe
-                  id="nodtabEmbedFrame"
-                  src={`${product.embedUrl}?theme=auto&layout=list&limit=4`}
-                  width="100%"
-                  height="440"
-                  loading="lazy"
-                  style="border: 0; display: block;"
-                  title={`${product.name} live feed`}
-                ></iframe>
+                <div class="relative h-[440px] w-full" style="background-color: var(--surface);">
+                  <div
+                    id="nodtabEmbedLoader"
+                    class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-[12.5px]"
+                    style="color: var(--text-muted);"
+                  >
+                    <span
+                      class="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-60"
+                      aria-hidden="true"
+                    ></span>
+                    <span>Loading live curated feed…</span>
+                  </div>
+                  <iframe
+                    id="nodtabEmbedFrame"
+                    data-embed-url={product.embedUrl}
+                    width="100%"
+                    height="440"
+                    loading="eager"
+                    style="border: 0; display: block; position: relative; z-index: 1;"
+                    title={`${product.name} live feed`}
+                  ></iframe>
+                  <noscript>
+                    <iframe
+                      src={`${product.embedUrl}?theme=auto&layout=list&limit=4`}
+                      width="100%"
+                      height="440"
+                      style="border: 0; display: block;"
+                      title={`${product.name} live feed`}
+                    ></iframe>
+                  </noscript>
+                </div>
               </div>
             ) : product.previewImage ? (
               <div
@@ -234,16 +256,26 @@ const { summary } = siteData.github;
   <script is:inline>
     (function () {
       var frame = document.getElementById("nodtabEmbedFrame");
+      var loader = document.getElementById("nodtabEmbedLoader");
       if (!frame) return;
+      var baseUrl = frame.getAttribute("data-embed-url");
+      if (!baseUrl) return;
+      var currentTheme = null;
+      frame.addEventListener("load", function () {
+        if (loader) loader.style.display = "none";
+      });
       function syncTheme() {
         var mode = document.documentElement.getAttribute("data-theme");
         var theme = mode === "light" || mode === "dark" ? mode : "auto";
+        if (theme === currentTheme) return;
+        currentTheme = theme;
+        if (loader) loader.style.display = "flex";
         try {
-          var nextUrl = new URL(frame.src);
-          if (nextUrl.searchParams.get("theme") !== theme) {
-            nextUrl.searchParams.set("theme", theme);
-            frame.src = nextUrl.toString();
-          }
+          var nextUrl = new URL(baseUrl);
+          nextUrl.searchParams.set("theme", theme);
+          nextUrl.searchParams.set("layout", "list");
+          nextUrl.searchParams.set("limit", "4");
+          frame.src = nextUrl.toString();
         } catch (e) {}
       }
       syncTheme();

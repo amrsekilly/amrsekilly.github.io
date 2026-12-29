@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openSession, randomHex, sealSession, timingSafeEqualStr } from "../src/crypto.js";
-import { fetchHealth, normalizeRumData } from "../src/services.js";
+import { fetchHealth, formatCountry, normalizeCountryCode, normalizeRumData } from "../src/services.js";
 import { renderDashboardPage } from "../src/ui.js";
 import { createHandler } from "../src/worker.js";
 import divelogWorker from "../../divelog/src/worker.js";
@@ -467,4 +467,209 @@ test("amr-divelog GET /admin redirects to GitHub OAuth Admin Console with harden
   assert.equal(res.headers.get("X-Robots-Tag"), "noindex, nofollow");
   assert.equal(res.headers.get("X-Frame-Options"), "DENY");
   assert.equal(res.headers.get("Cache-Control"), "no-store");
+});
+
+test("country helpers normalize codes and format names and flags", () => {
+  assert.equal(normalizeCountryCode("eg"), "EG");
+  assert.equal(normalizeCountryCode(" US "), "US");
+  assert.equal(normalizeCountryCode("t1"), "T1");
+  assert.equal(normalizeCountryCode("XX"), null);
+  assert.equal(normalizeCountryCode("xx"), null);
+  assert.equal(normalizeCountryCode("EGYPT"), null);
+  assert.equal(normalizeCountryCode("12"), null);
+  assert.equal(normalizeCountryCode(""), null);
+  assert.equal(normalizeCountryCode(null), null);
+
+  assert.deepEqual(formatCountry("EG"), {
+    code: "EG",
+    name: "Egypt",
+    flag: "🇪🇬",
+    drillable: true,
+  });
+  assert.deepEqual(formatCountry("us"), {
+    code: "US",
+    name: "United States",
+    flag: "🇺🇸",
+    drillable: true,
+  });
+  assert.deepEqual(formatCountry("T1"), {
+    code: "T1",
+    name: "Tor Network",
+    flag: "🌐",
+    drillable: true,
+  });
+  assert.deepEqual(formatCountry("XX"), {
+    code: "XX",
+    name: "Unknown",
+    flag: "🌐",
+    drillable: false,
+  });
+  assert.deepEqual(formatCountry(""), {
+    code: "XX",
+    name: "Unknown",
+    flag: "🌐",
+    drillable: false,
+  });
+  assert.deepEqual(formatCountry("InvalidName"), {
+    code: "XX",
+    name: "InvalidName",
+    flag: "🌐",
+    drillable: false,
+  });
+});
+
+test("normalizeRumData enriches countries with names, flags, sharePct, and includes byOS", () => {
+  const normalized = normalizeRumData(
+    {
+      timeseries: [{ dimensions: { date: "2026-12-28" }, count: 100, sum: { visits: 50 } }],
+      topPages: [{ dimensions: { requestPath: "/" }, count: 60, sum: { visits: 30 } }],
+      byCountry: [
+        { dimensions: { countryName: "EG" }, count: 55, sum: { visits: 28 } },
+        { dimensions: { countryName: "" }, count: 5, sum: { visits: 2 } },
+      ],
+      byOS: [
+        { dimensions: { userAgentOs: "Mac OS X" }, count: 40, sum: { visits: 20 } },
+        { dimensions: { userAgentOs: "iOS" }, count: 20, sum: { visits: 10 } },
+      ],
+    },
+    "7d",
+    "EG"
+  );
+
+  assert.deepEqual(normalized.country, {
+    code: "EG",
+    name: "Egypt",
+    flag: "🇪🇬",
+    drillable: true,
+  });
+  assert.equal(normalized.totals.topCountry, "EG");
+  assert.equal(normalized.totals.topCountryName, "Egypt");
+  assert.equal(normalized.totals.topCountryFlag, "🇪🇬");
+  assert.deepEqual(normalized.byCountry[0], {
+    code: "EG",
+    label: "EG",
+    name: "Egypt",
+    flag: "🇪🇬",
+    drillable: true,
+    pageviews: 55,
+    visits: 28,
+    sharePct: 55,
+  });
+  assert.deepEqual(normalized.byCountry[1], {
+    code: "XX",
+    label: "Unknown",
+    name: "Unknown",
+    flag: "🌐",
+    drillable: false,
+    pageviews: 5,
+    visits: 2,
+    sharePct: 5,
+  });
+  assert.equal(normalized.byOS.length, 2);
+  assert.equal(normalized.byOS[0].label, "Mac OS X");
+});
+
+test("/api/analytics validates country param, filters GraphQL query, and /api/overview requests limit 30 + byOS", async () => {
+  const env = makeEnv({
+    AMA_REPO: "amrsekilly/AMA",
+  });
+  const capturedQueries = [];
+
+  const handler = createHandler({
+    fetchImpl: async (url, init) => {
+      if (String(url).includes("api.cloudflare.com/client/v4/graphql")) {
+        const body = JSON.parse(init.body);
+        capturedQueries.push(body);
+        return new Response(
+          JSON.stringify({
+            data: {
+              viewer: {
+                accounts: [
+                  {
+                    timeseries: [{ dimensions: { date: "2026-12-28" }, count: 42, sum: { visits: 20 } }],
+                    topPages: [{ dimensions: { requestPath: "/" }, count: 30, sum: { visits: 15 } }],
+                    byCountry: [{ dimensions: { countryName: "EG" }, count: 42, sum: { visits: 20 } }],
+                    byReferer: [{ dimensions: { refererHost: "" }, count: 42, sum: { visits: 20 } }],
+                    byDevice: [{ dimensions: { deviceType: "desktop" }, count: 30, sum: { visits: 15 } }],
+                    byBrowser: [{ dimensions: { userAgentBrowser: "Chrome" }, count: 25, sum: { visits: 12 } }],
+                    byOS: [{ dimensions: { userAgentOs: "Mac OS X" }, count: 25, sum: { visits: 12 } }],
+                    vitals: [],
+                  },
+                ],
+              },
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (String(url).includes("api.github.com/repos/")) {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      return new Response(null, { status: 200 });
+    },
+  });
+
+  const token = await sealSession(
+    { sub: "4142276", login: "amrsekilly", csrf: "csrf-c1", ghToken: "tok", exp: Math.floor(Date.now() / 1000) + 300 },
+    SECRET
+  );
+  const cookie = `__Host-amr_admin_session=${encodeURIComponent(token)}`;
+
+  // Invalid country codes rejected with 400
+  for (const bad of ["EGYPT", "12", "XX"]) {
+    const res = await handler(
+      new Request(`https://amr-admin.amrsekilly.workers.dev/api/analytics?range=7d&country=${bad}`, {
+        headers: { Cookie: cookie },
+      }),
+      env
+    );
+    assert.equal(res.status, 400, `expected 400 for country=${bad}`);
+  }
+
+  // Valid country drill-down
+  const drillRes = await handler(
+    new Request("https://amr-admin.amrsekilly.workers.dev/api/analytics?range=7d&country=eg", {
+      headers: { Cookie: cookie },
+    }),
+    env
+  );
+  assert.equal(drillRes.status, 200);
+  const drillJson = await drillRes.json();
+  assert.deepEqual(drillJson.country, {
+    code: "EG",
+    name: "Egypt",
+    flag: "🇪🇬",
+    drillable: true,
+  });
+  const drillGql = capturedQueries[0];
+  assert.equal(drillGql.variables.filter.countryName, "EG");
+  assert.equal(drillGql.variables.vFilter.countryName, "EG");
+  assert.equal(drillGql.query.includes("userAgentOs"), true);
+  assert.equal(drillGql.query.includes("byCountry:"), false);
+
+  // Global overview requests top 30 countries and OS breakdown
+  const ovRes = await handler(
+    new Request("https://amr-admin.amrsekilly.workers.dev/api/overview?range=7d", {
+      headers: { Cookie: cookie },
+    }),
+    env
+  );
+  assert.equal(ovRes.status, 200);
+  const ovGql = capturedQueries[1];
+  assert.equal(ovGql.variables.filter.countryName, undefined);
+  assert.match(ovGql.query, /byCountry:\s*rumPageloadEventsAdaptiveGroups\(limit:\s*30/);
+  assert.equal(ovGql.query.includes("userAgentOs"), true);
+});
+
+test("dashboard HTML includes country formatting, drill-down, OS card, and zero innerHTML", () => {
+  const html = renderDashboardPage({
+    nonce: "nonce-country-test",
+    user: { login: "amrsekilly", name: "Amr", avatarUrl: "" },
+    csrfToken: "csrf-country-test",
+    config: { siteUrl: "https://amrsekilly.com" },
+  });
+  assert.equal(html.includes("function formatCountry("), true);
+  assert.equal(html.includes("function selectCountry("), true);
+  assert.equal(html.includes("Operating Systems"), true);
+  assert.equal(html.includes("innerHTML"), false);
 });

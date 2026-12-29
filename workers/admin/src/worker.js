@@ -22,6 +22,7 @@ import {
   getIssueDetail,
   listGitHubAma,
   listMemos,
+  normalizeCountryCode,
   replyToIssue,
   setIssueState,
   streamMemoAudio,
@@ -361,7 +362,15 @@ export function createHandler(deps = {}) {
 
         if (method === "GET" && pathname === "/api/analytics") {
           const range = url.searchParams.get("range") || "7d";
-          const analytics = await fetchRumAnalytics(env, range, fetchImpl);
+          const rawCountry = url.searchParams.get("country");
+          let country = null;
+          if (rawCountry !== null && rawCountry !== "") {
+            country = normalizeCountryCode(rawCountry);
+            if (!country) {
+              return jsonResponse({ ok: false, error: "Invalid country code." }, 400);
+            }
+          }
+          const analytics = await fetchRumAnalytics(env, range, fetchImpl, country);
           return jsonResponse({ ok: true, ...analytics });
         }
 

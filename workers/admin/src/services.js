@@ -8,6 +8,67 @@
 
 const VALID_MEMO_STATUSES = new Set(["new", "listened", "replied", "archived"]);
 const VALID_RANGES = new Set(["24h", "7d", "30d"]);
+const COUNTRY_CODE_RE = /^(?:[A-Z]{2}|T1)$/;
+
+let regionDisplayNames = null;
+function getRegionDisplayNames() {
+  if (regionDisplayNames === null) {
+    try {
+      regionDisplayNames = new Intl.DisplayNames(["en"], { type: "region" });
+    } catch {
+      regionDisplayNames = false;
+    }
+  }
+  return regionDisplayNames || null;
+}
+
+export function normalizeCountryCode(raw) {
+  if (typeof raw !== "string") return null;
+  const code = raw.trim().toUpperCase();
+  if (!code || code === "XX") return null;
+  return COUNTRY_CODE_RE.test(code) ? code : null;
+}
+
+export function formatCountry(rawCode) {
+  if (typeof rawCode !== "string") {
+    return { code: "XX", name: "Unknown", flag: "🌐", drillable: false };
+  }
+  const trimmed = rawCode.trim();
+  const upper = trimmed.toUpperCase();
+  if (!trimmed || upper === "UNKNOWN" || upper === "XX") {
+    return { code: "XX", name: "Unknown", flag: "🌐", drillable: false };
+  }
+  if (upper === "T1") {
+    return { code: "T1", name: "Tor Network", flag: "🌐", drillable: true };
+  }
+  if (/^[A-Z]{2}$/.test(upper)) {
+    const flag = String.fromCodePoint(
+      0x1f1e6 + (upper.charCodeAt(0) - 65),
+      0x1f1e6 + (upper.charCodeAt(1) - 65)
+    );
+    const display = getRegionDisplayNames();
+    let name = upper;
+    let resolved = false;
+    if (display) {
+      try {
+        const candidate = display.of(upper);
+        if (candidate && candidate.toUpperCase() !== upper) {
+          name = candidate;
+          resolved = true;
+        }
+      } catch {
+        resolved = false;
+      }
+    }
+    return {
+      code: upper,
+      name,
+      flag: resolved ? flag : "🌐",
+      drillable: true,
+    };
+  }
+  return { code: "XX", name: trimmed, flag: "🌐", drillable: false };
+}
 
 const MEMO_META_KEY_RE = /^memos\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9_-]+\.json$/;
 const MEMO_AUDIO_KEY_RE =
@@ -58,7 +119,8 @@ function median(values) {
   return nums.length % 2 === 0 ? Math.round((nums[mid - 1] + nums[mid]) / 2) : nums[mid];
 }
 
-export function normalizeRumData(accountData, range) {
+export function normalizeRumData(accountData, range, rawCountry = null) {
+  const normalizedCountry = normalizeCountryCode(rawCountry);
   const tsRaw = Array.isArray(accountData?.timeseries) ? accountData.timeseries : [];
   const timeseries = tsRaw
     .map((row) => ({
@@ -79,10 +141,11 @@ export function normalizeRumData(accountData, range) {
       .sort((a, b) => b.pageviews - a.pageviews);
 
   const topPages = mapDimList(accountData?.topPages, "requestPath", "/");
-  const byCountry = mapDimList(accountData?.byCountry, "countryName", "Unknown");
+  const rawCountries = mapDimList(accountData?.byCountry, "countryName", "Unknown");
   const byReferer = mapDimList(accountData?.byReferer, "refererHost", "Direct / None");
   const byDevice = mapDimList(accountData?.byDevice, "deviceType", "Unknown");
   const byBrowser = mapDimList(accountData?.byBrowser, "userAgentBrowser", "Unknown");
+  const byOS = mapDimList(accountData?.byOS, "userAgentOs", "Unknown");
 
   const vitalsRaw = Array.isArray(accountData?.vitals) ? accountData.vitals : [];
   const vitals = vitalsRaw
@@ -99,18 +162,42 @@ export function normalizeRumData(accountData, range) {
     })
     .sort((a, b) => b.samples - a.samples);
 
-  const totalPageviews = timeseries.reduce((acc, r) => acc + r.pageviews, 0) ||
-    topPages.reduce((acc, r) => acc + r.pageviews, 0);
-  const totalVisits = timeseries.reduce((acc, r) => acc + r.visits, 0) ||
-    topPages.reduce((acc, r) => acc + r.visits, 0);
+  const totalPageviews =
+    timeseries.reduce((acc, r) => acc + r.pageviews, 0) ||
+    topPages.reduce((acc, r) => acc + r.pageviews, 0) ||
+    rawCountries.reduce((acc, r) => acc + r.pageviews, 0);
+  const totalVisits =
+    timeseries.reduce((acc, r) => acc + r.visits, 0) ||
+    topPages.reduce((acc, r) => acc + r.visits, 0) ||
+    rawCountries.reduce((acc, r) => acc + r.visits, 0);
+
+  const byCountry = rawCountries.map((row) => {
+    const info = formatCountry(row.label);
+    return {
+      code: info.code,
+      label: row.label,
+      name: info.name,
+      flag: info.flag,
+      drillable: info.drillable,
+      pageviews: row.pageviews,
+      visits: row.visits,
+      sharePct:
+        totalPageviews > 0
+          ? Number(((row.pageviews / totalPageviews) * 100).toFixed(1))
+          : 0,
+    };
+  });
 
   return {
     configured: true,
     range,
+    country: normalizedCountry ? formatCountry(normalizedCountry) : null,
     totals: {
       pageviews: totalPageviews,
       visits: totalVisits,
       topCountry: byCountry[0]?.label || null,
+      topCountryName: byCountry[0]?.name || null,
+      topCountryFlag: byCountry[0]?.flag || null,
       medianLcpMs: median(vitals.map((v) => v.lcpMs)),
       medianFcpMs: median(vitals.map((v) => v.fcpMs)),
     },
@@ -120,16 +207,25 @@ export function normalizeRumData(accountData, range) {
     byReferer,
     byDevice,
     byBrowser,
+    byOS,
     vitals,
   };
 }
 
-export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch) {
+export async function fetchRumAnalytics(
+  env,
+  rawRange = "7d",
+  fetchImpl = fetch,
+  rawCountry = null
+) {
   const range = normalizeRange(rawRange);
+  const country = normalizeCountryCode(rawCountry);
+  const countryInfo = country ? formatCountry(country) : null;
   if (!env.CF_ANALYTICS_TOKEN) {
     return {
       configured: false,
       range,
+      country: countryInfo,
       error: "CF_ANALYTICS_TOKEN secret is not configured.",
     };
   }
@@ -137,6 +233,7 @@ export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch)
     return {
       configured: false,
       range,
+      country: countryInfo,
       error: "Missing CF_ACCOUNT_ID or CF_RUM_SITE_TAG configuration.",
     };
   }
@@ -146,6 +243,15 @@ export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch)
   const since = new Date(now.getTime() - hours * 3600 * 1000).toISOString();
   const until = now.toISOString();
   const bucketDim = range === "24h" ? "datetimeHour" : "date";
+
+  const byCountrySelection = country
+    ? ""
+    : `
+        byCountry: rumPageloadEventsAdaptiveGroups(limit: 30, orderBy: [count_DESC], filter: $filter) {
+          count
+          sum { visits }
+          dimensions { countryName }
+        }`;
 
   const query = `query(
     $accTag: string!,
@@ -163,12 +269,7 @@ export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch)
           count
           sum { visits }
           dimensions { requestPath }
-        }
-        byCountry: rumPageloadEventsAdaptiveGroups(limit: 12, orderBy: [count_DESC], filter: $filter) {
-          count
-          sum { visits }
-          dimensions { countryName }
-        }
+        }${byCountrySelection}
         byReferer: rumPageloadEventsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: $filter) {
           count
           sum { visits }
@@ -183,6 +284,11 @@ export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch)
           count
           sum { visits }
           dimensions { userAgentBrowser }
+        }
+        byOS: rumPageloadEventsAdaptiveGroups(limit: 8, orderBy: [count_DESC], filter: $filter) {
+          count
+          sum { visits }
+          dimensions { userAgentOs }
         }
         vitals: rumWebVitalsEventsAdaptiveGroups(limit: 12, orderBy: [count_DESC], filter: $vFilter) {
           count
@@ -203,6 +309,9 @@ export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch)
     datetime_leq: until,
     siteTag: env.CF_RUM_SITE_TAG,
   };
+  if (country) {
+    filter.countryName = country;
+  }
 
   try {
     const res = await fetchImpl("https://api.cloudflare.com/client/v4/graphql", {
@@ -221,15 +330,23 @@ export async function fetchRumAnalytics(env, rawRange = "7d", fetchImpl = fetch)
     if (!res.ok || (Array.isArray(json.errors) && json.errors.length > 0)) {
       const msg =
         json?.errors?.[0]?.message || `Cloudflare GraphQL returned HTTP ${res.status}`;
-      return { configured: true, range, error: msg, totals: null, timeseries: [] };
+      return {
+        configured: true,
+        range,
+        country: countryInfo,
+        error: msg,
+        totals: null,
+        timeseries: [],
+      };
     }
 
     const accountData = json?.data?.viewer?.accounts?.[0] || {};
-    return normalizeRumData(accountData, range);
+    return normalizeRumData(accountData, range, country);
   } catch (err) {
     return {
       configured: true,
       range,
+      country: countryInfo,
       error: err instanceof Error ? err.message : "Failed to load analytics.",
       totals: null,
       timeseries: [],

@@ -332,7 +332,55 @@ a { color: inherit; }
 .chart-wrap { width: 100%; overflow: hidden; }
 .chart-readout { font-size: 12px; color: var(--text-secondary); min-height: 18px; }
 .bar-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr auto; gap: 10px; align-items: center; font-size: 12.5px; }
+.bar-row-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.bar-row-btn:hover { background: var(--surface-subtle); border-color: var(--border); }
+.bar-row-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-country-label { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+.bar-country-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.country-flag { font-size: 16px; line-height: 1; flex-shrink: 0; }
+.country-code { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+.country-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface) 60%);
+}
+.kpi-link-btn {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.kpi-link-btn:hover { color: var(--accent-hover); }
+.analytics-loading { opacity: 0.55; transition: opacity 140ms ease; }
 .bar-track { height: 7px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 999px; background: var(--brand-orange); }
 .bar-fill-ocean { background: var(--ocean); }
@@ -592,9 +640,20 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
         var CFG = BOOT.config || {};
 
         var VALID_TABS = { overview: true, memos: true, ama: true, analytics: true, divelog: true };
-        var initialHash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+        var COUNTRY_RE = /^(?:[A-Z]{2}|T1)$/;
+        var rawHash = (window.location.hash || "").replace(/^#/, "");
+        var hashParts = rawHash.split("?");
+        var initialHashTab = (hashParts[0] || "").toLowerCase();
+        var initialCountry = null;
+        if (hashParts[1]) {
+          try {
+            var hParams = new URLSearchParams(hashParts[1]);
+            var hCountry = (hParams.get("country") || "").trim().toUpperCase();
+            if (COUNTRY_RE.test(hCountry) && hCountry !== "XX") initialCountry = hCountry;
+          } catch (e) {}
+        }
         var state = {
-          tab: VALID_TABS[initialHash] ? initialHash : "overview",
+          tab: VALID_TABS[initialHashTab] ? initialHashTab : "overview",
           range: "7d",
           loading: false,
           error: "",
@@ -611,7 +670,147 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           diveUploading: false,
           diveStatus: null,
           lastRefreshed: null,
+          selectedCountry: initialCountry,
+          countryAnalytics: null,
+          countryLoading: false,
+          countryError: "",
+          countryCache: {},
+          countryReqSeq: 0,
+          showAllCountries: false,
         };
+
+        var regionDisplayNames = null;
+        function getRegionDisplayNames() {
+          if (regionDisplayNames === null) {
+            try {
+              regionDisplayNames = new Intl.DisplayNames(["en"], { type: "region" });
+            } catch (e) {
+              regionDisplayNames = false;
+            }
+          }
+          return regionDisplayNames || null;
+        }
+
+        function formatCountry(rawCode) {
+          if (typeof rawCode !== "string") {
+            return { code: "XX", name: "Unknown", flag: "🌐", drillable: false };
+          }
+          var trimmed = rawCode.trim();
+          var upper = trimmed.toUpperCase();
+          if (!trimmed || upper === "UNKNOWN" || upper === "XX") {
+            return { code: "XX", name: "Unknown", flag: "🌐", drillable: false };
+          }
+          if (upper === "T1") {
+            return { code: "T1", name: "Tor Network", flag: "🌐", drillable: true };
+          }
+          if (/^[A-Z]{2}$/.test(upper)) {
+            var flag = String.fromCodePoint(
+              0x1f1e6 + (upper.charCodeAt(0) - 65),
+              0x1f1e6 + (upper.charCodeAt(1) - 65)
+            );
+            var dn = getRegionDisplayNames();
+            var name = upper;
+            var resolved = false;
+            if (dn) {
+              try {
+                var candidate = dn.of(upper);
+                if (candidate && candidate.toUpperCase() !== upper) {
+                  name = candidate;
+                  resolved = true;
+                }
+              } catch (e) {
+                resolved = false;
+              }
+            }
+            return { code: upper, name: name, flag: resolved ? flag : "🌐", drillable: true };
+          }
+          return { code: "XX", name: trimmed, flag: "🌐", drillable: false };
+        }
+
+        function fmtSharePct(pct) {
+          if (!pct || pct <= 0) return "0%";
+          if (pct < 1) return "<1%";
+          return Math.round(pct) + "%";
+        }
+
+        function syncHash() {
+          var next = "";
+          if (state.tab === "analytics" && state.selectedCountry) {
+            next = "#analytics?country=" + encodeURIComponent(state.selectedCountry);
+          } else if (state.tab !== "overview") {
+            next = "#" + state.tab;
+          }
+          if (window.location.hash !== next) {
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, "", next || window.location.pathname + window.location.search);
+            } else {
+              window.location.hash = next;
+            }
+          }
+        }
+
+        async function selectCountry(code, opts) {
+          var options = opts || {};
+          var normalized = typeof code === "string" ? code.trim().toUpperCase() : "";
+          if (!normalized || !COUNTRY_RE.test(normalized) || normalized === "XX" || (normalized === state.selectedCountry && !options.force)) {
+            state.countryReqSeq++;
+            state.selectedCountry = null;
+            state.countryAnalytics = null;
+            state.countryError = "";
+            state.countryLoading = false;
+            syncHash();
+            render();
+            return;
+          }
+
+          state.selectedCountry = normalized;
+          state.tab = "analytics";
+          syncHash();
+
+          var cacheKey = state.range + ":" + normalized;
+          if (!options.force && state.countryCache[cacheKey]) {
+            state.countryAnalytics = state.countryCache[cacheKey];
+            state.countryError = "";
+            state.countryLoading = false;
+            render();
+            return;
+          }
+
+          var seq = ++state.countryReqSeq;
+          state.countryLoading = true;
+          state.countryError = "";
+          if (!state.countryCache[cacheKey]) {
+            state.countryAnalytics = null;
+          }
+          render();
+
+          try {
+            var data = await api(
+              "/api/analytics?range=" + encodeURIComponent(state.range) +
+              "&country=" + encodeURIComponent(normalized)
+            );
+            if (seq !== state.countryReqSeq) return;
+            state.countryCache[cacheKey] = data;
+            state.countryAnalytics = data;
+            state.countryError = data.error || "";
+          } catch (err) {
+            if (seq !== state.countryReqSeq) return;
+            state.countryError = err.message || "Failed to load country analytics.";
+          } finally {
+            if (seq !== state.countryReqSeq) return;
+            state.countryLoading = false;
+            render();
+          }
+        }
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Escape") return;
+          if (state.tab !== "analytics" || !state.selectedCountry) return;
+          var active = document.activeElement;
+          var tag = active && active.tagName ? active.tagName.toUpperCase() : "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          selectCountry(null);
+        });
 
         function clear(el) {
           while (el && el.firstChild) el.removeChild(el.firstChild);
@@ -884,6 +1083,66 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           ]);
         }
 
+        function buildCountriesCard(rows, totalPageviews) {
+          var list = Array.isArray(rows) ? rows : [];
+          var max = Math.max(1, Math.max.apply(null, list.map(function (r) { return r.pageviews; }).concat([1])));
+          var total = totalPageviews || list.reduce(function (acc, r) { return acc + (r.pageviews || 0); }, 0);
+          var visible = state.showAllCountries ? list : list.slice(0, 10);
+
+          return h("section", { class: "card panel" }, [
+            h("div", { class: "panel-head", style: "margin-bottom:12px;" }, [
+              h("h3", { class: "panel-title" }, "Top Countries"),
+              list.length > 0 ? h("span", { style: "font-size:11.5px;color:var(--text-muted);" }, "Click to drill down") : null,
+            ]),
+            list.length === 0
+              ? h("div", { class: "empty-box", style: "padding:16px;" }, "No data yet.")
+              : h("div", { class: "list-stack", style: "gap:6px;" }, visible.map(function (r) {
+                  var info = (r.code && r.name && r.flag) ? { code: r.code, name: r.name, flag: r.flag, drillable: r.drillable !== false && r.code !== "XX" } : formatCountry(r.code || r.label);
+                  var pct = Math.max(4, Math.round((r.pageviews / max) * 100));
+                  var share = typeof r.sharePct === "number" ? r.sharePct : (total > 0 ? (r.pageviews / total) * 100 : 0);
+                  var shareText = fmtSharePct(share);
+                  var isSelected = info.drillable && state.selectedCountry === info.code;
+                  var tooltip = info.name + (info.code !== "XX" ? " (" + info.code + ")" : "") +
+                    " — " + r.pageviews + " views · " + (r.visits || 0) + " visits (" + share.toFixed(1) + "%)";
+
+                  var inner = [
+                    h("span", { class: "bar-country-label", title: tooltip }, [
+                      h("span", { class: "country-flag", "aria-hidden": "true" }, info.flag),
+                      h("span", { class: "bar-country-name" }, info.name),
+                      info.code !== "XX" ? h("span", { class: "country-code mono" }, info.code) : null,
+                    ]),
+                    h("div", { class: "bar-track" }, [
+                      h("div", { class: "bar-fill bar-fill-ocean", style: "width:" + pct + "%;" }),
+                    ]),
+                    h("span", { class: "mono", style: "color:var(--text-secondary);white-space:nowrap;text-align:right;font-size:12px;" }, [
+                      String(r.pageviews),
+                      h("span", { style: "color:var(--text-muted);" }, " · " + shareText),
+                    ]),
+                  ];
+
+                  if (info.drillable) {
+                    return h("button", {
+                      type: "button",
+                      class: "bar-row-btn",
+                      "aria-pressed": isSelected ? "true" : "false",
+                      title: tooltip,
+                      onclick: function () { selectCountry(info.code); },
+                    }, inner);
+                  }
+                  return h("div", { class: "bar-row", title: tooltip }, inner);
+                })),
+            list.length > 10
+              ? h("div", { style: "margin-top:12px;display:flex;justify-content:center;" }, [
+                  h("button", {
+                    type: "button",
+                    class: "btn btn-sm",
+                    onclick: function () { state.showAllCountries = !state.showAllCountries; render(); },
+                  }, state.showAllCountries ? "Show top 10" : "Show all " + list.length + " countries"),
+                ])
+              : null,
+          ]);
+        }
+
         function renderOverview() {
           var ov = state.overview;
           var analytics = ov.analytics || {};
@@ -891,8 +1150,27 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           var ama = ov.ama || { summary: {}, issues: [] };
           var health = ov.health || { services: [], onlineCount: 0, totalCount: 0 };
 
+          var topCountrySub = analytics.totals
+            ? (analytics.totals.topCountry
+              ? (function () {
+                  var tc = formatCountry(analytics.totals.topCountry);
+                  var label = tc.flag + " " + tc.name + (tc.code !== "XX" ? " (" + tc.code + ")" : "");
+                  return tc.drillable
+                    ? [
+                        "Top country: ",
+                        h("button", {
+                          type: "button",
+                          class: "kpi-link-btn",
+                          onclick: function () { selectCountry(tc.code); },
+                        }, label + " →"),
+                      ]
+                    : "Top country: " + label;
+                })()
+              : "Cloudflare RUM")
+            : (analytics.error || "Not configured");
+
           var kpis = [
-            { label: "Pageviews (" + state.range + ")", val: analytics.totals ? analytics.totals.pageviews : "—", sub: analytics.totals ? (analytics.totals.topCountry ? "Top country: " + analytics.totals.topCountry : "Cloudflare RUM") : (analytics.error || "Not configured") },
+            { label: "Pageviews (" + state.range + ")", val: analytics.totals ? analytics.totals.pageviews : "—", sub: topCountrySub },
             { label: "Visits (" + state.range + ")", val: analytics.totals ? analytics.totals.visits : "—", sub: "Privacy-first · no cookies" },
             { label: "Unread Memos", val: memos.summary.newCount || 0, sub: (memos.summary.total || 0) + " total stored in R2" },
             { label: "Open AMA", val: ama.summary.open || 0, sub: (ama.summary.needsReply || 0) + " need a reply" },
@@ -997,7 +1275,8 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
             if (state.memoFilter !== "all" && m.status !== state.memoFilter) return false;
             if (state.memoTopic !== "all" && m.topic !== state.memoTopic) return false;
             if (q) {
-              var hay = [m.name, m.email, m.topic, m.notes, m.country, m.id].filter(Boolean).join(" ").toLowerCase();
+              var countryName = m.country ? formatCountry(m.country).name : "";
+              var hay = [m.name, m.email, m.topic, m.notes, m.country, countryName, m.id].filter(Boolean).join(" ").toLowerCase();
               if (hay.indexOf(q) === -1) return false;
             }
             return true;
@@ -1062,7 +1341,14 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
                       h("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:7px;" }, [
                         h("span", { class: "pill pill-ocean" }, m.topic),
                         statusPill(m.status),
-                        m.country ? h("span", { class: "pill mono" }, m.country) : null,
+                        m.country ? (function () {
+                          var mc = formatCountry(m.country);
+                          return h("span", { class: "pill", title: mc.name + (mc.code !== "XX" ? " (" + mc.code + ")" : "") }, [
+                            h("span", { "aria-hidden": "true" }, mc.flag),
+                            " " + mc.name,
+                            mc.code !== "XX" ? h("span", { class: "mono", style: "color:var(--text-muted);" }, " (" + mc.code + ")") : null,
+                          ]);
+                        })() : null,
                       ]),
                       h("span", { class: "mono", style: "font-size:11.5px;color:var(--text-muted);" }, fmtDuration(m.durationSec) + " · " + fmtBytes(m.sizeBytes) + " · " + fmtRel(m.receivedAt)),
                     ]),
@@ -1332,37 +1618,93 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
 
         function renderAnalytics() {
           var ov = state.overview;
-          var analytics = ov.analytics || {};
+          var globalAnalytics = ov.analytics || {};
           var health = ov.health || { services: [], divelogSummary: null };
+          var activeCountryInfo = state.selectedCountry ? formatCountry(state.selectedCountry) : null;
+          var activeAnalytics = state.selectedCountry && state.countryAnalytics ? state.countryAnalytics : globalAnalytics;
+          var loadingCls = state.countryLoading ? " analytics-loading" : "";
+
+          var globalTotalPv = (globalAnalytics.totals && globalAnalytics.totals.pageviews) || 0;
+          var globalCountryRow = state.selectedCountry
+            ? (globalAnalytics.byCountry || []).find(function (r) { return (r.code || r.label) === state.selectedCountry; })
+            : null;
+          var bannerPv = state.countryAnalytics && state.countryAnalytics.totals
+            ? state.countryAnalytics.totals.pageviews
+            : (globalCountryRow ? globalCountryRow.pageviews : null);
+          var bannerVisits = state.countryAnalytics && state.countryAnalytics.totals
+            ? state.countryAnalytics.totals.visits
+            : (globalCountryRow ? globalCountryRow.visits : null);
+          var bannerShare = (bannerPv !== null && globalTotalPv > 0) ? (bannerPv / globalTotalPv) * 100 : null;
+          var bannerLcp = state.countryAnalytics && state.countryAnalytics.totals
+            ? state.countryAnalytics.totals.medianLcpMs
+            : null;
 
           return h("div", { class: "list-stack", style: "gap:18px;" }, [
-            h("section", { class: "card panel" }, [
+            activeCountryInfo ? h("div", { class: "card country-banner", role: "region", "aria-label": "Country filter" }, [
+              h("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:10px;" }, [
+                h("span", { style: "font-size:24px;line-height:1;", "aria-hidden": "true" }, activeCountryInfo.flag),
+                h("div", {}, [
+                  h("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap;" }, [
+                    h("strong", { style: "font-size:15.5px;" }, activeCountryInfo.name),
+                    h("span", { class: "pill mono" }, activeCountryInfo.code),
+                    state.countryLoading ? h("span", { class: "pill pill-ocean" }, "Loading...") : null,
+                  ]),
+                  h("div", { class: "mono", style: "font-size:12px;color:var(--text-secondary);margin-top:2px;" }, [
+                    bannerPv !== null ? bannerPv + " views" : "— views",
+                    bannerShare !== null ? " (" + fmtSharePct(bannerShare) + " of total)" : "",
+                    " · ",
+                    bannerVisits !== null ? bannerVisits + " visits" : "— visits",
+                    bannerLcp !== null ? " · P75 LCP " + bannerLcp + " ms" : "",
+                  ]),
+                ]),
+              ]),
+              h("button", {
+                type: "button",
+                class: "btn btn-sm",
+                onclick: function () { selectCountry(null); },
+              }, [
+                "Clear filter",
+                h("span", { class: "mono", style: "color:var(--text-muted);font-size:10.5px;" }, "Esc"),
+              ]),
+            ]) : null,
+
+            state.countryError && state.selectedCountry ? h("div", { class: "alert-err", style: "margin-top:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;" }, [
+              h("span", {}, state.countryError),
+              h("button", {
+                type: "button",
+                class: "btn btn-sm",
+                onclick: function () { selectCountry(state.selectedCountry, { force: true }); },
+              }, "Retry"),
+            ]) : null,
+
+            h("section", { class: "card panel" + loadingCls }, [
               h("div", { class: "panel-head" }, [
                 h("div", {}, [
                   h("span", { class: "eyebrow" }, "Cloudflare RUM · GraphQL"),
-                  h("h2", { class: "panel-title" }, "Traffic Overview (" + state.range + ")"),
+                  h("h2", { class: "panel-title" }, "Traffic Overview" + (activeCountryInfo ? " · " + activeCountryInfo.flag + " " + activeCountryInfo.name : "") + " (" + state.range + ")"),
                 ]),
-                analytics.totals ? h("span", { class: "mono pill pill-accent" }, analytics.totals.pageviews + " views · " + analytics.totals.visits + " visits") : null,
+                activeAnalytics.totals ? h("span", { class: "mono pill pill-accent" }, activeAnalytics.totals.pageviews + " views · " + activeAnalytics.totals.visits + " visits") : null,
               ]),
-              analytics.error
-                ? h("div", { class: "alert-err" }, analytics.error)
-                : buildTrafficChart(analytics.timeseries),
+              activeAnalytics.error
+                ? h("div", { class: "alert-err" }, activeAnalytics.error)
+                : buildTrafficChart(activeAnalytics.timeseries),
             ]),
 
             h("div", { class: "grid-2" }, [
-              buildBreakdownCard("Top Pages", analytics.topPages, false),
-              buildBreakdownCard("Top Countries", analytics.byCountry, true),
-              buildBreakdownCard("Top Referrers", analytics.byReferer, false),
-              h("div", { class: "list-stack", style: "gap:16px;" }, [
-                buildBreakdownCard("Devices", analytics.byDevice, true),
-                buildBreakdownCard("Browsers", analytics.byBrowser, false),
-              ]),
+              h("div", { class: loadingCls.trim() }, [buildBreakdownCard("Top Pages", activeAnalytics.topPages, false)]),
+              buildCountriesCard(globalAnalytics.byCountry, globalTotalPv),
+              h("div", { class: loadingCls.trim() }, [buildBreakdownCard("Top Referrers", activeAnalytics.byReferer, false)]),
+              h("div", { class: loadingCls.trim() }, [buildBreakdownCard("Devices", activeAnalytics.byDevice, true)]),
+              h("div", { class: loadingCls.trim() }, [buildBreakdownCard("Browsers", activeAnalytics.byBrowser, false)]),
+              h("div", { class: loadingCls.trim() }, [buildBreakdownCard("Operating Systems", activeAnalytics.byOS, true)]),
             ]),
 
-            h("section", { class: "card panel" }, [
-              h("h2", { class: "panel-title", style: "margin-bottom:12px;" }, "Real-User Core Web Vitals (p75)"),
-              !analytics.vitals || analytics.vitals.length === 0
-                ? h("div", { class: "empty-box" }, "No real-user Web Vitals samples yet for this range.")
+            h("section", { class: "card panel" + loadingCls }, [
+              h("h2", { class: "panel-title", style: "margin-bottom:12px;" }, "Real-User Core Web Vitals (p75)" + (activeCountryInfo ? " · " + activeCountryInfo.flag + " " + activeCountryInfo.name : "")),
+              !activeAnalytics.vitals || activeAnalytics.vitals.length === 0
+                ? h("div", { class: "empty-box" }, activeCountryInfo
+                    ? "No real-user Web Vitals samples yet for " + activeCountryInfo.name + " in this range."
+                    : "No real-user Web Vitals samples yet for this range.")
                 : h("div", { class: "table-wrap" }, [
                     h("table", { class: "data-table" }, [
                       h("thead", {}, [
@@ -1375,7 +1717,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
                           h("th", {}, "CLS p75"),
                         ]),
                       ]),
-                      h("tbody", {}, analytics.vitals.map(function (v) {
+                      h("tbody", {}, activeAnalytics.vitals.map(function (v) {
                         return h("tr", {}, [
                           h("td", { class: "mono" }, v.path),
                           h("td", { class: "mono" }, String(v.samples)),
@@ -1583,7 +1925,7 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
                   role: "tab",
                   class: "tab-btn",
                   "aria-selected": state.tab === t.id ? "true" : "false",
-                  onclick: function () { state.tab = t.id; window.location.hash = t.id === "overview" ? "" : t.id; render(); },
+                  onclick: function () { state.tab = t.id; syncHash(); render(); },
                 }, [
                   t.label,
                   t.badge > 0 ? h("span", { class: "tab-badge mono" }, String(t.badge)) : null,
@@ -1622,12 +1964,18 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
         async function loadOverview(toastOnSuccess) {
           state.loading = true;
           state.error = "";
+          if (toastOnSuccess) {
+            state.countryCache = {};
+          }
           renderTopbar();
           try {
             var data = await api("/api/overview?range=" + encodeURIComponent(state.range));
             state.overview = data;
             state.lastRefreshed = new Date().toISOString();
             if (toastOnSuccess) showToast("Dashboard refreshed", "ok");
+            if (state.selectedCountry) {
+              selectCountry(state.selectedCountry, { force: Boolean(toastOnSuccess) });
+            }
           } catch (err) {
             state.error = err.message || "Failed to load dashboard data.";
             showToast(state.error, "err");

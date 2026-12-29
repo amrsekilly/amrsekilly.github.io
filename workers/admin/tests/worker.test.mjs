@@ -671,5 +671,6 @@ test("dashboard HTML includes country formatting, drill-down, OS card, and zero 
   assert.equal(html.includes("function formatCountry("), true);
   assert.equal(html.includes("function selectCountry("), true);
   assert.equal(html.includes("Operating Systems"), true);
+  assert.equal(html.includes("View Site ↗"), true);
   assert.equal(html.includes("innerHTML"), false);
 });

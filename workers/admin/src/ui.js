@@ -963,6 +963,14 @@ export function renderDashboardPage({ nonce, user, csrfToken, config }) {
           if (!wrap) return;
           clear(wrap);
           wrap.appendChild(
+            h("a", {
+              class: "btn btn-sm",
+              href: CFG.siteUrl || "https://amrsekilly.com",
+              target: "_blank",
+              rel: "noopener noreferrer",
+            }, "View Site ↗")
+          );
+          wrap.appendChild(
             h("button", {
               type: "button",
               class: "btn btn-sm",

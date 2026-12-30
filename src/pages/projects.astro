@@ -80,7 +80,13 @@ const { summary } = siteData.github;
         >
           <div class="flex min-w-0 flex-col gap-4 lg:col-span-6">
             <div class="flex items-center gap-3">
-              {product.slug === "nomads-horizons" ? (
+              {product.slug === "turing-chain" ? (
+                <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+                  <rect width="64" height="64" rx="16" fill="#070b12" stroke="#3ef2b2" stroke-opacity="0.4" stroke-width="2" />
+                  <path d="M16 20h32v8H36v20h-8V28H16z" fill="#3ef2b2" />
+                  <circle cx="48" cy="44" r="5" fill="#38bdf8" />
+                </svg>
+              ) : product.slug === "nomads-horizons" ? (
                 <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
                   <defs>
                     <linearGradient id={`nh-proj-${product.slug}`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -245,6 +251,51 @@ const { summary } = siteData.github;
                     ))}
                   </div>
                 )}
+              </div>
+            ) : product.slug === "turing-chain" ? (
+              <div
+                class="overflow-hidden rounded-[16px] border"
+                style="border-color: color-mix(in srgb, #3ef2b2 30%, var(--border)); background-color: #070b12; box-shadow: var(--card-shadow-hover);"
+              >
+                <div
+                  class="flex items-center justify-between gap-2 border-b px-3.5 py-2 text-[11.5px] font-medium"
+                  style="border-color: rgba(148, 163, 184, 0.14); background-color: rgba(255, 255, 255, 0.03); color: #93a2b8;"
+                >
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full" style="background-color: #3ef2b2;" aria-hidden="true"></span>
+                    v0.3.0 · 3-Node Docker Testnet
+                  </span>
+                  <a href={product.url} target="_blank" rel="noopener noreferrer" class="font-mono-meta hover:underline" style="color: #3ef2b2;">
+                    turingchain.org &#8599;
+                  </a>
+                </div>
+                <div class="space-y-4 p-5">
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div class="rounded-xl border p-3.5" style="border-color: rgba(148,163,184,0.14); background: rgba(255,255,255,0.03);">
+                      <div class="font-mono-meta text-[1.1rem] font-bold" style="color: #3ef2b2;">21,000,000</div>
+                      <div class="text-[11px]" style="color: #93a2b8;">Hard Supply Cap</div>
+                    </div>
+                    <div class="rounded-xl border p-3.5" style="border-color: rgba(148,163,184,0.14); background: rgba(255,255,255,0.03);">
+                      <div class="font-mono-meta text-[1.1rem] font-bold" style="color: #3ef2b2;">0%</div>
+                      <div class="text-[11px]" style="color: #93a2b8;">Insider Pre-Mine</div>
+                    </div>
+                    <div class="rounded-xl border p-3.5" style="border-color: rgba(148,163,184,0.14); background: rgba(255,255,255,0.03);">
+                      <div class="font-mono-meta text-[1.1rem] font-bold" style="color: #38bdf8;">50×</div>
+                      <div class="text-[11px]" style="color: #93a2b8;">Fraud Slash Penalty</div>
+                    </div>
+                    <div class="rounded-xl border p-3.5" style="border-color: rgba(148,163,184,0.14); background: rgba(255,255,255,0.03);">
+                      <div class="font-mono-meta text-[1.1rem] font-bold" style="color: #eef3fa;">10 Crates</div>
+                      <div class="text-[11px]" style="color: #93a2b8;">Audited Rust Core</div>
+                    </div>
+                  </div>
+                  <div class="rounded-xl border p-3.5 font-mono-meta text-[11.5px] leading-[1.7]" style="border-color: rgba(148,163,184,0.14); background: #05070b; color: #cbd5e1;">
+                    <div style="color: #64748b;"># Launch persistent 3-node testnet + explorer</div>
+                    <div><span style="color: #3ef2b2;">$</span> docker compose up --build</div>
+                    <div style="color: #64748b;"># Or run live zero-mock protocol proof</div>
+                    <div><span style="color: #3ef2b2;">$</span> cargo run --bin turing-cli -- demo-e2e</div>
+                    <div><span style="color: #3ef2b2;">$</span> python3 sim/turing_econ_sim.py --verify</div>
+                  </div>
+                </div>
               </div>
             ) : null}
           </div>

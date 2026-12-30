@@ -54,6 +54,43 @@ export const SITE_META = {
 
 export const FEATURED_PRODUCTS: FeaturedProduct[] = [
   {
+    name: "Turing Chain (TRNG)",
+    slug: "turing-chain",
+    badge: "Open Source · L1 Crypto",
+    tagline: "Sound money for the autonomous AI economy.",
+    description:
+      "A fair-launch sovereign Layer-1 cryptocurrency with a 0% pre-mine and an immutable 21,000,000 TRNG hard cap. Sub-second decoupled BFT finalizes blocks while 100% of new coin issuance rewards verifiable open-weight AI inference — complete with protocol-enforced Native Agent Accounts, durable redb storage, authenticated TCP P2P sync, and a live web explorer.",
+    url: "https://turingchain.org",
+    primaryCtaLabel: "Visit turingchain.org",
+    secondaryLinks: [
+      { label: "Live Explorer", url: "https://turingchain.org/explorer.html" },
+      { label: "GitHub Repo", url: "https://github.com/amrsekilly/turing-chain" },
+      {
+        label: "Whitepaper",
+        url: "https://github.com/amrsekilly/turing-chain/blob/main/WHITEPAPER.md",
+      },
+    ],
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Linux, macOS, Docker, Web",
+    keywords:
+      "turing chain trng cryptocurrency ai compute native agent accounts rust bft wasmtime blood redb",
+    highlights: [
+      "0% Pre-Mine · 21M TRNG Hard Cap",
+      "Decoupled BFT + Verifiable AI Compute",
+      "Native Agent Accounts & Kill-Switch",
+      "10 Rust Crates + Live Web Explorer",
+    ],
+    stack: [
+      "Rust",
+      "Ed25519 / BLAKE3",
+      "Wasmtime",
+      "Blood SDK",
+      "redb",
+      "Tokio P2P",
+      "Docker",
+    ],
+  },
+  {
     name: "NodTab",
     slug: "nodtab",
     badge: "Live Product",
@@ -133,6 +170,17 @@ export const FEATURED_PRODUCTS: FeaturedProduct[] = [
 ];
 
 export const FEATURED_PROJECTS: FeaturedProject[] = [
+  {
+    name: "turing-chain",
+    repo: "turing-chain",
+    tagline:
+      "Fair-launch sovereign L1 cryptocurrency (TRNG) for verifiable open-weight AI compute and Native Agent Accounts with protocol-enforced spending guardrails.",
+    url: "https://github.com/amrsekilly/turing-chain",
+    category: "AI Workflows",
+    language: "Rust",
+    languageColor: "#dea584",
+    highlight: "New · v0.3",
+  },
   {
     name: "skills",
     repo: "skills",
